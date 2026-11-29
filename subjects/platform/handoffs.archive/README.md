@@ -17,3 +17,4 @@ Notes of finished work, and notes replaced by a newer one, moved here unchanged 
 - [2026-11-21.185-fragment-expose-agents-tools-a2ui-surfaces](2026-11-21.185-fragment-expose-agents-tools-a2ui-surfaces.md): #185, What does a fragment expose to agents: tools, A2UI surfaces, and the harness session link?
 - [2026-11-25.259-server-half-tracer-notes-fragment-served](2026-11-25.259-server-half-tracer-notes-fragment-served.md): #259, Server-half tracer: the notes fragment DO served under /fragments/{id}/ on browser, CellB Node and wrangler dev
 - [2026-11-27.215-spec-empty-fragment-platform-kernel-core](2026-11-27.215-spec-empty-fragment-platform-kernel-core.md): #215, Spec: the empty fragment platform (kernel, core fragments, shell, demos)
+- [2026-11-27.215-spec-empty-fragment-platform-kernel-core-0703](2026-11-27.215-spec-empty-fragment-platform-kernel-core-0703.md): #215, Spec: the empty fragment platform (kernel, core fragments, shell, demos)
