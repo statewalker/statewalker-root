@@ -4,5 +4,4 @@ The notes of work still in progress on this subject, one line per note, newest l
 
 ## Notes
 
-- [2026-11-27.platform-logical-architecture](2026-11-27.platform-logical-architecture.md): no ticket, StateWalker Platform logical architecture document
-- [2026-11-29.215-spec-empty-fragment-platform-kernel-core](2026-11-29.215-spec-empty-fragment-platform-kernel-core.md): #215, Spec: the empty fragment platform (kernel, core fragments, shell, demos)
+- [2026-11-29.215-spec-empty-fragment-platform-kernel-core-2316](2026-11-29.215-spec-empty-fragment-platform-kernel-core-2316.md): #215, Spec: the empty fragment platform (kernel, core fragments, shell, demos)

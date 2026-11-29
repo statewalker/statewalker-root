@@ -37,6 +37,7 @@ Nothing connected the three, and the word "job" meant something different in eac
 4. **`system.tasks`, a twelfth core fragment.**
    - It holds one queue per host, in its fragment DO.
    - A publish under `fragments.<id>.` is forwarded to that fragment's home through the route table. Wildcard fan-out reaches only the subscriptions on the receiving host.
+     The reply of a forwarded task lands in the inbox of the home's queue; it is not relayed into the publishing host's inbox, and callers read it at the home (amended 2026-11-29, accepted by the human on [#215](https://github.com/statewalker/statewalker-root/issues/215); built in [#410](https://github.com/statewalker/statewalker-root/issues/410)).
    - It cannot be disabled.
 5. **Job log and cancellation.**
    - Job-log entries keep `{at, progress}`, where `at` is a strictly increasing stamp. `job(lease, {after, wait_ms})` resumes after a stamp, and the final entry records `done`, `error` or `cancelled`.

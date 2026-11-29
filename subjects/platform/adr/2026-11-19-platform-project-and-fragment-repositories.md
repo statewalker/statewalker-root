@@ -14,7 +14,7 @@ A fragment's client half depends on the platform's client API. Fragments must th
 
 ## Decision
 
-1. **`statewalker-kernel` is reused and renamed `statewalker-platform`** (layer L4).
+1. **`statewalker-kernel` is reused and renamed `statewalker-platform`** (layer L4). The rename was done on 2026-11-29 ([#244](https://github.com/statewalker/statewalker-root/issues/244)); the human confirmed then that the platform layer (kernel, core fragments, shell) belongs in this repository.
    - statewalker-shell-react's packages migrate into it, and shell-react is then archived.
    - Published package names stay.
    - `workspace-vcs.core` moves out to the VCS fragment.
@@ -24,6 +24,7 @@ A fragment's client half depends on the platform's client API. Fragments must th
    - `packages-react/`: views, catalog components, the A2UI renderer, the shell.
    - `fragments/`: the core fragments.
    - `apps/`: the demo applications, each with its own fragments and launch configurations for each host.
+   - `packages-attic/` (amended 2026-11-29, [statewalker-platform#68](https://github.com/statewalker/statewalker-platform/issues/68)): published packages the platform doesn't use, kept and released for their npm consumers until they move to a user or are deprecated. No core package may depend on them.
 3. **Sandclaw is an application** in its own project above the platform (amended 2026-11-27: SandClaw's applications live in `github.com/sandclaw-ai`, [ADR blocks-sandclaw-and-managed-services](../../../docs/adr/2026-11-27-blocks-sandclaw-and-managed-services.md)). Its `wiki.core`, `file-mounts.core` and `file-panels.core` become fragments. The consolidation branch's useful code moves to statewalker-platform, and the branch is dropped.
 4. **One repository per high-level fragment**, named `statewalker-fragment-<name>`:
    - it publishes `@statewalker/fragment-<name>` (further packages `@statewalker/fragment-<name>.<aspect>`);
