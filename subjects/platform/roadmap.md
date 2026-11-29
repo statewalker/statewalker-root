@@ -20,7 +20,7 @@ and update this file in the same pull request.
 - **Code it starts from:**
   - `@statewalker/ai-tasks` in statewalker-ai, the queue as built for #160 (0.1.0 on npm);
   - `@statewalker/shared-commands` in statewalker-shared, the in-process bus;
-  - `system.commands` in statewalker-kernel (to be renamed statewalker-platform), the platform's command model;
+  - `system.commands` in statewalker-platform (formerly statewalker-kernel), the platform's command model;
   - `apps/jobs-manager` in statewalker-sandbox, JobManager.
 
 ## The shape of the result

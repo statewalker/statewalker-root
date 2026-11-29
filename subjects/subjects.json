@@ -11,7 +11,7 @@
       "title": "Fragment platform",
       "folder": "subjects/platform",
       "summary": "The headless kernel, core fragments, the React shell and the hosts that serve fragments (browser, CellB Node, Workers).",
-      "projects": ["statewalker-shared", "statewalker-fsm", "statewalker-kernel", "statewalker-shell-react", "statewalker-shell-theia"]
+      "projects": ["statewalker-shared", "statewalker-fsm", "statewalker-platform", "statewalker-shell-react", "statewalker-shell-theia"]
     },
     "ai-harness": {
       "title": "AI harness",
