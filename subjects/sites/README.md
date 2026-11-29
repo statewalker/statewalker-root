@@ -46,6 +46,7 @@ Decisions that span several of this subject's projects. Name each file `adr/YYYY
 One cited note per question, `research/<slug>.md`, linked from the ticket that asked it.
 
 - [api-reference-generation](research/api-reference-generation.md): Which tool generates API reference pages from TypeScript exports?
+- [keyless-deploys](research/keyless-deploys.md): Can the httpeers server's RustFS give GitHub Actions keyless deploys through web-identity STS?
 - [notebook-cell-transpile-and-source-maps](research/notebook-cell-transpile-and-source-maps.md): Can webrun-modules compile notebook cells, and how do source maps reach the Markdown?
 - [notebook-cell-validation](research/notebook-cell-validation.md): What can validate notebook cells at build time, other than the TypeScript 5 compiler API?
 - [notebook-site-pipeline](research/notebook-site-pipeline.md): How far are notebook-build and cellb.dev's notebooks theme from a static site build in CI?
