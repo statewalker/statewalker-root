@@ -25,10 +25,10 @@ On Cloudflare, Dynamic Workers can't take DO namespaces.
    - On Cloudflare, each fragment is a separately deployed Worker with native service bindings, and its lifecycle is a deploy through the Cloudflare API.
 2. **One fragment DO per fragment**, at `idFromName(<fragment-id>)`, is the entry point and the anchor of the server lifecycle: awake is active, hibernating is idle, and disabled means never woken. Private DO classes behind it are allowed.
 3. **Routing.**
-   - In the browser, one ServiceWorker and a shared pool of shard workers route by fragment prefix, then by DO id.
+   - In the browser, one ServiceWorker and a shared pool of shard workers route by fragment prefix, then by DO id. (Amended 2026-11-29, accepted by the human on [#215](https://github.com/statewalker/statewalker-root/issues/215): the page's client fetch seam routes instead of a ServiceWorker, because the `node` and `wrangler` launch configurations have no ServiceWorker; one seam serves all three. The 404 and 503 answers below come from that seam.)
    - Locally the prefix is `/fragments/{fragment-id}/{path}`; across HTTPeers it is `/peers/{peerId}/fragments/{fragment-id}/{path}`.
    - The route table maps each prefix to its serving host.
-   - For a fragment that isn't installed, or is disabled or unresolved, the ServiceWorker answers 404 or 503 itself, without waking a DO.
+   - For a fragment that isn't installed, or is disabled or unresolved, the routing seam (the ServiceWorker, or the client fetch seam per the amendment above) answers 404 or 503 itself, without waking a DO.
    - Fragments are not exposed to peers by default. The user grants exposure per fragment and per peer or team, as a Biscuit capability checked by HTTPeers; only HTTP data crosses.
 4. **Wiring and transport.** The kernel computes the wiring from the manifests, and bindings exist only while the fragment is active, and later calls raise the defined unavailable error. A binding is in-runtime on the same shard, MessagePort across shards, and HTTP across hosts. **Contracts between fragments carry only cloneable values and streams.**
 5. **Unload and upgrade:** stop routing, drain in-flight requests with a timeout, then gracefully restart the affected shard workers or Node worker threads. DO state is durable, and there are no realms per fragment.
