@@ -3,8 +3,10 @@
 **Status**: accepted, 2026-11-29. Decided in
 [Should one generic site generator build every site from the site/ folder in its Git repository?](https://github.com/statewalker/statewalker-root/issues/469),
 on the map [Project sites: one standard for every statewalker site](https://github.com/statewalker/statewalker-root/issues/232).
-Supersedes points 3 and 5 of [2026-11-25 site-kit-and-site-placement](2026-11-25-site-kit-and-site-placement.md)
-and extends its point 1; its other points stand.
+Supersedes points 3 and 5 of [2026-11-25 site-kit-and-site-placement](2026-11-25-site-kit-and-site-placement.md),
+and its Consequences that a site's look or build needs statewalker-sites and that the Astro apps move
+their build there; extends its points 1 and 4 (the kit's packages, what a `site/` folder holds). Its
+other points stand.
 
 ## Context
 
@@ -26,7 +28,8 @@ serves files.
    about statewalker. A source adapter turns a repository and a ref into that directory
    (`git clone --depth 1` first; webrun-vcs or archives later; a token for private repositories).
    Publishing is a separate step. A service wrapper may come later (cellb.dev's `NotebookSite` is
-   a candidate host); the generator does not change for it.
+   a candidate host; its idea of page models handed to a theme is kept, not its code); the
+   generator does not change for it.
 2. **The stack stays fixed**: Astro, Tailwind, shadcn/ui and notebook pages. "Generic" is about the
    inputs, not the engine.
 3. **A `site/` folder** holds `site.config.ts` (`defineSite()`), notebook pages, `data/` (static
