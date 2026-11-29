@@ -4,4 +4,4 @@ The notes of work still in progress on this subject, one line per note, newest l
 
 ## Notes
 
-- [2026-11-27.456-webrun-vcs-parity-batch-5](2026-11-27.456-webrun-vcs-parity-batch-5.md): #456, webrun-vcs parity: choose the next batch after the 0.13.0 release
+- [2026-11-29.456-webrun-vcs-parity-batch-6](2026-11-29.456-webrun-vcs-parity-batch-6.md): #456, webrun-vcs parity: batch 6 released; triage the 29 follow-ups and start batch 7
