@@ -135,8 +135,9 @@ How RustFS turns a verified token into rights (`1.0.7`):
 - **The audience is not a boundary.** Any workflow on GitHub can ask for any audience
   (`core.getIDToken(audience)`), so `CLIENT_ID` only stops tokens minted for other services; the
   policy-name lookup is the boundary **(inference)**.
-- **Policy `gh-repo-<id>`** is the one `site/scripts/setup-publish-secrets.sh` creates today for a
-  per-site user: `s3:ListBucket` on `arn:aws:s3:::sites` with `s3:prefix` limited to the site's
+- **Policy `gh-repo-<id>`** does not exist yet: it must be created for each repository, with the
+  same statements as the policy `site/scripts/setup-publish-secrets.sh` creates today (named after
+  the site user): `s3:ListBucket` on `arn:aws:s3:::sites` with `s3:prefix` limited to the site's
   prefixes, and `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject` on `sites/<domain>/*`. A
   repository with several sites (cellb.dev and its demo subdomains) lists every prefix in its one
   policy.
