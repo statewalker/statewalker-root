@@ -11,7 +11,7 @@ For the state of each subject, run `node tools/status.mjs` ([`docs/process/subje
 | Subject | Folder | Projects | What it covers |
 |---|---|---|---|
 | `process` | [`docs/`](docs/process/README.md) | statewalker-ci, statewalker-sandbox | How the ecosystem is developed: sessions, the merge gate, CI and releases, health reviews, the tools, the sandbox dissolution |
-| `platform` | [`subjects/platform/`](subjects/platform/README.md) | statewalker-shared, statewalker-fsm, statewalker-kernel, statewalker-shell-react, statewalker-shell-theia | The headless kernel, core fragments, the React shell, and the hosts that serve fragments |
+| `platform` | [`subjects/platform/`](subjects/platform/README.md) | statewalker-shared, statewalker-fsm, statewalker-platform, statewalker-shell-react, statewalker-shell-theia | The headless kernel, core fragments, the React shell, and the hosts that serve fragments |
 | `ai-harness` | [`subjects/ai-harness/`](subjects/ai-harness/README.md) | statewalker-ai | Agent sessions, definitions, access, and code execution on CellB, CellD and Workers |
 | `runtimes` | [`subjects/runtimes/`](subjects/runtimes/README.md) | cellb.dev | CellB and CellD, the Durable Objects runtimes, and other engines on them |
 | `vcs` | [`subjects/vcs/`](subjects/vcs/README.md) | webrun-vcs | A git-compatible VCS in TypeScript, with parity against native git |
