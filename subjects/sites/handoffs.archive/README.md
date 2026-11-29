@@ -7,3 +7,4 @@ Notes of finished work, and notes replaced by a newer one, moved here unchanged 
 - [2026-11-20.170-project-websites-httpeers-webrun-vcs-cellb](2026-11-20.170-project-websites-httpeers-webrun-vcs-cellb.md): #170, Project websites for httpeers and webrun-vcs, on cellb.dev's site infrastructure
 - [2026-11-20.171-project-websites-explanation-links-coherency-review](2026-11-20.171-project-websites-explanation-links-coherency-review.md): #171, Project websites: explanation links, coherency review, and custom domains (httpeers.com, vcs.statewalker.com)
 - [2026-11-20.175-project-websites-port-171s-closed-duplicates](2026-11-20.175-project-websites-port-171s-closed-duplicates.md): #175, Project websites: port what #171's closed duplicates had and main lacks
+- [2026-11-27.232-project-sites-one-standard](2026-11-27.232-project-sites-one-standard.md): #232, Project sites: one standard for every statewalker site

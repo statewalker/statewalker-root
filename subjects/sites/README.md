@@ -39,6 +39,7 @@ Each project keeps its own `CLAUDE.md`, `GLOSSARY.md`, `docs/adr/` and issue tra
 Decisions that span several of this subject's projects. Name each file `adr/YYYY-MM-DD-<slug>.md`, and append its line here, newest last.
 
 - [2026-11-25 site-kit-and-site-placement](adr/2026-11-25-site-kit-and-site-placement.md): the site kit is six published packages in statewalker-knowledge (notebook-build, notebook-pages, notebook-typecheck, site-kit, site-checks, site-api-reference); site content stays in each project's `site/`, checked in project CI; one site build, hub and deploy in statewalker-sites; cellb.dev keeps only the `NotebookSite` host.
+- [2026-11-29 generic-site-generator](adr/2026-11-29-generic-site-generator.md): one generic `site-generator` (library and CLI, statewalker-knowledge) builds any site from the `site/` folder in its repository (configuration, data, pages, a local theme override and components, no `package.json`); themes are npm packages; statewalker's rules are the `site-preset`; project CI runs `site-checks` by `dlx`; statewalker-sites keeps only the site registry, the workflows and the deploys. Supersedes points 3 and 5 of the 2026-11-25 ADR.
 
 ## Research
 
