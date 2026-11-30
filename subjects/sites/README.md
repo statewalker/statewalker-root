@@ -22,7 +22,7 @@ The output lists, for this subject:
 ## Entry points (2026-11-27)
 
 - Map [statewalker-root#232](https://github.com/statewalker/statewalker-root/issues/232), one standard for every project site (`/wayfinder statewalker-root#232`).
-- Prototype of the site generator, the basis for the kit (2026-11-30): statewalker-knowledge, branch `proto/site-generator`, [`protos/site-generator/`](https://github.com/statewalker/statewalker-knowledge/tree/proto/site-generator/protos/site-generator) (statewalker-root#480).
+- Prototype of the site generator, the basis for the kit (2026-11-30): statewalker-knowledge `main`, [`protos/site-generator/`](https://github.com/statewalker/statewalker-knowledge/tree/main/protos/site-generator) (statewalker-root#480). It is reference code, removed once the kit ships (statewalker/statewalker-knowledge#42).
 - The notebook work runs in cellb.dev's tracker (cellb.dev#236 next). Its handoff note is in `runtimes`, cellb.dev's subject.
 
 ## Projects
