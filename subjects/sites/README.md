@@ -22,6 +22,7 @@ The output lists, for this subject:
 ## Entry points (2026-11-27)
 
 - Map [statewalker-root#232](https://github.com/statewalker/statewalker-root/issues/232), one standard for every project site (`/wayfinder statewalker-root#232`).
+- Prototype of the site generator, the basis for the kit (2026-11-30): statewalker-knowledge, branch `proto/site-generator`, [`protos/site-generator/`](https://github.com/statewalker/statewalker-knowledge/tree/proto/site-generator/protos/site-generator) (statewalker-root#480).
 - The notebook work runs in cellb.dev's tracker (cellb.dev#236 next). Its handoff note is in `runtimes`, cellb.dev's subject.
 
 ## Projects
@@ -52,6 +53,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [notebook-site-pipeline](research/notebook-site-pipeline.md): How far are notebook-build and cellb.dev's notebooks theme from a static site build in CI?
 - [project-site-hosting](research/project-site-hosting.md): What are the hosting options for every project site and its demos?
 - [project-sites-inventory](research/project-sites-inventory.md): What do the statewalker sites look like today?
+- [site-analytics](research/site-analytics.md): Which visitor-statistics tools fit static project sites on the httpeers host?
 
 ## Handoffs
 
