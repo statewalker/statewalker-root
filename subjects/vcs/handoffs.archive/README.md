@@ -11,3 +11,4 @@ Notes of finished work, and notes replaced by a newer one, moved here unchanged 
 - [2026-11-27.282-plan-webrun-vcs-parity-gaps-git-0835](2026-11-27.282-plan-webrun-vcs-parity-gaps-git-0835.md): #456 (continues plan #282), webrun-vcs parity: choose the next batch after the 0.13.0 release
 - [2026-11-27.456-webrun-vcs-parity-batch-5](2026-11-27.456-webrun-vcs-parity-batch-5.md): #456, webrun-vcs parity: choose the next batch after the 0.13.0 release (replaced by the batch-6 note)
 - [2026-11-29.456-webrun-vcs-parity-batch-6](2026-11-29.456-webrun-vcs-parity-batch-6.md): #456, webrun-vcs parity: batch 6 released; triage the 29 follow-ups and start batch 7 (replaced by the batch-7 note)
+- [2026-11-30.456-webrun-vcs-parity-batch-7](2026-11-30.456-webrun-vcs-parity-batch-7.md): #456, webrun-vcs parity: batch 7 released; triage its 18 follow-ups (replaced by the batch-8 note)
