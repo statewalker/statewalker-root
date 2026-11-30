@@ -55,7 +55,8 @@ found it while working).
 **Project site**: a project's public documentation website, built from the project's own `site/`
 folder (its configuration, pages, data and, optionally, its own theme override and components): its
 goal, how to use it, its architecture and APIs, examples and demos.
-**Hub site**: statewalker.com, the site that links every project site.
+**Hub site**: statewalker.com, the site that links every project site; it is also the showcase
+site for the blocks.
 _Avoid_: docs site (ambiguous with a project's `docs/` folder); hub alone (an httpeers hub is the
 Node daemon of `@statewalker/httpeers-hub`).
 
@@ -68,7 +69,8 @@ _Avoid_: site template, scaffold (nothing is copied into a site).
 repository; it knows nothing about statewalker.
 **Site theme**: what gives a site its layout, navigation and shared components; a site names one
 and may override it.
-**Site registry**: the list of sites to build, each one a repository, a path and where it deploys.
+**Site registry**: the list of sites to build, each one a repository, a path and where it deploys;
+the site generator reads it from a URI.
 _Avoid_: site template (a theme is used, never copied).
 
 **Notebook page**: a Markdown source of a project site, with cells, from which one page is built.

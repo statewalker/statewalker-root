@@ -1,6 +1,7 @@
 # One generic site generator builds every site from the `site/` folder in its repository
 
-**Status**: accepted, 2026-11-29. Decided in
+**Status**: accepted, 2026-11-29; point 2 superseded, points 1, 3 and 8 amended, by
+[2026-11-30 isomorphic-site-generator](2026-11-30-isomorphic-site-generator.md). Decided in
 [Should one generic site generator build every site from the site/ folder in its Git repository?](https://github.com/statewalker/statewalker-root/issues/469),
 on the map [Project sites: one standard for every statewalker site](https://github.com/statewalker/statewalker-root/issues/232).
 Supersedes points 3 and 5 of [2026-11-25 site-kit-and-site-placement](2026-11-25-site-kit-and-site-placement.md),
