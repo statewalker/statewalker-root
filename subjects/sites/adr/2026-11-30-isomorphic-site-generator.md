@@ -51,6 +51,9 @@ transport and FilesApi store.
    - The theme is an npm package of React components (`Layout`, navigation, table of contents,
      shadcn `ui/*`) plus a token stylesheet, rendered to static HTML with `react-dom/server`. Its
      interactive parts ship as small client scripts.
+   - A site overrides tokens and adds its own components. Overriding the theme's common layouts
+     (`Layout`, navigation) per site is allowed later, not in the kit's first release (the human,
+     2026-11-30).
    - Page models come from `notebook-build`, and each page gets a cell module of notebook-kit
      `define()` calls.
 5. **Bundling** uses `webrun-bundler`. npm packages come from `webrun-modules`' registry source,
