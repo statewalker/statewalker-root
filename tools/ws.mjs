@@ -81,7 +81,7 @@ function addWorktree(source, dir, branch, base) {
 }
 
 function ensureClone(name) {
-  const url = registry()[name];
+  const url = registry()[name]?.url;
   if (!url) fail(`${name} is not in repos.json`);
   if (!fs.existsSync(repoDir(name))) {
     console.log(`cloning ${name} into repos/`);
