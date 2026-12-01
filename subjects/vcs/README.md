@@ -19,19 +19,19 @@ The output lists, for this subject:
 - what waits on the human;
 - the live handoff notes, and each project's open pull requests and bugs.
 
-## Entry points (2026-11-27)
+## Entry points (2026-12-01)
 
-- Plan [statewalker-root#282](https://github.com/statewalker/statewalker-root/issues/282) is closed. The work continues in follow-up batches, under the human's standing rules (portability, MessagePorts, real git compatibility), which its latest handoff note quotes.
-- [statewalker-root#456](https://github.com/statewalker/statewalker-root/issues/456): the human chooses the next batch. The filed follow-ups are webrun-vcs#486, #487 and #491.
+- Plan [statewalker-root#282](https://github.com/statewalker/statewalker-root/issues/282) is closed. The work continues in follow-up batches on [statewalker-root#456](https://github.com/statewalker/statewalker-root/issues/456), under the human's standing rules (portability, MessagePorts, real git compatibility). Its current handoff note, the last #456 line in [`handoffs/`](handoffs/README.md), quotes the rules and gives the batch in flight.
+- Composite trees (webrun-vcs#277) wait on [statewalker-root#413](https://github.com/statewalker/statewalker-root/issues/413).
 - [`roadmap.md`](roadmap.md) holds the plan's waves. The open design questions are #217 and #414.
 
 ## Projects
 
 | Project | Layer | What it holds |
 |---|---|---|
-| [webrun-vcs](https://github.com/statewalker/webrun-vcs) | L3 | Git-compatible VCS in TypeScript; examples, demos, benchmarks |
+| [webrun-vcs](https://github.com/statewalker/webrun-vcs) | L3 | Git-compatible VCS in TypeScript; examples, demos, benchmarks, and the website (`site/`, [vcs.statewalker.com](https://vcs.statewalker.com)) |
 
-Each project keeps its own `CLAUDE.md`, `GLOSSARY.md`, `docs/adr/` and issue tracker. A decision or term that concerns one project alone goes there, not here (`docs/agents/domain.md`).
+Each project keeps its own `CLAUDE.md` and issue tracker. A decision or term that concerns one project alone goes there, not here (`docs/agents/domain.md`). webrun-vcs keeps no `docs/adr/`: its `CLAUDE.md` says its plans and decision records live in the notes archive (`$NOTES_DIR/docs/repositories-and-workspace/vcs-refactor/`).
 
 ## Decisions
 
