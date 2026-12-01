@@ -13,3 +13,4 @@ Notes of finished work, and notes replaced by a newer one, moved here unchanged 
 - [2026-11-30.232-project-sites-one-standard](2026-11-30.232-project-sites-one-standard.md): #232, Project sites: one standard for every statewalker site
 - [2026-11-30.232-project-sites-one-standard-0447](2026-11-30.232-project-sites-one-standard-0447.md): #232, Project sites: one standard for every statewalker site
 - [2026-11-30.232-project-sites-one-standard-0932](2026-11-30.232-project-sites-one-standard-0932.md): #232, Project sites: one standard for every statewalker site
+- [2026-11-30.232-project-sites-one-standard-1025](2026-11-30.232-project-sites-one-standard-1025.md): #232, Project sites: one standard for every statewalker site
