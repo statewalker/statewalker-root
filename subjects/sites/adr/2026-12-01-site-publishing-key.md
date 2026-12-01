@@ -53,8 +53,21 @@ token) from the builds (statewalker-root#500).
    ticket: the upgrade, then the end-to-end checks the research lists as open), the publish jobs
    change one step: an OIDC token exchanged for a session of policy `gh-repo-<id of
    statewalker-sites>`, conditioned on `jwt:sub` (`...:environment:sites-publish` for the live
-   prefixes, `...:pull_request` for `pr-*`), and the two secrets go away. Only the publish jobs
+   prefixes, `...:environment:sites-preview` for `pr-*`: a job with an environment gets
+   `repo:ORG/REPO:environment:NAME` as its `sub`), and the two secrets go away. Only the publish jobs
    then get `id-token: write`.
+
+## Prerequisite (open)
+
+Environments with secrets and deployment branch rules, and branch protection, exist for a
+**private** repository only on GitHub Pro, Team or Enterprise. statewalker-sites is private and its
+organization's plan does not offer them (its rulesets API answers "upgrade to GitHub Pro"). Until
+one of these holds, the decision above cannot be configured and the keys must not be given to the
+central build (as repository secrets every pull request run would hold the live key):
+the organization's plan offers environments and branch protection to private repositories, or the
+central build runs from a public repository, or the keys are replaced by a mechanism that does not
+need environments (a token-exchange endpoint, or keyless after the RustFS upgrade). The human
+chooses (statewalker-root#511).
 
 ## Consequences
 
@@ -66,5 +79,7 @@ token) from the builds (statewalker-root#500).
 - The keys are long-lived until keyless: rotate by re-running the setup (a new secret key, both
   places at once), and on any suspicion.
 - Projects keep one secret, the dispatch token that sends `site-rebuild` to statewalker-sites
-  (`repository_dispatch` needs write access to its contents). It cannot publish; the daily rebuild
-  covers a project without it.
+  (`repository_dispatch` needs write access to its contents). Write access to contents can also push
+  to `main`, whose run holds the live key, so while `main` is unprotected the dispatch token can
+  publish every live site: give it to projects only once `main` is protected, or send dispatches
+  through a GitHub App limited to them. The daily rebuild covers a project without it.
