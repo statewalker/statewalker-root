@@ -4,4 +4,3 @@ The notes of work still in progress on this subject, one line per note, newest l
 
 ## Notes
 
-- [2026-12-01.232-project-sites-one-standard](2026-12-01.232-project-sites-one-standard.md): #232, Project sites: one standard for every statewalker site

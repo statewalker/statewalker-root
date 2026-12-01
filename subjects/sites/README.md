@@ -19,9 +19,9 @@ The output lists, for this subject:
 - what waits on the human;
 - the live handoff notes, and each project's open pull requests and bugs.
 
-## Entry points (2026-11-27)
+## Entry points (2026-12-01)
 
-- Map [statewalker-root#232](https://github.com/statewalker/statewalker-root/issues/232), one standard for every project site (`/wayfinder statewalker-root#232`).
+- Spec [statewalker-root#490](https://github.com/statewalker/statewalker-root/issues/490), the project site standard: site kit, isomorphic site generator, rollout (`/to-tickets statewalker-root#490`, then `/implement-spec`). It comes from the map [statewalker-root#232](https://github.com/statewalker/statewalker-root/issues/232), closed 2026-12-01.
 - Prototype of the site generator, the basis for the kit (2026-11-30): statewalker-knowledge `main`, [`protos/site-generator/`](https://github.com/statewalker/statewalker-knowledge/tree/main/protos/site-generator) (statewalker-root#480). It is reference code, removed once the kit ships (statewalker/statewalker-knowledge#42).
 - The notebook work runs in cellb.dev's tracker (cellb.dev#236 next). Its handoff note is in `runtimes`, cellb.dev's subject.
 
