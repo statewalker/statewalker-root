@@ -4,4 +4,4 @@ The notes of work still in progress on this subject, one line per note, newest l
 
 ## Notes
 
-- [2026-11-30.456-webrun-vcs-parity-batch-8-2235](2026-11-30.456-webrun-vcs-parity-batch-8-2235.md): #456, webrun-vcs parity: batch 8 released; 17 follow-ups triaged, awaiting the human
+- [2026-12-01.456-webrun-vcs-parity-batch-9](2026-12-01.456-webrun-vcs-parity-batch-9.md): #456, webrun-vcs parity: start batch 9 from 17 ready follow-ups
