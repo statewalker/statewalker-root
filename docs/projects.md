@@ -15,7 +15,7 @@ both.
 L0  statewalker-shared · statewalker-fsm · statewalker-db · webrun-wire
 L1  webrun-files (→db) · statewalker-search (→db)
 L2  webrun-sites · webrun-sync · httpeers             (→files, wire)
-L3  webrun-vcs (→sync) · statewalker-knowledge · cellb.dev (its private packages →knowledge, vcs)
+L3  webrun-vcs (→sync, httpeers) · statewalker-knowledge · cellb.dev (its private packages →knowledge, vcs)
     · statewalker-ai (→files, sites, wire; webrun-biscuit from httpeers)
 L4  statewalker-platform (→shared, files, sites, vcs)
 L5  (none since statewalker-ai's reset)
@@ -37,7 +37,7 @@ L7  sandclaw (→shell-react, search, kernel)
 | webrun-sites | 7 | 8 | 6 demos/spikes in `apps/`, `webrun-build-lab`, `tools/consumer-install` |
 | webrun-sync | 5 | 0 | |
 | httpeers | 12 | 9 | apps: relay, hub, sites, session-shell, llm-chat, demos, appliance-prepare; 2 conformance kits |
-| webrun-vcs | 14 | 29 | `apps/examples/01–11`, `apps/demos/*` (11), `apps/benchmarks/*` (3), docs, notes, 2 test kits |
+| webrun-vcs | 15 | 30 | `apps/examples/01–11`, `apps/demos/*` (11), `apps/benchmarks/*` (3), `docs`, `site` (vcs.statewalker.com), 3 test kits |
 | statewalker-knowledge | 3 | 1 | `apps/demo` |
 | cellb.dev | 1 | 27 | platform packages, `examples/*`, `apps/sandbox`, `apps/sandbox-hub`, `site` |
 | statewalker-platform | 17 | 0 | |
