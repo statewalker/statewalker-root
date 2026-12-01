@@ -9,7 +9,7 @@ check) are the other half; they land through the `ci-baseline` tickets.
 
 ## Tickets: ready only when judgeable
 
-These override `/triage` and `/to-tickets` (`CLAUDE.md`, "Overrides of the vendored skills"):
+These override `/triage` and `/to-tickets` (`docs/agents/skill-overrides.md`, "Overrides of the vendored skills"):
 
 - **Acceptance criteria.** A ticket gets `ready-for-agent` only when it has explicit, checkable
   acceptance criteria (an "Acceptance criteria" checklist, or an agent brief's). Without them the
