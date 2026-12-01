@@ -2,7 +2,9 @@
 //
 //   ROOT        the main checkout of this repository, also when a tool runs from a worktree of it
 //               (ws/<feature>/statewalker-root): repos/ and ws/ live in the main checkout only
-//   repos.json  { "<name>": "<git url>" }: every managed project (the source of truth)
+//   repos.json  { "<name>": { url, description } }: every managed project (the source of truth), read
+//               from the checkout the tools run from, so a worktree's tools read its own registry;
+//               the descriptions are the "What it holds" column of CLAUDE.md's project table
 //   REPOS_DIR   the clones, one folder per project: <ROOT>/repos (SW_REPOS overrides)
 //   WS_DIR      the per-feature workspaces: <ROOT>/ws (docs/process/sessions.md)
 //   CI_SCRIPTS  the shared CI scripts, from the clone of statewalker/statewalker-ci (SW_CI_SCRIPTS overrides)
@@ -31,9 +33,54 @@ export const ORG = "statewalker";
 /** This repository: it manages the others and is not in its own registry. */
 export const SELF = "statewalker-root";
 
-/** { name: url } from repos.json, in file order. */
+/** { name: { url, description } } from repos.json, in file order. */
 export function registry() {
-  return JSON.parse(fs.readFileSync(path.join(ROOT, "repos.json"), "utf8"));
+  return JSON.parse(fs.readFileSync(path.join(HERE, "repos.json"), "utf8"));
+}
+
+/** The git URL of a registry project, or undefined when it is not in repos.json. */
+export const repoUrl = (name) => registry()[name]?.url;
+
+/** { project: description } from the "| Layer | Project | What it holds |" table of a CLAUDE.md. */
+export function projectTable(claudeMd) {
+  const rows = new Map();
+  let inTable = false;
+  for (const line of claudeMd.split("\n")) {
+    if (/^\|\s*Layer\s*\|\s*Project\s*\|/.test(line)) inTable = true;
+    else if (!line.startsWith("|")) inTable = false;
+    else if (inTable && !/^\|[-\s|]*$/.test(line)) {
+      const cells = line.split("|").slice(1, -1).map((c) => c.trim());
+      if (cells.length >= 3) rows.set(cells[1], cells.slice(2).join(" | "));
+    }
+  }
+  return rows;
+}
+
+/**
+ * What is wrong with a parsed repos.json, given CLAUDE.md's text: every entry is
+ * { url: https://github.com/statewalker/<name>.git, description } and the descriptions are the
+ * project table's, which lists exactly the registry's projects. A list of problem lines.
+ */
+export function registryProblems(repos, claudeMd) {
+  const problems = [];
+  const table = projectTable(claudeMd);
+  for (const [name, e] of Object.entries(repos)) {
+    if (!e || typeof e !== "object" || Array.isArray(e)) {
+      problems.push(`repos.json: ${name} is not { url, description }`);
+      continue;
+    }
+    if (e.url !== `https://github.com/${ORG}/${name}.git`) problems.push(`repos.json: ${name} -> ${e.url}`);
+    if (typeof e.description !== "string" || !e.description.trim()) {
+      problems.push(`repos.json: ${name} has no description`);
+      continue;
+    }
+    if (!table.has(name)) problems.push(`repos.json: ${name} is not in CLAUDE.md's project table`);
+    else if (table.get(name) !== e.description)
+      problems.push(`repos.json: ${name}'s description "${e.description}" differs from CLAUDE.md's "${table.get(name)}"`);
+  }
+  for (const name of table.keys())
+    if (!(name in repos)) problems.push(`CLAUDE.md: ${name} is in the project table but not in repos.json`);
+  return problems;
 }
 
 export const repoDir = (name) => path.join(REPOS_DIR, name);

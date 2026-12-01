@@ -21,7 +21,7 @@ const firstLine = (e) => String(e.stderr || e.message || e).trim().split("\n").p
 if (command === "clone") {
   fs.mkdirSync(REPOS_DIR, { recursive: true });
   let failed = 0;
-  for (const [name, url] of Object.entries(registry())) {
+  for (const [name, { url }] of Object.entries(registry())) {
     if (fs.existsSync(repoDir(name))) continue;
     console.log(`cloning ${name}`);
     try {
@@ -79,7 +79,7 @@ if (command === "clone") {
     console.log(msg);
     problems++;
   };
-  for (const [name, url] of Object.entries(reg)) {
+  for (const [name, { url }] of Object.entries(reg)) {
     const r = byName.get(name);
     if (!r) problem(`repos.json: ${name} is not in the organization (renamed, deleted, or private and not visible to this token?)`);
     else if (r.archived) problem(`repos.json: ${name} is archived on GitHub; remove it from repos.json`);

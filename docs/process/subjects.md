@@ -94,7 +94,9 @@ existing subject. One root pull request:
 
 1. **Create the repository** in the `statewalker` organization: public, MIT, `main`. Only the
    human can do this.
-2. **`repos.json`**: add `"<name>": "https://github.com/statewalker/<name>.git"`.
+2. **`repos.json`**: add `"<name>": { "url": "https://github.com/statewalker/<name>.git",
+   "description": "<what it holds>" }`. The description is the project table's "What it holds"
+   (step 4), word for word; the hub's directory is generated from it.
 3. **`subjects/subjects.json`**: add the name to exactly one subject's `projects`.
 4. **`CLAUDE.md`'s project table** and **`docs/projects.md`**: add its layer and what it holds.
    The layer comes from its published `@statewalker/*` dependencies.
@@ -105,7 +107,8 @@ existing subject. One root pull request:
    Dependabot, changesets and lockfile updates.
    - The human adds the npm trusted publisher for the project's first package and publishes its
      first version once (`docs/process/README.md` §4).
-7. Run `node tools/check-docs.mjs`. It fails when a project in `repos.json` has no subject.
+7. Run `node tools/check-docs.mjs`. It fails when a project in `repos.json` has no subject, or
+   when `repos.json` and `CLAUDE.md`'s project table differ in projects or descriptions.
 
 Removing or archiving a project reverses these steps. Archived projects are listed in `CLAUDE.md`
 as "do not change" and leave `repos.json` and `subjects.json`.

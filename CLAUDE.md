@@ -104,7 +104,8 @@ Two layers, decided in ADR [blocks-sandclaw-and-managed-services](docs/adr/2026-
   [statewalker-root#193](https://github.com/statewalker/statewalker-root/issues/193) (subject
   `product`), and the platform and harness plans order their work by what it needs.
 
-`repos.json` here is the source of truth for which projects exist. `tools/` manages them from one
+`repos.json` here is the source of truth for which projects exist: `{ url, description }` per
+project, the description being the table's "What it holds" (`check-docs` compares them). `tools/` manages them from one
 machine, plain Node with no dependencies (`tools/README.md`): `repos.mjs` (clone, pull, status,
 check against the organization), `ws.mjs` (per-feature workspaces), `packages.mjs` (what is
 unpublished, what is behind npm, dependency order).

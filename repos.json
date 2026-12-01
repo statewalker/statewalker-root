@@ -1,23 +1,86 @@
 {
-  "statewalker-shared": "https://github.com/statewalker/statewalker-shared.git",
-  "statewalker-fsm": "https://github.com/statewalker/statewalker-fsm.git",
-  "statewalker-db": "https://github.com/statewalker/statewalker-db.git",
-  "webrun-wire": "https://github.com/statewalker/webrun-wire.git",
-  "webrun-files": "https://github.com/statewalker/webrun-files.git",
-  "statewalker-search": "https://github.com/statewalker/statewalker-search.git",
-  "webrun-sites": "https://github.com/statewalker/webrun-sites.git",
-  "webrun-sync": "https://github.com/statewalker/webrun-sync.git",
-  "httpeers": "https://github.com/statewalker/httpeers.git",
-  "webrun-vcs": "https://github.com/statewalker/webrun-vcs.git",
-  "statewalker-knowledge": "https://github.com/statewalker/statewalker-knowledge.git",
-  "cellb.dev": "https://github.com/statewalker/cellb.dev.git",
-  "statewalker-platform": "https://github.com/statewalker/statewalker-platform.git",
-  "statewalker-ai": "https://github.com/statewalker/statewalker-ai.git",
-  "statewalker-shell-react": "https://github.com/statewalker/statewalker-shell-react.git",
-  "sandclaw": "https://github.com/statewalker/sandclaw.git",
-  "statewalker-sandbox": "https://github.com/statewalker/statewalker-sandbox.git",
-  "statewalker-shell-theia": "https://github.com/statewalker/statewalker-shell-theia.git",
-  "statewalker-sites": "https://github.com/statewalker/statewalker-sites.git",
-  "webrun-devtools": "https://github.com/statewalker/webrun-devtools.git",
-  "statewalker-ci": "https://github.com/statewalker/statewalker-ci.git"
+  "statewalker-shared": {
+    "url": "https://github.com/statewalker/statewalker-shared.git",
+    "description": "Foundation: adapters, baseclass, commands, ids, logger, registry, slots"
+  },
+  "statewalker-fsm": {
+    "url": "https://github.com/statewalker/statewalker-fsm.git",
+    "description": "Hierarchical state machines, validator, charts, viewer"
+  },
+  "statewalker-db": {
+    "url": "https://github.com/statewalker/statewalker-db.git",
+    "description": "Database drivers: db-api, DuckDB, PGlite, SQLite (browser, node, DO)"
+  },
+  "webrun-wire": {
+    "url": "https://github.com/statewalker/webrun-wire.git",
+    "description": "Request/Response and RPC over byte channels (streams, msgpack, WebRTC, libp2p, ws)"
+  },
+  "webrun-files": {
+    "url": "https://github.com/statewalker/webrun-files.git",
+    "description": "FilesApi: node, browser, mem, S3, SQLite, HTTP, RPC, composite"
+  },
+  "statewalker-search": {
+    "url": "https://github.com/statewalker/statewalker-search.git",
+    "description": "Indexers: full-text, vector, ngram, chunker, DuckDB/PGlite/SQLite backends"
+  },
+  "webrun-sites": {
+    "url": "https://github.com/statewalker/webrun-sites.git",
+    "description": "Incremental build engine, module resolution and serving, site builder"
+  },
+  "webrun-sync": {
+    "url": "https://github.com/statewalker/webrun-sync.git",
+    "description": "Content store, transfer, merge, files sync"
+  },
+  "httpeers": {
+    "url": "https://github.com/statewalker/httpeers.git",
+    "description": "P2P HTTP mesh libraries + deployables (relay, hub, sites, session shell)"
+  },
+  "webrun-vcs": {
+    "url": "https://github.com/statewalker/webrun-vcs.git",
+    "description": "Git-compatible VCS in TypeScript; examples, demos, benchmarks"
+  },
+  "statewalker-knowledge": {
+    "url": "https://github.com/statewalker/statewalker-knowledge.git",
+    "description": "Observable notebooks on a FilesApi, built to static sites"
+  },
+  "cellb.dev": {
+    "url": "https://github.com/statewalker/cellb.dev.git",
+    "description": "cellb: isomorphic Durable Objects runtime; platform packages, examples, site (after statewalker-knowledge)"
+  },
+  "statewalker-platform": {
+    "url": "https://github.com/statewalker/statewalker-platform.git",
+    "description": "The fragment platform: kernel, core fragments, React shell views, demo apps (renamed from statewalker-kernel)"
+  },
+  "statewalker-ai": {
+    "url": "https://github.com/statewalker/statewalker-ai.git",
+    "description": "The AI harness: environment, access, definitions, sessions, Flue adapter, hosting, OpenAI/UHP projections (spec statewalker-root#111)"
+  },
+  "statewalker-shell-react": {
+    "url": "https://github.com/statewalker/statewalker-shell-react.git",
+    "description": "Workbench React views (shell, explorer, settings, mime viewers, shadcn)"
+  },
+  "sandclaw": {
+    "url": "https://github.com/statewalker/sandclaw.git",
+    "description": "Chat and wiki apps; wiki.core, file-mounts.core, file-panels.core (moving to `sandclaw-ai`, below)"
+  },
+  "statewalker-sandbox": {
+    "url": "https://github.com/statewalker/statewalker-sandbox.git",
+    "description": "Experimental apps and private prototypes; being dissolved (`docs/refactoring/`)"
+  },
+  "statewalker-shell-theia": {
+    "url": "https://github.com/statewalker/statewalker-shell-theia.git",
+    "description": "Browser-only Eclipse Theia shell over a FilesApi"
+  },
+  "statewalker-sites": {
+    "url": "https://github.com/statewalker/statewalker-sites.git",
+    "description": "Private: documentation sites and blog (Cloudflare Workers)"
+  },
+  "webrun-devtools": {
+    "url": "https://github.com/statewalker/webrun-devtools.git",
+    "description": "Chrome extension for browser automation; publishes `@statewalker/webrun-devtools`"
+  },
+  "statewalker-ci": {
+    "url": "https://github.com/statewalker/statewalker-ci.git",
+    "description": "Shared CI workflows and release-planning scripts (`statewalker/.github` resolves to the same repository)"
+  }
 }
