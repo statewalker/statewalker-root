@@ -44,6 +44,7 @@ Decisions that span several of this subject's projects. Name each file `adr/YYYY
 One cited note per question, `research/<slug>.md`, linked from the ticket that asked it.
 
 - [almostnode-on-do-runtimes](research/almostnode-on-do-runtimes.md): Does almostnode run on CellD and workerd?
+- [cellb-performance-and-logs](research/cellb-performance-and-logs.md): CellB under load against workerd, what limits it (fsyncs on the event loop, async_hooks, OPFS calls), measured fixes, and how celld keeps logs in the bucket as Parquet
 - [cellb-frame-nodes](research/cellb-frame-nodes.md): Can CellB spread Durable Objects over more workers, frames and threads, with the host's FilesApi as their store?
 - [in-browser-sandboxes](research/in-browser-sandboxes.md): Sandboxes that run in the browser: a survey
 - [unkernel-evaluation-procedure](research/unkernel-evaluation-procedure.md): unkernel as a container for cellb, celld and workerd: procedure, results, conclusion
