@@ -15,7 +15,7 @@ For the state of each subject, run `node tools/status.mjs` ([`docs/process/subje
 | `ai-harness` | [`subjects/ai-harness/`](subjects/ai-harness/README.md) | statewalker-ai | Agent sessions, definitions, access, and code execution on CellB, CellD and Workers |
 | `runtimes` | [`subjects/runtimes/`](subjects/runtimes/README.md) | cellb.dev | CellB and CellD, the Durable Objects runtimes, and other engines on them |
 | `vcs` | [`subjects/vcs/`](subjects/vcs/README.md) | webrun-vcs | A git-compatible VCS in TypeScript, with parity against native git |
-| `p2p` | [`subjects/p2p/`](subjects/p2p/README.md) | webrun-wire, httpeers, webrun-devtools | Byte channels and RPC, the HTTPeers mesh, Biscuit capabilities, the devtools extension |
+| `p2p` | [`subjects/p2p/`](subjects/p2p/README.md) | webrun-wire, webrun-capabilities, httpeers, webrun-devtools | Byte channels and RPC, the HTTPeers mesh, Biscuit capabilities, the devtools extension |
 | `sites` | [`subjects/sites/`](subjects/sites/README.md) | statewalker-knowledge, webrun-sites, statewalker-sites | Notebooks built to static sites, the site kit, every project site |
 | `product` | [`subjects/product/`](subjects/product/README.md) | sandclaw | SandClaw's open-source applications, the showcase sites, and the paid offer: managed services and on-premise packages |
 | `data` | [`subjects/data/`](subjects/data/README.md) | webrun-files, statewalker-db, statewalker-search, webrun-sync | FilesApi, database drivers, indexers and sync |

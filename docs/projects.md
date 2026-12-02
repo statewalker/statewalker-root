@@ -12,7 +12,7 @@ statewalker-knowledge, and `apps/sandbox` also on webrun-vcs, so cellb.dev must 
 both.
 
 ```
-L0  statewalker-shared · statewalker-fsm · statewalker-db · webrun-wire
+L0  statewalker-shared · statewalker-fsm · statewalker-db · webrun-wire · webrun-capabilities
 L1  webrun-files (→db) · statewalker-search (→db)
 L2  webrun-sites · webrun-sync · httpeers             (→files, wire)
 L3  webrun-vcs (→sync, httpeers) · statewalker-knowledge · cellb.dev (its private packages →knowledge, vcs)
@@ -34,6 +34,7 @@ The project table: each project's layer and what it holds. The "What it holds" c
 | L0 | statewalker-fsm | Hierarchical state machines, validator, charts, viewer |
 | L0 | statewalker-db | Database drivers: db-api, DuckDB, PGlite, SQLite (browser, node, DO) |
 | L0 | webrun-wire | Request/Response and RPC over byte channels (streams, msgpack, WebRTC, libp2p, ws) |
+| L0 | webrun-capabilities | Capabilities and confinement: Biscuit tokens and Datalog (webrun-biscuit); light containers next |
 | L1 | webrun-files | FilesApi: node, browser, mem, S3, SQLite, HTTP, RPC, composite |
 | L1 | statewalker-search | Indexers: full-text, vector, ngram, chunker, DuckDB/PGlite/SQLite backends |
 | L2 | webrun-sites | Incremental build engine, module resolution and serving, site builder |
@@ -60,6 +61,7 @@ The project table: each project's layer and what it holds. The "What it holds" c
 | statewalker-fsm | 4 | 0 | examples inside `packages/fsm/examples` |
 | statewalker-db | 9 | 3 | `apps/sqlite-search-demo`, `db-tests`, `tools/consumer-install` |
 | webrun-wire | 15 | 1 | `tools/consumer-install`; demo inside `packages/webrun-http-browser/demo` |
+| webrun-capabilities | 1 | 0 | |
 | webrun-files | 9 | 1 | `webrun-files-tests` |
 | statewalker-search | 13 | 2 | `indexer-search`, `indexer-tests` |
 | webrun-sites | 7 | 8 | 6 demos/spikes in `apps/`, `webrun-build-lab`, `tools/consumer-install` |

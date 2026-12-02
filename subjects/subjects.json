@@ -35,7 +35,7 @@
       "title": "P2P and capabilities",
       "folder": "subjects/p2p",
       "summary": "Byte channels and RPC (webrun-wire), the HTTPeers mesh, Biscuit capabilities, and the webrun-devtools extension.",
-      "projects": ["webrun-wire", "httpeers", "webrun-devtools"]
+      "projects": ["webrun-wire", "webrun-capabilities", "httpeers", "webrun-devtools"]
     },
     "sites": {
       "title": "Sites and notebooks",
