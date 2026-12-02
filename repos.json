@@ -61,7 +61,7 @@
   },
   "sandclaw": {
     "url": "https://github.com/statewalker/sandclaw.git",
-    "description": "Chat and wiki apps; wiki.core, file-mounts.core, file-panels.core (moving to `sandclaw-ai`, below)"
+    "description": "Chat and wiki apps; wiki.core, file-mounts.core, file-panels.core (moving to `sandclaw-ai`; CLAUDE.md, \"StateWalker and SandClaw\")"
   },
   "statewalker-sandbox": {
     "url": "https://github.com/statewalker/statewalker-sandbox.git",

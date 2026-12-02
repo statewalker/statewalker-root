@@ -90,7 +90,8 @@ published `@statewalker/*` packages, and the brand that sells managed services a
 packages (`GLOSSARY.md`, "Product"); `sandclaw` and httpeers' PeerShare apps move there when their
 ticket is worked. **What gets built** is decided by developers' measured interest in the showcase
 prototypes (**promotion**), planned on the map
-[statewalker-root#193](https://github.com/statewalker/statewalker-root/issues/193).
+[statewalker-root#193](https://github.com/statewalker/statewalker-root/issues/193); the platform and
+harness plans order their work by what it needs.
 
 ## Rules
 

@@ -45,7 +45,7 @@ The project table: each project's layer and what it holds. The "What it holds" c
 | L3 | statewalker-ai | The AI harness: environment, access, definitions, sessions, Flue adapter, hosting, OpenAI/UHP projections (spec statewalker-root#111) |
 | L4 | statewalker-platform | The fragment platform: kernel, core fragments, React shell views, demo apps (renamed from statewalker-kernel) |
 | L6 | statewalker-shell-react | Workbench React views (shell, explorer, settings, mime viewers, shadcn) |
-| L7 | sandclaw | Chat and wiki apps; wiki.core, file-mounts.core, file-panels.core (moving to `sandclaw-ai`, below) |
+| L7 | sandclaw | Chat and wiki apps; wiki.core, file-mounts.core, file-panels.core (moving to `sandclaw-ai`; CLAUDE.md, "StateWalker and SandClaw") |
 | app | statewalker-sandbox | Experimental apps and private prototypes; being dissolved (`docs/refactoring/`) |
 | app | statewalker-shell-theia | Browser-only Eclipse Theia shell over a FilesApi |
 | app | statewalker-sites | Private: documentation sites and blog (Cloudflare Workers) |
