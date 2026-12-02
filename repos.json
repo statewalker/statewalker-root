@@ -15,6 +15,10 @@
     "url": "https://github.com/statewalker/webrun-wire.git",
     "description": "Request/Response and RPC over byte channels (streams, msgpack, WebRTC, libp2p, ws)"
   },
+  "webrun-capabilities": {
+    "url": "https://github.com/statewalker/webrun-capabilities.git",
+    "description": "Capabilities and confinement: Biscuit tokens and Datalog (webrun-biscuit); light containers next"
+  },
   "webrun-files": {
     "url": "https://github.com/statewalker/webrun-files.git",
     "description": "FilesApi: node, browser, mem, S3, SQLite, HTTP, RPC, composite"
