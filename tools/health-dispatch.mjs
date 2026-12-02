@@ -14,7 +14,7 @@
 //   - which deferred bugs to escalate: open four weeks (28 days) or more, with no open root issue
 //     linking them yet.
 // Prints the plan; dry run unless --create, which files the tickets. Starting the sessions is the
-// weekly routine's job. Layers come from the table in CLAUDE.md (--layers overrides: { name: n }).
+// weekly routine's job. Layers come from the project table in docs/projects.md (--layers overrides: { name: n }).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -53,8 +53,8 @@ function parseArgs(argv) {
 
 const weekMarker = (week) => `<!-- review-health: week=${week} -->`;
 
-/** { project: layer number } from CLAUDE.md's project table (`| L3 | webrun-vcs | … |`). */
-export function layersFromClaudeMd(text) {
+/** { project: layer number } from docs/projects.md's project table (`| L3 | webrun-vcs | … |`). */
+export function layersFromProjectTable(text) {
   const out = {};
   for (const m of text.matchAll(/^\|\s*L(\d+)\s*\|\s*([^|\s]+)\s*\|/gm)) out[m[2]] = Number(m[1]);
   return out;
@@ -208,7 +208,7 @@ export function main(argv) {
   const args = parseArgs(argv);
   const src = args.fixtures ? fixtureSource(args.fixtures) : liveSource();
   const repos = args.repos ?? [...Object.keys(JSON.parse(fs.readFileSync(path.join(HERE, "repos.json"), "utf8"))), SELF];
-  const layers = args.layers ?? layersFromClaudeMd(fs.readFileSync(path.join(HERE, "CLAUDE.md"), "utf8"));
+  const layers = args.layers ?? layersFromProjectTable(fs.readFileSync(path.join(HERE, "docs", "projects.md"), "utf8"));
   // The weekly routine posts the plan on the Review health issue, ending with this week's marker:
   // once it is there, this week's runs are planned, and a second run plans nothing.
   const week = isoWeek(args.now);

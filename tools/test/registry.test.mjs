@@ -24,7 +24,7 @@ test("registry: every entry of repos.json has a url and a description", () => {
   }
 });
 
-test("registryProblems: a registry matching the CLAUDE.md table has none", () => {
+test("registryProblems: a registry matching the docs/projects.md table has none", () => {
   const repos = {
     "statewalker-shared": entry("statewalker-shared", "Foundation: adapters, baseclass"),
     "webrun-files": entry("webrun-files", "FilesApi: node, browser, mem"),
@@ -36,7 +36,7 @@ test("registryProblems: the old string shape is reported", () => {
   const repos = { "statewalker-shared": "https://github.com/statewalker/statewalker-shared.git" };
   assert.deepEqual(registryProblems(repos, table), [
     "repos.json: statewalker-shared is not { url, description }",
-    "CLAUDE.md: webrun-files is in the project table but not in repos.json",
+    "docs/projects.md: webrun-files is in the project table but not in repos.json",
   ]);
 });
 
@@ -49,7 +49,7 @@ test("registryProblems: a foreign url, a missing description and a stale descrip
   assert.deepEqual(registryProblems(repos, table), [
     "repos.json: statewalker-shared -> https://github.com/someone/statewalker-shared.git",
     "repos.json: webrun-files has no description",
-    "repos.json: webrun-wire is not in CLAUDE.md's project table",
+    "repos.json: webrun-wire is not in docs/projects.md's project table",
   ]);
 });
 
@@ -59,6 +59,6 @@ test("registryProblems: a description differing from the table is reported", () 
     "webrun-files": entry("webrun-files", "FilesApi: node, browser, mem"),
   };
   assert.deepEqual(registryProblems(repos, table), [
-    `repos.json: statewalker-shared's description "Foundation" differs from CLAUDE.md's "Foundation: adapters, baseclass"`,
+    `repos.json: statewalker-shared's description "Foundation" differs from docs/projects.md's "Foundation: adapters, baseclass"`,
   ]);
 });

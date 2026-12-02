@@ -108,7 +108,7 @@ test("the Markdown plan", () => {
   assert.match(out, /p-first#3 \(60 days\): already escalated in #200/);
 });
 
-test("without --layers, layers come from CLAUDE.md's project table", () => {
+test("without --layers, layers come from docs/projects.md's project table", () => {
   const r = run(["--now", NOW, "--repos", "statewalker-sandbox,webrun-files,statewalker-shared", "--fixtures", FX("health-dispatch-claude-md.json"), "--json"]);
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(JSON.parse(r.stdout).review.map((x) => x.repo), ["statewalker-shared", "webrun-files", "statewalker-sandbox"]); // L0, L1, app

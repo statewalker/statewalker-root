@@ -98,7 +98,8 @@ existing subject. One root pull request:
    "description": "<what it holds>" }`. The description is the project table's "What it holds"
    (step 4), word for word; the hub's directory is generated from it.
 3. **`subjects/subjects.json`**: add the name to exactly one subject's `projects`.
-4. **`CLAUDE.md`'s project table** and **`docs/projects.md`**: add its layer and what it holds.
+4. **`docs/projects.md`**: add its layer and what it holds to the project table, and its line to
+   the dependency layers.
    The layer comes from its published `@statewalker/*` dependencies.
 5. **The subject's `README.md`**: add a row to its Projects table. Also add the project to its
    subject's row in **`GLOSSARY-MAP.md`**, whose Projects column `check-docs` compares with
@@ -108,7 +109,7 @@ existing subject. One root pull request:
    - The human adds the npm trusted publisher for the project's first package and publishes its
      first version once (`docs/process/README.md` §4).
 7. Run `node tools/check-docs.mjs`. It fails when a project in `repos.json` has no subject, or
-   when `repos.json` and `CLAUDE.md`'s project table differ in projects or descriptions.
+   when `repos.json` and `docs/projects.md`'s project table differ in projects or descriptions.
 
 Removing or archiving a project reverses these steps. Archived projects are listed in `CLAUDE.md`
 as "do not change" and leave `repos.json` and `subjects.json`.
