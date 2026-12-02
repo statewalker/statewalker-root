@@ -7,7 +7,7 @@ Research for [statewalker/cellb.dev#290](https://github.com/statewalker/cellb.de
 **Setup:**
 - One Linux VM with 4 vCPUs and 16 GB, with the load generator on the same machine.
 - Node 22.23, headless Chromium 1243, workerd 1.20261129.1, celld 0.6.3.
-- CellB read at `e0c776b`. `B` stands for `cellb.dev/packages/cellb/`.
+- CellB read at `213648b`, the head of [statewalker/cellb.dev#292](https://github.com/statewalker/cellb.dev/pull/292), which corrects the benchmark of #291 and records its results. `B` stands for `cellb.dev/packages/cellb/`.
 - Statements marked **(inference)** are this note's reasoning, not a measurement.
 
 ## Question
@@ -34,7 +34,7 @@ the limit. In process, CellB answers 63,000/s on Node and 35,000–40,000/s in C
    - With AsyncContextFrame, the default from Node 24, in-process reads go **from about 3,150 to
      about 11,300–12,400/s**.
    - `cellb serve` already turns it on. A library user of `loadNodeProject` does not get it.
-   - A prepared-statement cache adds about 50% more: **16,900/s**.
+   - A prepared-statement cache adds about 36% more on the same run: 12,381 → **16,856/s**.
 3. **Chromium:** OPFS's synchronous calls dominate.
    - Reads re-validate SQLite's page cache on every transaction through `getSize` and `read`.
      `locking_mode=EXCLUSIVE` takes them **from about 500 to about 8,300/s**.
@@ -52,7 +52,8 @@ the limit. In process, CellB answers 63,000/s on Node and 35,000–40,000/s in C
 ### The benchmark
 
 `B/e2e-browser/probes/runtimes.probe.spec.ts` (`pnpm bench:runtimes`;
-[#291](https://github.com/statewalker/cellb.dev/pull/291)) runs one Worker,
+[#291](https://github.com/statewalker/cellb.dev/pull/291), corrected by
+[#292](https://github.com/statewalker/cellb.dev/pull/292)) runs one Worker,
 `B/conformance/projects/bench-load`, on each runtime.
 
 **The load.** Closed-loop clients: each sends its next request as soon as the last one answers. It
@@ -71,7 +72,7 @@ runs with 1, 8, 32 and 128 clients, for 5 s after a 1 s warm-up. The five worklo
 **Measured:** requests/s, latency percentiles, errors, the server's CPU, and its RSS and PSS. CPU
 and memory come from `/proc` over the server's whole process tree; Chrome forks from threads other
 than main, so the tree includes every thread's children. The results are in
-`B/bench/results/runtimes.json`.
+`B/bench/results/runtimes.json`, as #292 records them.
 
 ### The experiments
 
@@ -166,8 +167,8 @@ durability. It costs fewer syncs per commit, and its I/O does not block the Java
 
 - **`cellb serve` relaunches itself with the flag** on Node below 24 (`B/src/cli.ts`,
   `asyncContextFrameArgs`). `loadNodeProject` and `createCellRuntime` do not, and nothing warns.
-- **The benchmark first ran without it**, and so understated CellB's reads 3–4×. #291 now starts
-  the server as `cellb serve` does.
+- **The benchmark first ran without it** (#291), and so understated CellB's in-process reads 3–4×
+  and its HTTP reads about 1.7×. #292 starts the server as `cellb serve` does.
 - **Over HTTP, reads reach 3,268/s, against 11,374 in process and workerd's 5,332.** The
   `node:http` → `Request` → `Response` → `node:http` bridge costs the difference **(inference: not
   profiled on its own)**.
@@ -259,7 +260,7 @@ Risk: none for Node 24 and later, where it is the default.
 
 `NodeSqliteDriver.#one` would keep a bounded map of sql → `StatementSync` per connection, dropped
 when the connection closes or is replaced (`restore()`). SQLite re-prepares a statement whose
-schema changed (`sqlite3_prepare_v2`). Reads +50% in process.
+schema changed (`sqlite3_prepare_v2`). Reads +36% in process, measured on top of AsyncContextFrame.
 
 Risk: low; a statement holding an open read when `exec` is reentered **(inference: none seen)**.
 
@@ -275,11 +276,15 @@ For a single-file cell, an option `durability: "normal"` would give WAL with `NO
 
 ### 4. Commits off the event loop, for more cores
 
-Even at WAL with FULL, a commit's fsync holds the one thread. Two ways out **(inference: not
-built)**:
-- **Shards on worker_threads:** CellB already places objects in shards by `shardOf` in the
-  browser (`startProjectShards`). The same on Node would let fsyncs run in parallel across cells.
-- **Group commit:** one sync for the commits of several cells. SQLite cannot do that across
+Even at WAL with FULL, a commit's fsync holds the one thread it runs on.
+- **Node already has shards on worker_threads:** `startProjectShards` in
+  `B/src/project/node-shards.ts`, exported from `@statewalker/cellb/node`. Each thread owns the
+  cells `shardOf` gives it, with a SQLite directory of its own. The benchmark and `cellb serve`
+  run one thread.
+- **To do:** measure sharded Node in the benchmark, then consider it as the default for
+  `cellb serve`. The fsyncs of cells on different threads would then run in parallel, and writes
+  would scale with cores **(inference: not measured)**.
+- **Group commit** (one sync for the commits of several cells) is not open to SQLite across
   separate files.
 
 ### 5. Chromium: `locking_mode=EXCLUSIVE` on pool databases, then WAL
@@ -291,8 +296,9 @@ Costs and risks:
 - A worker must not open the same cell twice. The pool already gives each cell one owner.
 - `exportCells` and `importCells` must still read the files. In exclusive mode they read through
   the same connection, or after it closes **(inference)**.
-- WAL leaves a `-wal` file per cell in the pool: about twice the pool slots, against
-  `B/docs/browser-capacity.md`'s slot accounting.
+- WAL leaves a `-wal` file per cell in the pool. In exclusive mode there is no `-shm`, so it takes
+  the journal's slot, plus perhaps a leftover `-journal`: still within the 3 slots per cell that
+  `B/src/adapters/wasm-sqlite.ts` counts (`SLOTS_PER_CELL`).
 
 ### 6. Chromium writes: fewer bytes per commit
 
@@ -337,7 +343,7 @@ Then one DuckDB query reads a fleet of celld and CellB nodes. Off by default, as
 
 ## Sources
 
-- **CellB at `e0c776b`:**
+- **CellB at `213648b`:**
   - `B/src/adapters/node-sqlite.ts` (`#connect`, `#walSetup`, `#one`);
   - `B/src/adapters/wasm-sqlite.ts` (the sahpool `openDb`, `journal_mode=PERSIST`);
   - `B/src/cli.ts` (`asyncContextFrameArgs`);
@@ -345,7 +351,8 @@ Then one DuckDB query reads a fleet of celld and CellB nodes. Off by default, as
   - `B/src/core/sql-storage.ts` (`commit`, `_cf_LOG`).
 - **The benchmark:** `B/e2e-browser/probes/runtimes.probe.spec.ts`, `B/bench/runtime-server.mjs`,
   `B/bench/results/runtimes.json` and `B/bench/README.md`
-  ([#291](https://github.com/statewalker/cellb.dev/pull/291)).
+  ([#291](https://github.com/statewalker/cellb.dev/pull/291), corrected by
+  [#292](https://github.com/statewalker/cellb.dev/pull/292)).
 - **workerd:**
   - `src/workerd/util/sqlite.h` (`sync = true`, l.900–905);
   - `src/workerd/util/sqlite.c++` (`PRAGMA synchronous=OFF` only when `sync` is false, l.664).
