@@ -31,7 +31,7 @@ Start from what the human names: a root ticket whose comments link the follow-up
 - it has no live claim;
 - it is not a duplicate.
 
-Group the issues by repository. Order the repositories by layer, using the project table in `CLAUDE.md`, so lower layers merge and release first. Within a repository, order the issues as follows:
+Group the issues by repository. Order the repositories by layer, using the project table in `docs/projects.md`, so lower layers merge and release first. Within a repository, order the issues as follows:
 
 1. bugs before features;
 2. an issue that another one builds on before that other one;

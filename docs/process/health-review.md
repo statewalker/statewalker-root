@@ -40,7 +40,7 @@ node tools/health-dispatch.mjs --create   # files the record tickets and escalat
 2. **Then changed projects**: the projects without an open record ticket whose `main` moved since
    their last recorded commit (the `<!-- health-review: … -->` line of their latest closed record
    ticket; a closed record without that line is ignored). The least recently reviewed come first,
-   never reviewed before all; ties go to the lower layer (from `CLAUDE.md`'s project table; apps,
+   never reviewed before all; ties go to the lower layer (from `docs/projects.md`'s project table; apps,
    infra and this repository last), then by name. One new record ticket each, never a second open
    one for a project.
 3. **The cap: five runs a week.** The rest wait for next week; unchanged projects are skipped.

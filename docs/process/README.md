@@ -3,7 +3,7 @@
 How work moves from an idea to published packages. The skills named here live in
 `.claude/skills/`; `/ask-matt` routes when unsure which one fits. Most of them are started by the
 human typing the command; a session started with only a ticket reads the skill's `SKILL.md` and
-follows it (`CLAUDE.md`, "Skills only a human can start").
+follows it (`docs/agents/skill-overrides.md`, "Skills only a human can start").
 
 ## 0. Know where things stand
 
