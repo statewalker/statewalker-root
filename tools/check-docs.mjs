@@ -3,7 +3,7 @@
 //   1. Every relative link in a Markdown file outside .claude/skills/ points at a file that exists.
 //   2. skills-lock.json lists exactly the folders in .claude/skills/.
 //   3. repos.json parses, every entry is { url: its statewalker GitHub URL, description }, and the
-//      descriptions are CLAUDE.md's project table, which lists exactly the same projects.
+//      descriptions are docs/projects.md's project table, which lists exactly the same projects.
 //   4. subjects/subjects.json: every project of repos.json is in exactly one subject; every subject
 //      has its folder, README.md and handoff indexes, and a GLOSSARY-MAP.md row listing the same projects.
 //   5. Every handoff note is listed in its folder's index, every index line names a note there, and
@@ -66,7 +66,7 @@ for (const s of locked) if (!installed.includes(s)) problems.push(`skills-lock.j
 for (const s of installed) if (!locked.includes(s)) problems.push(`.claude/skills/${s}: missing from skills-lock.json`);
 
 const repos = JSON.parse(fs.readFileSync(path.join(ROOT, "repos.json"), "utf8"));
-problems.push(...registryProblems(repos, fs.readFileSync(path.join(ROOT, "CLAUDE.md"), "utf8")));
+problems.push(...registryProblems(repos, fs.readFileSync(path.join(ROOT, "docs", "projects.md"), "utf8")));
 
 const { subjects } = JSON.parse(fs.readFileSync(path.join(ROOT, "subjects", "subjects.json"), "utf8"));
 const owner = new Map();

@@ -24,6 +24,34 @@ L7  sandclaw (→shell-react, search, kernel)
 ──  apps: statewalker-sandbox · statewalker-shell-theia · statewalker-sites · webrun-devtools (published)
 ```
 
+The project table: each project's layer and what it holds. The "What it holds" column is
+`repos.json`'s description, word for word (`tools/check-docs.mjs` compares them), and
+`tools/health-dispatch.mjs` takes the layers from it.
+
+| Layer | Project | What it holds |
+|---|---|---|
+| L0 | statewalker-shared | Foundation: adapters, baseclass, commands, ids, logger, registry, slots |
+| L0 | statewalker-fsm | Hierarchical state machines, validator, charts, viewer |
+| L0 | statewalker-db | Database drivers: db-api, DuckDB, PGlite, SQLite (browser, node, DO) |
+| L0 | webrun-wire | Request/Response and RPC over byte channels (streams, msgpack, WebRTC, libp2p, ws) |
+| L1 | webrun-files | FilesApi: node, browser, mem, S3, SQLite, HTTP, RPC, composite |
+| L1 | statewalker-search | Indexers: full-text, vector, ngram, chunker, DuckDB/PGlite/SQLite backends |
+| L2 | webrun-sites | Incremental build engine, module resolution and serving, site builder |
+| L2 | webrun-sync | Content store, transfer, merge, files sync |
+| L2 | httpeers | P2P HTTP mesh libraries + deployables (relay, hub, sites, session shell) |
+| L3 | webrun-vcs | Git-compatible VCS in TypeScript; examples, demos, benchmarks |
+| L3 | statewalker-knowledge | Observable notebooks on a FilesApi, built to static sites |
+| L3 | cellb.dev | cellb: isomorphic Durable Objects runtime; platform packages, examples, site (after statewalker-knowledge) |
+| L3 | statewalker-ai | The AI harness: environment, access, definitions, sessions, Flue adapter, hosting, OpenAI/UHP projections (spec statewalker-root#111) |
+| L4 | statewalker-platform | The fragment platform: kernel, core fragments, React shell views, demo apps (renamed from statewalker-kernel) |
+| L6 | statewalker-shell-react | Workbench React views (shell, explorer, settings, mime viewers, shadcn) |
+| L7 | sandclaw | Chat and wiki apps; wiki.core, file-mounts.core, file-panels.core (moving to `sandclaw-ai`; CLAUDE.md, "StateWalker and SandClaw") |
+| app | statewalker-sandbox | Experimental apps and private prototypes; being dissolved (`docs/refactoring/`) |
+| app | statewalker-shell-theia | Browser-only Eclipse Theia shell over a FilesApi |
+| app | statewalker-sites | Private: documentation sites and blog (Cloudflare Workers) |
+| app | webrun-devtools | Chrome extension for browser automation; publishes `@statewalker/webrun-devtools` |
+| infra | statewalker-ci | Shared CI workflows and release-planning scripts (`statewalker/.github` resolves to the same repository) |
+
 ## Per project
 
 | Project | Libraries | Private | Private packages, by kind |

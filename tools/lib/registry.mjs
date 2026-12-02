@@ -4,7 +4,7 @@
 //               (ws/<feature>/statewalker-root): repos/ and ws/ live in the main checkout only
 //   repos.json  { "<name>": { url, description } }: every managed project (the source of truth), read
 //               from the checkout the tools run from, so a worktree's tools read its own registry;
-//               the descriptions are the "What it holds" column of CLAUDE.md's project table
+//               the descriptions are the "What it holds" column of docs/projects.md's project table
 //   REPOS_DIR   the clones, one folder per project: <ROOT>/repos (SW_REPOS overrides)
 //   WS_DIR      the per-feature workspaces: <ROOT>/ws (docs/process/sessions.md)
 //   CI_SCRIPTS  the shared CI scripts, from the clone of statewalker/statewalker-ci (SW_CI_SCRIPTS overrides)
@@ -41,11 +41,11 @@ export function registry() {
 /** The git URL of a registry project, or undefined when it is not in repos.json. */
 export const repoUrl = (name) => registry()[name]?.url;
 
-/** { project: description } from the "| Layer | Project | What it holds |" table of a CLAUDE.md. */
-export function projectTable(claudeMd) {
+/** { project: description } from the "| Layer | Project | What it holds |" table of a Markdown file (docs/projects.md). */
+export function projectTable(markdown) {
   const rows = new Map();
   let inTable = false;
-  for (const line of claudeMd.split("\n")) {
+  for (const line of markdown.split("\n")) {
     if (/^\|\s*Layer\s*\|\s*Project\s*\|/.test(line)) inTable = true;
     else if (!line.startsWith("|")) inTable = false;
     else if (inTable && !/^\|[-\s|]*$/.test(line)) {
@@ -57,13 +57,13 @@ export function projectTable(claudeMd) {
 }
 
 /**
- * What is wrong with a parsed repos.json, given CLAUDE.md's text: every entry is
+ * What is wrong with a parsed repos.json, given docs/projects.md's text: every entry is
  * { url: https://github.com/statewalker/<name>.git, description } and the descriptions are the
  * project table's, which lists exactly the registry's projects. A list of problem lines.
  */
-export function registryProblems(repos, claudeMd) {
+export function registryProblems(repos, projectsMd) {
   const problems = [];
-  const table = projectTable(claudeMd);
+  const table = projectTable(projectsMd);
   for (const [name, e] of Object.entries(repos)) {
     if (!e || typeof e !== "object" || Array.isArray(e)) {
       problems.push(`repos.json: ${name} is not { url, description }`);
@@ -74,12 +74,12 @@ export function registryProblems(repos, claudeMd) {
       problems.push(`repos.json: ${name} has no description`);
       continue;
     }
-    if (!table.has(name)) problems.push(`repos.json: ${name} is not in CLAUDE.md's project table`);
+    if (!table.has(name)) problems.push(`repos.json: ${name} is not in docs/projects.md's project table`);
     else if (table.get(name) !== e.description)
-      problems.push(`repos.json: ${name}'s description "${e.description}" differs from CLAUDE.md's "${table.get(name)}"`);
+      problems.push(`repos.json: ${name}'s description "${e.description}" differs from docs/projects.md's "${table.get(name)}"`);
   }
   for (const name of table.keys())
-    if (!(name in repos)) problems.push(`CLAUDE.md: ${name} is in the project table but not in repos.json`);
+    if (!(name in repos)) problems.push(`docs/projects.md: ${name} is in the project table but not in repos.json`);
   return problems;
 }
 
