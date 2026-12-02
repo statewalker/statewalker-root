@@ -52,7 +52,7 @@ const data = {
 };
 fs.writeFileSync(`${OUT}/health-dispatch.json`, JSON.stringify(data, null, 1) + "\n");
 
-// Two real projects, both never reviewed: the order comes from CLAUDE.md's layer table.
+// Two real projects, both never reviewed: the order comes from docs/projects.md's layer table.
 fs.writeFileSync(`${OUT}/health-dispatch-claude-md.json`, JSON.stringify({
   [`${R}/issues/36/comments`]: [],
   [`${R}/issues?state=all&labels=health-review`]: [],

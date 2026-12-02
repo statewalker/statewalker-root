@@ -124,7 +124,7 @@ research answer) changes the root only in these cases:
 |---|---|
 | A ticket moved or a feature merged | A `Progress:` comment, or the closing comment (no closing keywords), on the ticket |
 | A grilling or research ticket was resolved | Its resolution comment, the ticket closed, and a context line in the map's "Decisions so far" (`docs/agents/issue-tracker.md`, "Wayfinding operations"); a research note too, below |
-| A project was renamed, added or archived | `repos.json`, `subjects.json`, `CLAUDE.md`'s table, `docs/projects.md`, `GLOSSARY-MAP.md`, the subject README (§5) |
+| A project was renamed, added or archived | `repos.json`, `subjects.json`, `docs/projects.md` (its table), `GLOSSARY-MAP.md`, the subject README (§5) |
 | A plan opened, closed or changed direction | The subject README's dated "Entry points" |
 | A hard-to-reverse decision was made | An ADR in `subjects/<s>/adr/`, with its line in the README |
 | A root ticket's question was answered by research | A note in `subjects/<s>/research/`, with its line in the README |

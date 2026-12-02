@@ -27,7 +27,9 @@ The work is organized by **subject** ([`GLOSSARY-MAP.md`](GLOSSARY-MAP.md)):
    Local) in `docs/process/sessions.md`. Read the other process docs when a step reaches them, not
    up front: the merge gate (`docs/process/merging.md`) before merging, `docs/process/handoffs.md`
    before writing a handoff, `docs/process/README.md` §3–§4 for cross-project changes and releases,
-   `docs/agents/skill-overrides.md` before running a vendored skill.
+   `docs/agents/skill-overrides.md` before running a vendored skill, and `docs/process/sessions.md`
+   ("Pull requests into this repository", "End a session") before opening the root pull request
+   and before ending the session.
 3. Get the projects the ticket touches, from `repos.json`:
    - **cloud**: work in the checkouts of the projects selected for the session (the harness clones
      them beside this repository; before the first commit in each, check `git branch
