@@ -19,7 +19,7 @@ L3  webrun-vcs (→sync, httpeers) · statewalker-knowledge · cellb.dev (its pr
     · statewalker-ai (→files, sites, wire; webrun-biscuit from httpeers)
 L4  statewalker-platform (→shared, files, sites, vcs)
 L5  (none since statewalker-ai's reset)
-L6  statewalker-shell-react (→ai, kernel)
+L6  statewalker-shell-react (→ai, platform)
 L7  sandclaw (→shell-react, search, kernel)
 ──  apps: statewalker-sandbox · statewalker-shell-theia · statewalker-sites · webrun-devtools (published)
 ```
@@ -45,7 +45,7 @@ The project table: each project's layer and what it holds. The "What it holds" c
 | L3 | cellb.dev | cellb: isomorphic Durable Objects runtime; platform packages, examples, site (after statewalker-knowledge) |
 | L3 | statewalker-ai | The AI harness: environment, access, definitions, sessions, Flue adapter, hosting, OpenAI/UHP projections (spec statewalker-root#111) |
 | L4 | statewalker-platform | The fragment platform: kernel, core fragments, React shell views, demo apps (renamed from statewalker-kernel) |
-| L6 | statewalker-shell-react | Workbench React views (shell, explorer, settings, mime viewers, shadcn) |
+| L6 | statewalker-shell-react | Integration React views (explorer, mime viewers, workspace, web app, AI settings); the core views moved to statewalker-platform. To be archived (statewalker-root#245) |
 | L7 | sandclaw | Chat and wiki apps; wiki.core, file-mounts.core, file-panels.core (moving to `sandclaw-ai`; CLAUDE.md, "StateWalker and SandClaw") |
 | app | statewalker-sandbox | Experimental apps and private prototypes; being dissolved (`docs/refactoring/`) |
 | app | statewalker-shell-theia | Browser-only Eclipse Theia shell over a FilesApi |
@@ -72,7 +72,7 @@ The project table: each project's layer and what it holds. The "What it holds" c
 | cellb.dev | 1 | 27 | platform packages, `examples/*`, `apps/sandbox`, `apps/sandbox-hub`, `site` |
 | statewalker-platform | 17 | 0 | |
 | statewalker-ai | 0 | 10 | the harness packages, private skeletons until their tickets (#111); `ai-conformance` |
-| statewalker-shell-react | 15 | 0 | |
+| statewalker-shell-react | 9 | 0 | |
 | sandclaw | 4 | 10 | apps: chat-mini, peershare, wiki-viewer, ui-protos; `app-shell`; chat libraries under `apps/` |
 | statewalker-sandbox | 0 | 25 | 18 apps and prototype ladders, 7 packages (`docs/refactoring/`) |
 | statewalker-shell-theia | 0 | 28 | `@theia-shell/*`: app, extensions, prototypes p1, p3–p7; plus two unscoped VS Code plugin fixtures under p6 |

@@ -31,7 +31,7 @@ The output lists, for this subject:
 | [statewalker-shared](https://github.com/statewalker/statewalker-shared) | L0 | Foundation: adapters, baseclass, commands, ids, logger, registry, slots |
 | [statewalker-fsm](https://github.com/statewalker/statewalker-fsm) | L0 | Hierarchical state machines, validator, charts, viewer |
 | [statewalker-platform](https://github.com/statewalker/statewalker-platform) | L4 | The fragment platform: kernel, core fragments, React shell views, demo apps |
-| [statewalker-shell-react](https://github.com/statewalker/statewalker-shell-react) | L6 | Workbench React views (shell, explorer, settings, mime viewers, shadcn) |
+| [statewalker-shell-react](https://github.com/statewalker/statewalker-shell-react) | L6 | Integration React views (explorer, mime viewers, workspace, web app, AI settings); the core views moved to statewalker-platform. To be archived (statewalker-root#245) |
 | [statewalker-shell-theia](https://github.com/statewalker/statewalker-shell-theia) | app | Browser-only Eclipse Theia shell over a FilesApi |
 
 Each project keeps its own `CLAUDE.md`, `GLOSSARY.md`, `docs/adr/` and issue tracker. A decision or term that concerns one project alone goes there, not here (`docs/agents/domain.md`).
@@ -61,6 +61,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [openapi-mcp-tool-mapping](research/openapi-mcp-tool-mapping.md): How are OpenAPI tool definitions generated and projected to MCP and Flue tools?
 - [unified-do-platform](research/unified-do-platform.md): What already exists for a unified fragment platform on CellB, CellD and Workers?
 - [apps-to-port](research/apps-to-port.md): Which applications are candidates to port or adapt to the platform (HeyPuter/everything, extend-hq/ui, the storytold Craft apps)?
+- [lunora](research/lunora.md): Can Lunora (anolilab/lunora) apps run on cellb, and can our fragments run inside Lunora, or Lunora apps as fragments?
 - [runtime-capabilities](research/runtime-capabilities.md): Which runtime capabilities does the fragment platform use, and which runtimes lack them?
 
 ## Other knowledge
