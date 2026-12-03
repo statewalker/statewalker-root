@@ -4,4 +4,4 @@ The notes of work still in progress on this subject, one line per note, newest l
 
 ## Notes
 
-- [2026-12-03.215-spec-empty-fragment-platform-kernel-core](2026-12-03.215-spec-empty-fragment-platform-kernel-core.md): #215, Spec: the empty fragment platform (kernel, core fragments, shell, demos)
+- [2026-12-03.215-spec-empty-fragment-platform-kernel-core-2203](2026-12-03.215-spec-empty-fragment-platform-kernel-core-2203.md): #215, Spec: the empty fragment platform (kernel, core fragments, shell, demos)
