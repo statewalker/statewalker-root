@@ -12,8 +12,8 @@ Research for [statewalker-root#279](https://github.com/statewalker/statewalker-r
   `apps/notes` (`scripts/launch.mjs`, `src/fragment-servers.ts`).
 - **cellb.dev** at `b595990` (2026-12-03): `packages/cellb/docs/gaps.md`,
   `docs/celld-compatibility.md` (celld 0.6.3, the version cellb pins), and `README.md`.
-- **The CI runtime matrix** of statewalker/statewalker-platform#107: what actually ran on each
-  runtime.
+- **The CI runtime matrix** of statewalker/statewalker-platform#107 at `bc94782`: what actually ran
+  on each runtime.
 
 Statements marked **(inference)** are this note's own reasoning, not a source's claim.
 
@@ -103,7 +103,23 @@ runtime, as the CI jobs `runtime (browser)`, `runtime (node)`, `runtime (wrangle
 `runtime (celld)`. The client-only tests (the shell, the chrome, settings, l10n, the vault) start
 no server half, so they do not depend on the runtime. They stay in the `ci` job.
 
-RESULTS
+Results on `bc94782` (CI run of 2026-12-03, Node 24, Chromium for playwright 1.63, celld 0.6.3,
+wrangler 4.x):
+
+| Runtime (CI job) | Passed | Skipped (not applicable) | Failed |
+|---|---|---|---|
+| `runtime (browser)`: CellB in the browser | 12 | 7 | 0 |
+| `runtime (node)`: CellB on Node | 16 | 5 | 0 |
+| `runtime (wrangler)`: workerd | 17 | 4 | 0 |
+| `runtime (celld)`: celld 0.6.3 | 16 | 5 | 0 |
+
+No test is marked as an expected failure. The same three server halves (`system.tasks`, notes,
+notes-export) run unchanged on all four runtimes: the same `wrangler.jsonc`, the same sources.
+- **celld** needed two things from the launch, and nothing from the fragments. wrangler bundles the
+  Worker (`deploy --dry-run`). celld is pointed at esbuild (`CELLD_ESBUILD`), which it does not
+  ship.
+- **wrangler and celld** gained a launch-level `setEnabled`, so the two "disabled server half"
+  tests run there. Before, they skipped wrangler.
 
 Tests that a runtime skips as not applicable:
 - browser-only: the shard pool's upgrade and failed-load handling, and the pool's restart;
@@ -112,7 +128,21 @@ Tests that a runtime skips as not applicable:
 
 ## 5. Gaps
 
-GAPS
+No runtime incompatibility was found in what the platform uses. The gaps are host features, each
+filed in the project it concerns:
+
+| Gap | Issue |
+|---|---|
+| Fragment secrets on the CellB Node host | statewalker/statewalker-platform#103 |
+| Fragment secrets on the wrangler and celld hosts | statewalker/statewalker-platform#111 |
+| Move only between node hosts | statewalker/statewalker-platform#112 |
+| Cloudflare's own host (deploys, disable, secrets) | [statewalker-root#266](https://github.com/statewalker/statewalker-root/issues/266) |
+| Containers on runtimes without them | statewalker/cellb.dev#233 (container pools as a service for wrangler, celld, cellb and Orange) |
+
+These are outside what the platform uses, so nothing is filed for them now: Worker Loader is
+available on every runtime but unused, and Flue's needs depend on the harness. Each would be
+filed once a platform package needs it. A capability enters the platform only through a port
+(ADR, decision 3).
 
 ## 6. Follow-ups (out of scope here)
 
