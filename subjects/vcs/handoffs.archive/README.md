@@ -13,3 +13,4 @@ Notes of finished work, and notes replaced by a newer one, moved here unchanged 
 - [2026-11-29.456-webrun-vcs-parity-batch-6](2026-11-29.456-webrun-vcs-parity-batch-6.md): #456, webrun-vcs parity: batch 6 released; triage the 29 follow-ups and start batch 7 (replaced by the batch-7 note)
 - [2026-11-30.456-webrun-vcs-parity-batch-7](2026-11-30.456-webrun-vcs-parity-batch-7.md): #456, webrun-vcs parity: batch 7 released; triage its 18 follow-ups (replaced by the batch-8 note)
 - [2026-11-30.456-webrun-vcs-parity-batch-8-2235](2026-11-30.456-webrun-vcs-parity-batch-8-2235.md): #456, webrun-vcs parity: batch 8 released; 17 follow-ups triaged, awaiting the human (replaced by the batch-9 note)
+- [2026-12-01.456-webrun-vcs-parity-batch-9](2026-12-01.456-webrun-vcs-parity-batch-9.md): #456, webrun-vcs parity: start batch 9 from 17 ready follow-ups (replaced by the batch-9-released note)
