@@ -4,6 +4,8 @@ One scheduled cloud routine in this repository runs the review's weekly work: it
 the health reviews ([health-review.md](health-review.md)), escalates old deferred bugs, posts the
 review metrics ([review-metrics.md](review-metrics.md)), and proposes rubric examples. Its record
 is the pinned [**Review health**](https://github.com/statewalker/statewalker-root/issues/36) issue.
+It stays open and is a **standing record**: it carries the `standing-record` label and no triage
+label, so `tools/status.mjs` never lists it under "To triage" ([triage labels](../agents/triage-labels.md)).
 Decided in [When does a health review run, and who starts it?](https://github.com/statewalker/statewalker-root/issues/8)
 and [What do we measure?](https://github.com/statewalker/statewalker-root/issues/13).
 
