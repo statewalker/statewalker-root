@@ -23,7 +23,7 @@ The output lists, for this subject:
 
 - Plan [statewalker-root#282](https://github.com/statewalker/statewalker-root/issues/282) is closed. The work continues in follow-up batches on [statewalker-root#456](https://github.com/statewalker/statewalker-root/issues/456), under the human's standing rules (portability, MessagePorts, real git compatibility). Its current handoff note, the last #456 line in [`handoffs/`](handoffs/README.md), quotes the rules and gives the batch in flight.
 - Composite trees (webrun-vcs#277) wait on [statewalker-root#413](https://github.com/statewalker/statewalker-root/issues/413).
-- [`roadmap.md`](roadmap.md) holds the plan's waves. The open design questions are #217 and #414.
+- [`roadmap.md`](roadmap.md) holds the plan's waves. The open design question is #217. The GitButler research (#414) is in [`research/gitbutler-on-webrun-vcs.md`](research/gitbutler-on-webrun-vcs.md).
 
 ## Projects
 
@@ -42,6 +42,7 @@ None yet. Write the first one as `adr/YYYY-MM-DD-<slug>.md` and list it here (`d
 One cited note per question, `research/<slug>.md`, linked from the ticket that asked it.
 
 - [git-jgit-feature-coverage](research/git-jgit-feature-coverage.md): What do native git and JGit do, and how much of it does webrun-vcs cover?
+- [gitbutler-on-webrun-vcs](research/gitbutler-on-webrun-vcs.md): Which GitButler features could be built on webrun-vcs and FilesApis, what each lacks, and where it belongs?
 - [webrun-vcs-agent-cost-and-throughput](research/webrun-vcs-agent-cost-and-throughput.md): What did two weeks of agent work on webrun-vcs produce, and what did it cost?
 
 ## Other knowledge
