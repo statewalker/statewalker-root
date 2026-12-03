@@ -61,7 +61,7 @@
   },
   "statewalker-shell-react": {
     "url": "https://github.com/statewalker/statewalker-shell-react.git",
-    "description": "Workbench React views (shell, explorer, settings, mime viewers, shadcn)"
+    "description": "Integration React views (explorer, mime viewers, workspace, web app, AI settings); the core views moved to statewalker-platform. To be archived (statewalker-root#245)"
   },
   "sandclaw": {
     "url": "https://github.com/statewalker/sandclaw.git",
