@@ -29,7 +29,9 @@ Pricing pages change often; re-check before quoting a number externally.
 - **The free self-hosted edition is almost always the full product or close to it; money comes
   from running it for you and from enterprise controls.** Coolify, Supabase, Gitea, Grafana OSS,
   Keycloak, Zitadel, SigNoz CE and Headscale are free to self-host; only GitLab (EE source under a
-  proprietary licence) and MinIO (community edition abandoned) gate the self-hosted code itself.
+  proprietary licence) and MinIO (community edition abandoned) gate the core self-hosted product.
+  Gitea, Grafana and NetBird keep SSO, audit and permissions in paid self-hosted enterprise
+  editions (open core).
 - **Units follow the cost driver of the service.** Seats for collaboration tools (GitLab $29,
   Gitea Enterprise $9.5, Tailscale $8/$18, NetBird €6/€12, Hugging Face Team $20); active users
   for identity (Auth0 MAU, Zitadel DAU); data volume for storage and observability (R2
@@ -39,7 +41,7 @@ Pricing pages change often; re-check before quoting a number externally.
 - **Entry paid tiers cluster at $5–$49/month for self-serve,** with a usage allowance built in
   (Coolify $5, HF PRO $9, Grafana Pro $19 incl. free-tier quotas, Supabase Pro $25 incl. $10
   compute, Auth0 Essentials $35, SigNoz $49 incl. $49 usage). Team/business tiers jump to
-  $100–$600/month (Zitadel Pro $100, Supabase Team $599); enterprise is "contact sales" with
+  $100–$800/month (Zitadel Pro $100, Supabase Team $599, Auth0 Professional B2B $800); enterprise is "contact sales" with
   published floors where given (Grafana $25k/yr, SigNoz $4k/month).
 - **The universal enterprise gate is SSO/SAML + audit logs + SCIM + compliance + support SLA.**
   Gitea, GitLab, Grafana, Supabase, Tailscale, NetBird, HF, Auth0 and SigNoz all reserve some of
