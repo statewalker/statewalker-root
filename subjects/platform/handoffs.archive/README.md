@@ -20,3 +20,4 @@ Notes of finished work, and notes replaced by a newer one, moved here unchanged 
 - [2026-11-27.215-spec-empty-fragment-platform-kernel-core-0703](2026-11-27.215-spec-empty-fragment-platform-kernel-core-0703.md): #215, Spec: the empty fragment platform (kernel, core fragments, shell, demos)
 - [2026-11-27.platform-logical-architecture](2026-11-27.platform-logical-architecture.md): no ticket, StateWalker Platform logical architecture document
 - [2026-11-29.215-spec-empty-fragment-platform-kernel-core](2026-11-29.215-spec-empty-fragment-platform-kernel-core.md): #215, Spec: the empty fragment platform (kernel, core fragments, shell, demos)
+- [2026-11-29.215-spec-empty-fragment-platform-kernel-core-2217](2026-11-29.215-spec-empty-fragment-platform-kernel-core-2217.md): #215, Spec: the empty fragment platform (kernel, core fragments, shell, demos)
