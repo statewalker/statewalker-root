@@ -6,10 +6,12 @@ Research for [statewalker-root#279](https://github.com/statewalker/statewalker-r
 
 ## Sources
 
-- **statewalker-platform** at `3dfae74` (`main`, 2026-12-03), plus the branch of
+- **statewalker-platform** at `8ece8d3` (`main`, 2026-12-03), plus the branch of
   statewalker/statewalker-platform#107. Read: every `wrangler.jsonc`, every server half
-  (`server/index.js`), `kernel.core`, `fragment-build.*`, and the launch configurations of
-  `apps/notes` (`scripts/launch.mjs`, `src/fragment-servers.ts`).
+  (`server/index.js`), `kernel.core`, `fragment-build.*`, `host-cloudflare.core` (its README), and
+  the launch configurations of `apps/notes` (`scripts/launch.mjs`, `src/fragment-servers.ts`).
+- **Orange**: this repository's note [orange](../../runtimes/research/orange.md)
+  (statewalker-root#277).
 - **cellb.dev** at `b595990` (2026-12-03): `packages/cellb/docs/gaps.md`,
   `docs/celld-compatibility.md` (celld 0.6.3, the version cellb pins), and `README.md`.
 - **The CI runtime matrix** of statewalker/statewalker-platform#107 at `bc94782`: what actually ran
@@ -46,8 +48,12 @@ features some hosts do not have yet, not runtime incompatibilities.
 
 The other core fragments (`system.a2ui`, `system.appearance`, `system.commands`,
 `system.fragments`, `system.host`, `system.l10n`, `system.profile`, `system.security`,
-`system.settings`, `system.workbench`) and every package in `packages/` and `packages-react/` have
-no server half. They run in the page, so they use no runtime capability.
+`system.settings`, `system.workbench`) and the packages in `packages/` and `packages-react/` have
+no server half, so no Worker of theirs uses a runtime capability. Most run in the page. Three are
+hosts' adapters, which run beside a runtime rather than in it:
+- `host-cloudflare.core` deploys server halves through the Cloudflare API;
+- `host-jobs.node` runs OS processes for the `host-jobs` binding on a Node host;
+- `fragment-build.node` packs archives on Node.
 
 What reads the server halves' manifests:
 - `kernel.core` reads `wrangler.jsonc` `name` (it must be the fragment id with dots as dashes) and
@@ -58,7 +64,11 @@ What reads the server halves' manifests:
 ## 2. Capabilities by runtime
 
 "yes": the runtime offers it. "no": it does not. **Used** marks what the platform uses today.
-Orange is unknown until [statewalker-root#277](https://github.com/statewalker/statewalker-root/issues/277).
+Orange has no column: it is not tested yet. Its research
+([orange](../../runtimes/research/orange.md), statewalker-root#277) finds that it runs Workers
+projects unchanged on Node 22+, with partial Durable Objects (WebSocket hibernation emulated, idle
+instances dropped after 10 s) and no containers (Sandbox images only). Running the platform on it
+is statewalker/cellb.dev#330.
 
 | Capability | Used | Cloudflare | workerd / `wrangler dev` | celld 0.6.3 | CellB, Node | CellB, browser |
 |---|---|---|---|---|---|---|
@@ -82,16 +92,18 @@ binding row is from [fragment-do-rpc](fragment-do-rpc.md) §2.
 ## 3. What each host adds, and which hosts lack it
 
 The host is the layer the launch configurations of `apps/notes` (`scripts/launch.mjs`) provide
-around the runtime. Cloudflare's own host is
-[statewalker-root#266](https://github.com/statewalker/statewalker-root/issues/266).
+around the runtime. Cloudflare's host is `packages/host-cloudflare.core`
+([statewalker-root#266](https://github.com/statewalker/statewalker-root/issues/266),
+statewalker/statewalker-platform#106). It deploys each server half as a Worker through the
+Cloudflare API. Its tests run against an in-memory API, and nothing is deployed in CI.
 
-| Host feature | Port | browser | node | wrangler | celld | Cloudflare (#266) |
+| Host feature | Port | browser | node | wrangler | celld | Cloudflare (`host-cloudflare.core`) |
 |---|---|---|---|---|---|---|
-| `/fragments/{id}/…` to the fragment's DO | host seam (#259) | ServiceWorker and shard pool | `createFragmentHost` | app server → one `wrangler dev` per fragment | app server → one `celld dev` per fragment | one Worker per fragment |
-| `/peers/{self}/fragments/…` | host seam | yes | yes | yes | yes | (#266) |
-| Disable a server half (503, DO not woken) | host lifecycle | pool follows the kernel | `FragmentHost.disable` | the launch answers 503 (statewalker-platform#107) | the same (statewalker-platform#107) | (#266) |
-| Remove with data | host lifecycle | the pool's storage | `FragmentHost.remove({ withData })` | delete the persisted state | delete the project folder | (#266) |
-| Fragment secrets as `vars` | `system.profile`'s `secrets` point | yes (#265) | no: statewalker/statewalker-platform#103 | no | no | Cloudflare secrets (#266) |
+| `/fragments/{id}/…` to the fragment's DO | host seam (#259) | ServiceWorker and shard pool | `createFragmentHost` | app server → one `wrangler dev` per fragment | app server → one `celld dev` per fragment | one Worker per fragment, on workers.dev |
+| `/peers/{self}/fragments/…` | host seam | yes | yes | yes | yes | no (workers.dev routes only) |
+| Disable a server half (503, DO not woken) | host lifecycle | pool follows the kernel | `FragmentHost.disable` | the launch answers 503 (statewalker-platform#107) | the same (statewalker-platform#107) | `disable`: the workers.dev route off |
+| Remove with data | host lifecycle | the pool's storage | `FragmentHost.remove({ withData })` | delete the persisted state | delete the project folder | `remove({ withData: true })`: `DELETE ?force=true` |
+| Fragment secrets as `vars` | `system.profile`'s `secrets` point | yes (#265) | no: statewalker/statewalker-platform#103 | no | no | yes: `secret_text` bindings on each deploy |
 | Move with data (export, hand-over, import) | placement routes (#263) | no | yes (CellB's hand-over) | no | no | no |
 | `host-jobs` binding (OS processes) | `PlatformInfo.bindings` | refused (by design) | yes (`host-jobs.node`) | refused (by design) | refused (by design) | refused (by design) |
 
@@ -136,7 +148,7 @@ filed in the project it concerns:
 | Fragment secrets on the CellB Node host | statewalker/statewalker-platform#103 |
 | Fragment secrets on the wrangler and celld hosts | statewalker/statewalker-platform#111 |
 | Move only between node hosts | statewalker/statewalker-platform#112 |
-| Cloudflare's own host (deploys, disable, secrets) | [statewalker-root#266](https://github.com/statewalker/statewalker-root/issues/266) |
+| Cloudflare itself in the CI matrix (real deploys) | statewalker/statewalker-platform#113 |
 | Containers on runtimes without them | statewalker/cellb.dev#233 (container pools as a service for wrangler, celld, cellb and Orange) |
 
 These are outside what the platform uses, so nothing is filed for them now: Worker Loader is
@@ -146,9 +158,9 @@ filed once a platform package needs it. A capability enters the platform only th
 
 ## 6. Follow-ups (out of scope here)
 
-- **Orange** in the matrix, once [statewalker-root#277](https://github.com/statewalker/statewalker-root/issues/277) says it is viable.
+- **Orange** in the matrix: statewalker/cellb.dev#330 runs the platform on it first.
 - **Publishing the results** on the comparison site, [statewalker-root#278](https://github.com/statewalker/statewalker-root/issues/278).
-- **Cloudflare itself** in the matrix: real deploys, [statewalker-root#266](https://github.com/statewalker/statewalker-root/issues/266).
+- **Cloudflare itself** in the matrix: real deploys, statewalker/statewalker-platform#113.
 - **The AI harness (Flue on DO) and containers.** The platform does not depend on them yet. When it
   does, they go through a host binding (ADR, decision 3). Their runtime gaps belong to the harness
   plan ([statewalker-root#70](https://github.com/statewalker/statewalker-root/issues/70)) and to

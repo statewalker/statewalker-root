@@ -29,9 +29,10 @@ Such a package would quietly tie the platform to that runtime.
 ## Decision
 
 1. **The supported runtimes** are Cloudflare Workers, workerd (`wrangler dev`), celld, CellB on
-   Node and CellB in the browser. Orange is added once the research in
-   [statewalker-root#277](https://github.com/statewalker/statewalker-root/issues/277) finds it
-   viable.
+   Node and CellB in the browser. Orange is not supported yet. Its research
+   ([orange](../../runtimes/research/orange.md)) finds it runs Workers projects unchanged with
+   partial Durable Objects and no containers. It is added once the platform runs on it
+   (statewalker/cellb.dev#330) and it joins the CI matrix.
 2. **The common subset.** A server half of a platform package or core fragment may use only what
    every supported runtime offers. Today that is: a `fetch` handler; SQLite-backed Durable Objects
    named with `idFromName` / `getByName`; text `vars`; Web APIs such as WebCrypto. The inventory
@@ -56,7 +57,8 @@ Such a package would quietly tie the platform to that runtime.
 4. **Never one runtime's extension.** A platform package does not import a runtime's own API
    (`@statewalker/cellb/*`, Miniflare, celld's tunnel), nor depend on a runtime's behaviour outside
    the subset. Such code belongs in that runtime's adapter: today `apps/notes`' launch
-   configurations and `src/fragment-servers.ts`, and later the hosts' own packages. Application
+   configurations and `src/fragment-servers.ts`, and the hosts' own packages
+   (`host-cloudflare.core`, `host-jobs.node`). Application
    code may pick a runtime; the platform's packages may not.
 5. **Checked in CI.** statewalker-platform's `runtime (<name>)` jobs run the server halves of
    `apps/notes` on each runtime that CI can start: browser, node, wrangler and celld. A runtime
@@ -75,12 +77,14 @@ Such a package would quietly tie the platform to that runtime.
 
 ## Consequences
 
-- Durable Object alarms, WebSockets (hibernation), RPC between fragments, service bindings, Worker
-  Loader, containers, Workers AI, KV, R2, D1 and Queues stay outside the subset until the
-  inventory shows every runtime offers them. A fragment that needs one declares a host binding or
-  uses a port.
+- Everything else stays outside the subset until a platform package needs it and it passes the CI
+  runtime matrix on every runtime (decision 2). Until then, a fragment that needs one of these
+  declares a host binding or uses a port. They fall in two groups:
+  - **Offered everywhere but untested:** DO alarms, Worker Loader, KV, R2, D1, Queues.
+  - **Missing on some runtime:** WebSocket hibernation (celld), stubs across nodes (CellB, celld),
+    service bindings between fragments, containers and Workers AI.
 - RPC between fragments must stay co-located (one host) or fall back to HTTP. This matches
   [fragment-do-rpc](../research/fragment-do-rpc.md).
-- The test matrix grows by one job per runtime. Cloudflare itself joins it with
-  [statewalker-root#266](https://github.com/statewalker/statewalker-root/issues/266) (real
-  deploys). Until then, workerd stands in for it.
+- The test matrix grows by one job per runtime. Cloudflare's host exists
+  (`host-cloudflare.core`, statewalker-root#266), but it is not deployed in CI. Real deploys in the
+  matrix are statewalker/statewalker-platform#113. Until then, workerd stands in for Cloudflare.
