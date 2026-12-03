@@ -51,6 +51,7 @@ Decisions that span several of this subject's projects. Name each file `adr/YYYY
 - [2026-11-21 route-table-and-discovery](adr/2026-11-21-route-table-and-discovery.md): route table in the profile with the ServiceWorker forwarding `/fragments/{id}/`; one home per fragment per user; `.well-known` discovery (openapi.json, host.json, fragment index); explicit Move.
 - [2026-11-21 commands-exposures-and-agents](adr/2026-11-21-commands-exposures-and-agents.md): one command model declared in OpenAPI, callable on bus or RPC, with opt-in `agent`, `http` and `mcp` exposures; the catalogue at `.well-known/openapi.json`; humans are tools (`ask-user`).
 - [2026-11-23 commands-tasks-and-jobs](adr/2026-11-23-commands-tasks-and-jobs.md): commands and tasks stay two models sharing one execution context (call id, signal, progress); the queue contract moves to L0 `shared-tasks` (`ai-tasks` deprecated); a `task` exposure; `system.tasks` as a twelfth core fragment; JobManager becomes a Node-host processor.
+- [2026-12-03 runtime-portability](adr/2026-12-03-runtime-portability.md): platform packages use only what every supported runtime offers (Cloudflare, workerd, celld, CellB on Node and in the browser), or a port with one adapter per runtime (host seam, placement routes, host bindings, host lifecycle), never one runtime's extension; CI runs the server halves on each runtime.
 
 ## Research
 
@@ -60,6 +61,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [openapi-mcp-tool-mapping](research/openapi-mcp-tool-mapping.md): How are OpenAPI tool definitions generated and projected to MCP and Flue tools?
 - [unified-do-platform](research/unified-do-platform.md): What already exists for a unified fragment platform on CellB, CellD and Workers?
 - [apps-to-port](research/apps-to-port.md): Which applications are candidates to port or adapt to the platform (HeyPuter/everything, extend-hq/ui, the storytold Craft apps)?
+- [runtime-capabilities](research/runtime-capabilities.md): Which runtime capabilities does the fragment platform use, and which runtimes lack them?
 
 ## Other knowledge
 
