@@ -21,7 +21,7 @@ The output lists, for this subject:
 
 ## Entry points (2026-11-27)
 
-- There is no map yet. The open questions are root issues with no plan: #189, #277 and #278. Their next step is triage (`/triage`), or a map (`/wayfinder`) once they form one destination.
+- There is no map yet. The open questions are root issues with no plan: #189 and #278. Their next step is triage (`/triage`), or a map (`/wayfinder`) once they form one destination.
 - CellB's own bugs and features live in cellb.dev's tracker.
 - **Kitesurf on CellB.** [Kitesurf](https://github.com/cloudflare/kitesurf), Cloudflare's browser-engine Worker, runs unchanged on CellB 0.12.0 or later. It runs in Node and in a browser tab, and prints PDFs with CDP `Page.printToPDF`. The app is `statewalker-sandbox/apps/kitesurf-cellb` (its README has the run steps). What's left: #460 (where the app goes when the sandbox is dissolved) and cellb.dev#262 (Firefox and Safari). The finished work is in the archived note [2026-11-27.kitesurf-on-cellb](handoffs.archive/2026-11-27.kitesurf-on-cellb.md).
 
@@ -47,6 +47,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [cellb-performance-and-logs](research/cellb-performance-and-logs.md): CellB under load against workerd, what limits it (fsyncs on the event loop, async_hooks, OPFS calls), measured fixes, and how celld keeps logs in the bucket as Parquet
 - [cellb-frame-nodes](research/cellb-frame-nodes.md): Can CellB spread Durable Objects over more workers, frames and threads, with the host's FilesApi as their store?
 - [in-browser-sandboxes](research/in-browser-sandboxes.md): Sandboxes that run in the browser: a survey
+- [orange](research/orange.md): What Orange (OpenOrange, by Rivet) is, and how it relates to cellb, celld and Workers: no bucket interop; its Durable Object migrator is the reusable part
 - [unkernel-evaluation-procedure](research/unkernel-evaluation-procedure.md): unkernel as a container for cellb, celld and workerd: procedure, results, conclusion
 - [unkernel-oci-images-js-python](research/unkernel-oci-images-js-python.md): unkernel for JS and Python: Docker images, resources, and Wasmer or QuickJS?
 - [unkernel-on-cellb-and-workerd](research/unkernel-on-cellb-and-workerd.md): Can unkernel be a container for cellb, celld and workerd, with FilesApi mounts?

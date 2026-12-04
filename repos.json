@@ -15,6 +15,10 @@
     "url": "https://github.com/statewalker/webrun-wire.git",
     "description": "Request/Response and RPC over byte channels (streams, msgpack, WebRTC, libp2p, ws)"
   },
+  "webrun-capabilities": {
+    "url": "https://github.com/statewalker/webrun-capabilities.git",
+    "description": "Capabilities and confinement: Biscuit tokens and Datalog (webrun-biscuit); light containers next"
+  },
   "webrun-files": {
     "url": "https://github.com/statewalker/webrun-files.git",
     "description": "FilesApi: node, browser, mem, S3, SQLite, HTTP, RPC, composite"
@@ -57,11 +61,11 @@
   },
   "statewalker-shell-react": {
     "url": "https://github.com/statewalker/statewalker-shell-react.git",
-    "description": "Workbench React views (shell, explorer, settings, mime viewers, shadcn)"
+    "description": "Integration React views (explorer, mime viewers, workspace, web app, AI settings); the core views moved to statewalker-platform. To be archived (statewalker-root#245)"
   },
   "sandclaw": {
     "url": "https://github.com/statewalker/sandclaw.git",
-    "description": "Chat and wiki apps; wiki.core, file-mounts.core, file-panels.core (moving to `sandclaw-ai`, below)"
+    "description": "Chat and wiki apps; wiki.core, file-mounts.core, file-panels.core (moving to `sandclaw-ai`; CLAUDE.md, \"StateWalker and SandClaw\")"
   },
   "statewalker-sandbox": {
     "url": "https://github.com/statewalker/statewalker-sandbox.git",

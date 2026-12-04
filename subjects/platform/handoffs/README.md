@@ -4,4 +4,5 @@ The notes of work still in progress on this subject, one line per note, newest l
 
 ## Notes
 
-- [2026-11-29.215-spec-empty-fragment-platform-kernel-core-2217](2026-11-29.215-spec-empty-fragment-platform-kernel-core-2217.md): #215, Spec: the empty fragment platform (kernel, core fragments, shell, demos)
+- [2026-12-04.215-spec-empty-fragment-platform-kernel-core](2026-12-04.215-spec-empty-fragment-platform-kernel-core.md): #215, Spec: the empty fragment platform (kernel, core fragments, shell, demos)
+- [2026-12-04.245-migrate-shell-react-integration-views](2026-12-04.245-migrate-shell-react-integration-views.md): #245, Platform: migrate statewalker-shell-react's packages into packages-react/ and archive shell-react

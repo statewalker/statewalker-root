@@ -31,7 +31,7 @@ The output lists, for this subject:
 | [statewalker-shared](https://github.com/statewalker/statewalker-shared) | L0 | Foundation: adapters, baseclass, commands, ids, logger, registry, slots |
 | [statewalker-fsm](https://github.com/statewalker/statewalker-fsm) | L0 | Hierarchical state machines, validator, charts, viewer |
 | [statewalker-platform](https://github.com/statewalker/statewalker-platform) | L4 | The fragment platform: kernel, core fragments, React shell views, demo apps |
-| [statewalker-shell-react](https://github.com/statewalker/statewalker-shell-react) | L6 | Workbench React views (shell, explorer, settings, mime viewers, shadcn) |
+| [statewalker-shell-react](https://github.com/statewalker/statewalker-shell-react) | L6 | Integration React views (explorer, mime viewers, workspace, web app, AI settings); the core views moved to statewalker-platform. To be archived (statewalker-root#245) |
 | [statewalker-shell-theia](https://github.com/statewalker/statewalker-shell-theia) | app | Browser-only Eclipse Theia shell over a FilesApi |
 
 Each project keeps its own `CLAUDE.md`, `GLOSSARY.md`, `docs/adr/` and issue tracker. A decision or term that concerns one project alone goes there, not here (`docs/agents/domain.md`).
@@ -51,6 +51,7 @@ Decisions that span several of this subject's projects. Name each file `adr/YYYY
 - [2026-11-21 route-table-and-discovery](adr/2026-11-21-route-table-and-discovery.md): route table in the profile with the ServiceWorker forwarding `/fragments/{id}/`; one home per fragment per user; `.well-known` discovery (openapi.json, host.json, fragment index); explicit Move.
 - [2026-11-21 commands-exposures-and-agents](adr/2026-11-21-commands-exposures-and-agents.md): one command model declared in OpenAPI, callable on bus or RPC, with opt-in `agent`, `http` and `mcp` exposures; the catalogue at `.well-known/openapi.json`; humans are tools (`ask-user`).
 - [2026-11-23 commands-tasks-and-jobs](adr/2026-11-23-commands-tasks-and-jobs.md): commands and tasks stay two models sharing one execution context (call id, signal, progress); the queue contract moves to L0 `shared-tasks` (`ai-tasks` deprecated); a `task` exposure; `system.tasks` as a twelfth core fragment; JobManager becomes a Node-host processor.
+- [2026-12-03 runtime-portability](adr/2026-12-03-runtime-portability.md): platform packages use only what every supported runtime offers (Cloudflare, workerd, celld, CellB on Node and in the browser), or a port with one adapter per runtime (host seam, placement routes, host bindings, host lifecycle), never one runtime's extension; CI runs the server halves on each runtime.
 
 ## Research
 
@@ -60,6 +61,9 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [openapi-mcp-tool-mapping](research/openapi-mcp-tool-mapping.md): How are OpenAPI tool definitions generated and projected to MCP and Flue tools?
 - [unified-do-platform](research/unified-do-platform.md): What already exists for a unified fragment platform on CellB, CellD and Workers?
 - [apps-to-port](research/apps-to-port.md): Which applications are candidates to port or adapt to the platform (HeyPuter/everything, extend-hq/ui, the storytold Craft apps)?
+- [lunora](research/lunora.md): Can Lunora (anolilab/lunora) apps run on cellb, and can our fragments run inside Lunora, or Lunora apps as fragments?
+- [runtime-capabilities](research/runtime-capabilities.md): Which runtime capabilities does the fragment platform use, and which runtimes lack them?
+- [sealed-fragment-secrets](research/sealed-fragment-secrets.md): Can fragment secrets reach server halves on Node, wrangler and celld without being stored in clear?
 
 ## Other knowledge
 

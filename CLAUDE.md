@@ -14,18 +14,22 @@ The work is organized by **subject** ([`GLOSSARY-MAP.md`](GLOSSARY-MAP.md)):
 - **State:** where each subject stands and what comes next is never in a file. Run
   `node tools/status.mjs` (`docs/process/subjects.md`).
 
-## Start of every session
+## Start of every session — read only what the step needs
 
 0. **Get the state:** `node tools/status.mjs <subject…>` for the subjects the request touches, or
    with no arguments when the human asks where things stand. Then read those subjects' `README.md`
-   and the current handoff note of the ticket you will work (`docs/process/subjects.md`, §1 and §3).
-1. Read the ticket you were given and **claim it** (assign it and comment the claim,
-   `docs/agents/issue-tracker.md`) before any other write. No ticket? Show the human the state of
-   the subject they mean and the frontier, and ask which ticket to take (they can type `/ask-matt`
-   to route the request). To add a subject or a project, follow `docs/process/subjects.md` §4 and
-   §5.
-2. Read `docs/process/README.md` for the workflow that fits the ticket, and
-   `docs/process/sessions.md` for how this session works and contributes to this repository.
+   and the current handoff note of the ticket you will work (`docs/process/subjects.md` §3).
+1. Read the ticket you were given and **claim it** (`docs/agents/issue-tracker.md`, "Claiming a
+   ticket") before any other write. No ticket? Show the human the state of the subject they mean
+   and the frontier, and ask which ticket to take (they can type `/ask-matt` to route the request).
+   To add a subject or a project, follow `docs/process/subjects.md` §4 and §5.
+2. Pick the ticket's route in `docs/process/README.md` §1, and follow "Start a session" (Cloud or
+   Local) in `docs/process/sessions.md`. Read the other process docs when a step reaches them, not
+   up front: the merge gate (`docs/process/merging.md`) before merging, `docs/process/handoffs.md`
+   before writing a handoff, `docs/process/README.md` §3–§4 for cross-project changes and releases,
+   `docs/agents/skill-overrides.md` before running a vendored skill, and `docs/process/sessions.md`
+   ("Pull requests into this repository", "End a session") before opening the root pull request
+   and before ending the session.
 3. Get the projects the ticket touches, from `repos.json`:
    - **cloud**: work in the checkouts of the projects selected for the session (the harness clones
      them beside this repository; before the first commit in each, check `git branch
@@ -49,66 +53,47 @@ review's finding) goes to **that project's tracker**; plans and the process go t
 **`statewalker/statewalker-root`**: Wayfinder maps and their tickets, specs and the tickets they
 break into (even for one project), `area:root` tickets, health-review record tickets and
 escalations (`docs/agents/issue-tracker.md`).
-The overrides listed under **Agent skills** below apply.
+The vendored-skill overrides in `docs/agents/skill-overrides.md` apply.
 
 ## Projects
 
-All under `github.com/statewalker/<name>`. Layers are computed from published `@statewalker/*`
-dependencies; a project's published packages depend only on lower layers, so changes land and
-release bottom-up. Private packages may reach sideways: cellb.dev's depend on
-statewalker-knowledge and webrun-vcs, so cellb.dev must come after them. Inventory, apps and known problems:
-`docs/projects.md`. Each project's subject: `subjects/subjects.json` (source of truth; `GLOSSARY-MAP.md` is its readable twin).
-
-| Layer | Project | What it holds |
-|---|---|---|
-| L0 | statewalker-shared | Foundation: adapters, baseclass, commands, ids, logger, registry, slots |
-| L0 | statewalker-fsm | Hierarchical state machines, validator, charts, viewer |
-| L0 | statewalker-db | Database drivers: db-api, DuckDB, PGlite, SQLite (browser, node, DO) |
-| L0 | webrun-wire | Request/Response and RPC over byte channels (streams, msgpack, WebRTC, libp2p, ws) |
-| L1 | webrun-files | FilesApi: node, browser, mem, S3, SQLite, HTTP, RPC, composite |
-| L1 | statewalker-search | Indexers: full-text, vector, ngram, chunker, DuckDB/PGlite/SQLite backends |
-| L2 | webrun-sites | Incremental build engine, module resolution and serving, site builder |
-| L2 | webrun-sync | Content store, transfer, merge, files sync |
-| L2 | httpeers | P2P HTTP mesh libraries + deployables (relay, hub, sites, session shell) |
-| L3 | webrun-vcs | Git-compatible VCS in TypeScript; examples, demos, benchmarks |
-| L3 | statewalker-knowledge | Observable notebooks on a FilesApi, built to static sites |
-| L3 | cellb.dev | cellb: isomorphic Durable Objects runtime; platform packages, examples, site (after statewalker-knowledge) |
-| L3 | statewalker-ai | The AI harness: environment, access, definitions, sessions, Flue adapter, hosting, OpenAI/UHP projections (spec statewalker-root#111) |
-| L4 | statewalker-platform | The fragment platform: kernel, core fragments, React shell views, demo apps (renamed from statewalker-kernel) |
-| L6 | statewalker-shell-react | Workbench React views (shell, explorer, settings, mime viewers, shadcn) |
-| L7 | sandclaw | Chat and wiki apps; wiki.core, file-mounts.core, file-panels.core (moving to `sandclaw-ai`, below) |
-| app | statewalker-sandbox | Experimental apps and private prototypes; being dissolved (`docs/refactoring/`) |
-| app | statewalker-shell-theia | Browser-only Eclipse Theia shell over a FilesApi |
-| app | statewalker-sites | Private: documentation sites and blog (Cloudflare Workers) |
-| app | webrun-devtools | Chrome extension for browser automation; publishes `@statewalker/webrun-devtools` |
-| infra | statewalker-ci | Shared CI workflows and release-planning scripts (`statewalker/.github` resolves to the same repository) |
+All under `github.com/statewalker/<name>`. `repos.json` is the source of truth for which projects
+exist and what each holds; each project's subject is in `subjects/subjects.json`
+(`GLOSSARY-MAP.md` is its readable twin); dependency layers, inventory, apps and known problems
+are in `docs/projects.md`. A project's published packages depend only on lower layers, so changes
+land and release bottom-up. Private packages may reach sideways: cellb.dev's depend on
+statewalker-knowledge and webrun-vcs, so cellb.dev must come after them. `statewalker-ci` holds the
+shared CI workflows and release-planning scripts (`statewalker/.github` resolves to it).
 
 Archived, do not change: `statewalker-content`, `statewalker-ai-legacy`, `umbrella` (its
 repository-management tools now live in this repository's `tools/`). The private project
 (statewalker-sites) must be selected for a cloud session even to read it.
 
+`tools/` manages the projects from one machine, plain Node with no dependencies
+(`tools/README.md`): `repos.mjs` (clone, pull, status, check against the organization), `ws.mjs`
+(per-feature workspaces), `packages.mjs` (what is unpublished, what is behind npm, dependency
+order).
+
+**Package names** follow `@statewalker/{domain}.{aspect}[.{modifier}]`: `{domain}` is a hyphenated
+slug (`ai-config`, never `ai.config`); `{aspect}` is required — `core` (React-free logic), `view`
+(rendering), `browser`/`node` (platform); `{modifier}` (`react`, `shadcn`, …) only with an aspect.
+A renderer is `{domain}.view.{react|shadcn}` beside `{domain}.core`. The `packages/` directory
+matches the unscoped name. Infrastructure libraries keep their family prefix (`webrun-*`, `vcs-*`,
+`httpeers-*`, `indexer-*`, `shared-*`).
+
 ## StateWalker and SandClaw
 
-Two layers, decided in ADR [blocks-sandclaw-and-managed-services](docs/adr/2026-11-27-blocks-sandclaw-and-managed-services.md):
-
-- **StateWalker** (`github.com/statewalker`, the projects above): the open technology blocks,
-  published MIT. No code or configuration for running managed services (billing, accounts,
-  operations) goes into a `statewalker` repository; the plans, tickets and research for the offer
-  stay in this repository, under subject `product`.
-- **SandClaw** (`github.com/sandclaw-ai`): the open-source applications assembled on the platform
-  from published `@statewalker/*` packages, and the brand that sells **managed services** and
-  **on-premise packages** (`GLOSSARY.md`, "Product"). `sandclaw` and httpeers' PeerShare apps move
-  there when their ticket is worked; until then the table above still lists `sandclaw`.
-- **What gets built** is decided by developers' measured interest in the prototypes on the
-  showcase sites (**promotion**), not by completeness. The work is planned on the map
-  [statewalker-root#193](https://github.com/statewalker/statewalker-root/issues/193) (subject
-  `product`), and the platform and harness plans order their work by what it needs.
-
-`repos.json` here is the source of truth for which projects exist: `{ url, description }` per
-project, the description being the table's "What it holds" (`check-docs` compares them). `tools/` manages them from one
-machine, plain Node with no dependencies (`tools/README.md`): `repos.mjs` (clone, pull, status,
-check against the organization), `ws.mjs` (per-feature workspaces), `packages.mjs` (what is
-unpublished, what is behind npm, dependency order).
+Decided in ADR [blocks-sandclaw-and-managed-services](docs/adr/2026-11-27-blocks-sandclaw-and-managed-services.md):
+**StateWalker** (`github.com/statewalker`) is the open technology blocks, published MIT; no code or
+configuration for running managed services (billing, accounts, operations) goes into a
+`statewalker` repository — the plans, tickets and research for the offer stay here, under subject
+`product`. **SandClaw** (`github.com/sandclaw-ai`) is the open-source applications assembled from
+published `@statewalker/*` packages, and the brand that sells managed services and on-premise
+packages (`GLOSSARY.md`, "Product"); `sandclaw` and httpeers' PeerShare apps move there when their
+ticket is worked. **What gets built** is decided by developers' measured interest in the showcase
+prototypes (**promotion**), planned on the map
+[statewalker-root#193](https://github.com/statewalker/statewalker-root/issues/193); the platform and
+harness plans order their work by what it needs.
 
 ## Rules
 
@@ -180,49 +165,8 @@ Multi-context by subject. `GLOSSARY-MAP.md` lists the subjects. `GLOSSARY.md` an
 hold the terms and decisions that span subjects, and the process ones. `subjects/<s>/adr/` holds a
 subject's own decisions, and each project keeps its own. See `docs/agents/domain.md`.
 
-### Skills only a human can start
+### Vendored skills
 
-`ask-matt`, `followup`, `grill-me`, `grill-with-docs`, `handoff`, `implement`, `implement-spec`,
-`improve-codebase-architecture`, `retro`, `setup-matt-pocock-skills`, `to-questionnaire`, `to-spec`,
-`to-tickets`, `triage`, `wait-what` and `wayfinder` are marked `disable-model-invocation`: the human
-types them (`/wayfinder statewalker-root#4`). In a session started with only a ticket, when the
-ticket's route needs one of them, read `.claude/skills/<name>/SKILL.md` and follow it, and say so in
-the claim comment; for a human-in-the-loop skill (grilling, prototype review), ask the human to
-type the command instead.
-
-### Overrides of the vendored skills
-
-- **ADR file names are `docs/adr/YYYY-MM-DD-<slug>.md`**, not sequential numbers: this overrides
-  the numbering in `domain-modeling`'s `ADR-FORMAT.md` (parallel sessions would collide on the next
-  number). The same applies inside projects that adopt this convention.
-- **Wayfinder tickets may carry `repo:<name>` labels** besides their `wayfinder:` label, to say
-  which projects a decision concerns, and a map carries its `subject:<id>` label; this overrides
-  `wayfinder`'s "only `wayfinder:` labels".
-  Triage labels stay off Wayfinder tickets.
-- **Wayfinder research lands as `subjects/<s>/research/<slug>.md`** (`docs/research/` for the
-  process or several subjects), in the session's root pull request, not on a throwaway `research/*` branch. The charting session may resolve its own research
-  tickets (through subagents), the one exception to one ticket per session.
-- **Wayfinder tickets never take triage labels.** Where this repository's docs say to label a
-  ticket `ready-for-human`, a Wayfinder ticket gets only the `Waiting on human: …` status comment
-  (`docs/agents/issue-tracker.md`), which keeps it off the frontier until the human comments
-  `Resumed`.
-- **`/implement-spec` claims the spec and all its tickets**: the session comments a claim on the
-  spec issue and on every child ticket it will build, the second exception to one ticket per
-  session. Tickets do not close through pull requests: the session closes each one with a comment
-  once its project pull request has merged (no closing keywords; they would not reach issues in
-  this repository from a project repository anyway).
-- **`/triage` and `/to-tickets` set `ready-for-agent` only on a ticket with explicit acceptance
-  criteria**, and, for a ticket touching storage formats, migrations or sync, a migration and
-  rollback note in them; otherwise the ticket stays `needs-triage` or `needs-info`
-  (`docs/process/prevention.md`). This overrides `/to-tickets`' "apply `ready-for-agent` unless
-  instructed otherwise".
-- **Triage's `.out-of-scope/<concept>.md` files** live at this repository's root
-  (`.out-of-scope/`).
-- **A handoff is a note in its subject's `handoffs/`**, `YYYY-MM-DD.<note-name>.md`, not the
-  `/handoff` skill's `$TMPDIR` file, which a cloud container loses. It is written once and committed
-  in the session's root pull request, with its line in that folder's `README.md`. Then a one-line
-  comment on the ticket links it. Closing a ticket, or replacing its note, archives the old notes
-  in the same pull request (`docs/process/handoffs.md`).
-- **Reviews follow `docs/process/merging.md`**, which overrides `/code-review`'s "do not rerank"
-  and its sub-agent fan-out, and the review steps of `/implement` and `/implement-spec` ("fix all
-  issues", "mark ready for review"): they pass the merge gate and merge as it says.
+Which skills only a human can start, and where this repository overrides the vendored skills
+(ADR file names, Wayfinder labels and research, `/implement-spec` claims, triage readiness,
+handoffs, reviews): `docs/agents/skill-overrides.md`. Read it before running any of them.

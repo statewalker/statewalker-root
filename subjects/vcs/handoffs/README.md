@@ -4,4 +4,4 @@ The notes of work still in progress on this subject, one line per note, newest l
 
 ## Notes
 
-- [2026-12-01.456-webrun-vcs-parity-batch-9](2026-12-01.456-webrun-vcs-parity-batch-9.md): #456, webrun-vcs parity: start batch 9 from 17 ready follow-ups
+- [2026-12-04.456-webrun-vcs-finalization-state-0652](2026-12-04.456-webrun-vcs-finalization-state-0652.md): #456, webrun-vcs parity: finalization state; nothing an agent can start, decisions on #413, #217, #456 wait on the human

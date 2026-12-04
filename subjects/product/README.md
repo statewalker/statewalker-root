@@ -44,6 +44,9 @@ This subject's own decisions go to `adr/YYYY-MM-DD-<slug>.md`, listed here (`doc
 One cited note per question, `research/<slug>.md`, linked from the ticket that asked it.
 
 - [monetization-strategy](research/monetization-strategy.md): How can the StateWalker projects make money, and what is the shortest path?
+- [managed-stack-pricing](research/managed-stack-pricing.md): How do comparable managed stacks price and package their services, free tiers, units, price points and on-premise terms? (#459)
+- [billing-provider](research/billing-provider.md): Which billing provider fits subscriptions plus metered usage? (#199)
+- [community-channels](research/community-channels.md): How do Cloudflare, celld and the Astro ecosystem accept community runtimes and integrations? (#200)
 
 ## Handoffs
 

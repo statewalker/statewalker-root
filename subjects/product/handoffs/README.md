@@ -4,4 +4,4 @@ The notes of work still in progress on this subject, one line per note, newest l
 
 ## Notes
 
-None.
+- [2026-12-04.sandclaw-61-webrun-files-0.12](2026-12-04.sandclaw-61-webrun-files-0.12.md): statewalker/sandclaw#61, Move to @statewalker/webrun-files 0.12

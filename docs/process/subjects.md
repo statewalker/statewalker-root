@@ -29,7 +29,7 @@ prints a summary table, then one section per subject:
 | **Taken** | the latest status line is `Claimed …`, with activity in the last 48 hours | leave it |
 | **Stale claims** | claimed, then no comment for over 48 hours: an interrupted session | check that the session, its branch and its pull request are idle too. Only then release it with `Released: stale claim …` and take it; otherwise ask the human (`docs/agents/issue-tracker.md`, "Stale claims") |
 | **Blocked** | an open blocking issue | work the blocker first |
-| **To triage** | `needs-triage`, `needs-info`, or no triage label | `/triage` gives it acceptance criteria and a label |
+| **To triage** | `needs-triage`, `needs-info`, or no triage label; never a standing record (`standing-record` label) | `/triage` gives it acceptance criteria and a label |
 | **Live handoff notes** | the current note per ticket in the subject's `handoffs/` | read it before continuing that ticket. "Ticket closed" means archive it if the work is finished |
 | **Projects** | each project's open pull requests and open bugs | only for projects this session can read: in the cloud, the selected or attached ones |
 
@@ -98,7 +98,8 @@ existing subject. One root pull request:
    "description": "<what it holds>" }`. The description is the project table's "What it holds"
    (step 4), word for word; the hub's directory is generated from it.
 3. **`subjects/subjects.json`**: add the name to exactly one subject's `projects`.
-4. **`CLAUDE.md`'s project table** and **`docs/projects.md`**: add its layer and what it holds.
+4. **`docs/projects.md`**: add its layer and what it holds to the project table, and its line to
+   the dependency layers.
    The layer comes from its published `@statewalker/*` dependencies.
 5. **The subject's `README.md`**: add a row to its Projects table. Also add the project to its
    subject's row in **`GLOSSARY-MAP.md`**, whose Projects column `check-docs` compares with
@@ -108,7 +109,7 @@ existing subject. One root pull request:
    - The human adds the npm trusted publisher for the project's first package and publishes its
      first version once (`docs/process/README.md` §4).
 7. Run `node tools/check-docs.mjs`. It fails when a project in `repos.json` has no subject, or
-   when `repos.json` and `CLAUDE.md`'s project table differ in projects or descriptions.
+   when `repos.json` and `docs/projects.md`'s project table differ in projects or descriptions.
 
 Removing or archiving a project reverses these steps. Archived projects are listed in `CLAUDE.md`
 as "do not change" and leave `repos.json` and `subjects.json`.
@@ -123,7 +124,7 @@ research answer) changes the root only in these cases:
 |---|---|
 | A ticket moved or a feature merged | A `Progress:` comment, or the closing comment (no closing keywords), on the ticket |
 | A grilling or research ticket was resolved | Its resolution comment, the ticket closed, and a context line in the map's "Decisions so far" (`docs/agents/issue-tracker.md`, "Wayfinding operations"); a research note too, below |
-| A project was renamed, added or archived | `repos.json`, `subjects.json`, `CLAUDE.md`'s table, `docs/projects.md`, `GLOSSARY-MAP.md`, the subject README (§5) |
+| A project was renamed, added or archived | `repos.json`, `subjects.json`, `docs/projects.md` (its table), `GLOSSARY-MAP.md`, the subject README (§5) |
 | A plan opened, closed or changed direction | The subject README's dated "Entry points" |
 | A hard-to-reverse decision was made | An ADR in `subjects/<s>/adr/`, with its line in the README |
 | A root ticket's question was answered by research | A note in `subjects/<s>/research/`, with its line in the README |

@@ -12,6 +12,9 @@
 //               activity: a session may release it (docs/agents/issue-tracker.md, "Stale claims")
 //   frontier    free, no open blocker, and ready-for-agent or an agent-run wayfinder type
 //               (research, prototype, task)
+//   triage      needs-triage or needs-info, or neither a ready-* nor a wayfinder:* label; never a
+//               standing record (label standing-record: a log the docs keep open, such as Review
+//               health #36), which no triage label fits; its status lines still count
 
 const STATUS_WORDS = [
   ["claimed", /^\s*Claimed(\s+by\b|[.:])/i],
@@ -88,6 +91,7 @@ export function classify(issue, comments, now = new Date().toISOString()) {
   if (blocked) return { ...base, kind: "blocked" };
   const agentReady = labels.includes("ready-for-agent") || ["wayfinder:research", "wayfinder:prototype", "wayfinder:task"].some((l) => labels.includes(l));
   if (agentReady) return { ...base, kind: "frontier" };
+  if (labels.includes("standing-record")) return { ...base, kind: "other" };
   if (labels.some((l) => l === "needs-triage" || l === "needs-info") || !labels.some((l) => l.startsWith("wayfinder:") || l.startsWith("ready-"))) return { ...base, kind: "triage" };
   return { ...base, kind: "other" };
 }
@@ -223,7 +227,7 @@ export function renderStatus(model, { generatedAt }) {
     section("Taken", s.taken, "claimed by a session, active in the last 48 hours: leave it");
     section("Stale claims", s.stale, "claimed, then quiet on the ticket for over 48 hours: check the session, its branch and pull request are idle too before releasing (docs/agents/issue-tracker.md, \"Stale claims\")");
     section("Blocked", s.blocked);
-    section("To triage", s.triage, "needs-triage, needs-info or no triage label: `/triage`");
+    section("To triage", s.triage, "needs-triage, needs-info or no triage label, standing records excepted: `/triage`");
     if (s.notes.length) {
       L.push("**Live handoff notes** (current note per ticket: read before continuing)", "");
       for (const n of s.notes) L.push(`- [${n.name}](${n.path}): ${n.ref}, ${n.title}${n.closed ? " — **ticket closed**: if the note still lists open items, file them as issues and point the index line at the new ticket; if not, archive it (docs/process/handoffs.md)" : ""}`);

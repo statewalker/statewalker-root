@@ -58,6 +58,14 @@ test("classify: plans, taken, human, blocked, frontier and triage", () => {
   assert.equal(classify(issue(11, ["needs-triage"]), []).kind, "triage");
 });
 
+test("regression: a standing record is never 'To triage', but its status still counts (#537)", () => {
+  assert.equal(classify(issue(36, ["area:root", "subject:process", "standing-record"]), []).kind, "other", "the Review health log has no triage label by design");
+  assert.equal(classify(issue(36, ["standing-record"]), [comment("Waiting on human: decide")]).kind, "human");
+  assert.equal(classify(issue(36, ["standing-record"]), [comment("Claimed by s")], "2026-11-21T00:00:00Z").kind, "taken");
+  const [s] = buildStatus({ subjects, issues: [issue(36, ["area:root", "standing-record"]), issue(37, ["area:root"])], comments: new Map(), handoffs: {}, only: ["process"], now: "2026-11-21T00:00:00Z" });
+  assert.deepEqual(s.triage.map((c) => c.issue.number), [37]);
+});
+
 test("regression: a claimed, unblocked grilling still waits on the human (#194)", () => {
   assert.equal(classify(issue(194, ["wayfinder:grilling"]), [comment("Claimed by session_x")]).kind, "human");
 });

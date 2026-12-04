@@ -49,6 +49,7 @@ Problems referenced as P1–P10 are listed in `docs/projects.md`.
 | `apps/peershare-protos`, `peershare-ui-protos` | Next to the peershare apps (decision 0.3) | |
 | ~~`apps/flue-capfs-do`, `apps/flue-workbench`~~ | Done ([#146](https://github.com/statewalker/statewalker-root/issues/146)): `statewalker-ai` covers what they proved (the harness packages, its private `apps/workbench`, [#84](https://github.com/statewalker/statewalker-root/issues/84)); deleted from the sandbox in [statewalker-sandbox#170](https://github.com/statewalker/statewalker-sandbox/pull/170) | |
 | ~~`apps/jobs-manager`~~ | Done ([#411](https://github.com/statewalker/statewalker-root/issues/411)): it became `packages/host-jobs.node` in statewalker-kernel ([statewalker-kernel#83](https://github.com/statewalker/statewalker-kernel/pull/83)), the processor behind the `host-jobs` binding of CellB Node hosts; its REST, SSE, MCP and CLI surfaces were replaced by commands and their exposures; deleted from the sandbox in [statewalker-sandbox#176](https://github.com/statewalker/statewalker-sandbox/pull/176) | |
+| `apps/kitesurf-cellb` | `cellb.dev/examples/kitesurf` ([cellb.dev#352](https://github.com/statewalker/cellb.dev/issues/352)): a CellB example of a large third-party Worker, beside `examples/emdash`; its tests skip without the local Kitesurf build, so it needs no `protos/` | |
 | `apps/notes-demo` | `webrun-sites/examples/` | |
 | `apps/vcs-protos` | `webrun-vcs/protos/` | |
 | `apps/openai-proxy.app` | `statewalker-ai/apps/` | |
@@ -108,7 +109,7 @@ tickets do the moves.
 | httpeers | 1.7; 2 (receives httpeers protos, retires sandbox duplicates); 3.4 (peershare, if decided) |
 | webrun-vcs | 1.7; 2 (receives vcs-protos); 4 (examples) |
 | statewalker-knowledge | 1.7; 4 (examples) |
-| cellb.dev | 1.7; no other change |
+| cellb.dev | 1.7; 2 (receives kitesurf-cellb) |
 | statewalker-kernel | 1.7; 3.3 (receives file-mounts.core, file-panels.core) |
 | statewalker-ai | 1.7; 2 (receives openai-proxy.app and the flue apps, as the AI harness) |
 | statewalker-shell-react | 1.7; 2 (receives byok prototype, mvc blueprints); 3.2 (app-shell) |

@@ -29,6 +29,7 @@ The output lists, for this subject:
 | Project | Layer | What it holds |
 |---|---|---|
 | [webrun-wire](https://github.com/statewalker/webrun-wire) | L0 | Request/Response and RPC over byte channels (streams, msgpack, WebRTC, libp2p, ws) |
+| [webrun-capabilities](https://github.com/statewalker/webrun-capabilities) | L0 | Capabilities and confinement: Biscuit tokens and Datalog (webrun-biscuit); light containers next |
 | [httpeers](https://github.com/statewalker/httpeers) | L2 | P2P HTTP mesh libraries + deployables (relay, hub, sites, session shell) |
 | [webrun-devtools](https://github.com/statewalker/webrun-devtools) | app | Chrome extension for browser automation; publishes `@statewalker/webrun-devtools` |
 
