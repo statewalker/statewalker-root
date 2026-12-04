@@ -19,10 +19,11 @@ The output lists, for this subject:
 - what waits on the human;
 - the live handoff notes, and each project's open pull requests and bugs.
 
-## Entry points (2026-11-27)
+## Entry points (2026-12-04)
 
 - There is no map yet. The open questions are root issues with no plan: #189 and #278. Their next step is triage (`/triage`), or a map (`/wayfinder`) once they form one destination.
 - CellB's own bugs and features live in cellb.dev's tracker.
+- **workerd is CellB's reference from 2026-12-03** (the human's direction, recorded on cellb.dev#331). celld 0.6.3 is stalled and still the recorded judge of most conformance scenarios; CellB answers as the real `workerd serve` in 37 of the 71 scenarios it runs (P73, `packages/cellb/conformance/workerd-serve-differs.ts` lists the rest, most where CellB follows celld). The next steps are tickets in cellb.dev: cellb.dev#331 (move the judge to workerd, with an ADR), cellb.dev#274 (answer as workerd where the two disagree; it waits on the ADR of which areas follow workerd), cellb.dev#275 (where the celld/workerd choice lives). The cellb.dev home page's comparison table reads these numbers from the goldens at build time.
 - **Kitesurf on CellB.** [Kitesurf](https://github.com/cloudflare/kitesurf), Cloudflare's browser-engine Worker, runs unchanged on CellB 0.12.0 or later. It runs in Node and in a browser tab, and prints PDFs with CDP `Page.printToPDF`. The app is `statewalker-sandbox/apps/kitesurf-cellb` (its README has the run steps). What's left: #460 (where the app goes when the sandbox is dissolved) and cellb.dev#262 (Firefox and Safari). The finished work is in the archived note [2026-11-27.kitesurf-on-cellb](handoffs.archive/2026-11-27.kitesurf-on-cellb.md).
 
 ## Projects
