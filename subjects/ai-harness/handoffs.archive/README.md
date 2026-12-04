@@ -5,3 +5,4 @@ Notes of finished work, and notes replaced by a newer one, moved here unchanged 
 ## Notes
 
 - [2026-11-27.70-ai-harness-cellb-celld-workers](2026-11-27.70-ai-harness-cellb-celld-workers.md): #70, AI harness on CellB, CellD and Workers
+- [2026-12-04.70-ai-harness-state](2026-12-04.70-ai-harness-state.md): #70, AI harness on CellB, CellD and Workers
