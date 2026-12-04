@@ -1,6 +1,6 @@
 # The site generator is isomorphic: FilesApi in and out, React rendering, sources from webrun-vcs
 
-**Status**: accepted, 2026-11-30. Decided in
+**Status**: accepted, 2026-11-30; `sites.json` and the central build superseded by [2026-12-04 per-project-site-deploys](2026-12-04-per-project-site-deploys.md). Decided in
 [What does the hub site statewalker.com hold, and where does its site/ folder live?](https://github.com/statewalker/statewalker-root/issues/473),
 on the map [Project sites: one standard for every statewalker site](https://github.com/statewalker/statewalker-root/issues/232).
 Supersedes point 2 of [2026-11-29 generic-site-generator](2026-11-29-generic-site-generator.md)
