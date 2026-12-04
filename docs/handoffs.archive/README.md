@@ -22,4 +22,7 @@ Archived on 2026-11-27 ([#452](https://github.com/statewalker/statewalker-root/i
 - [2026-11-15.56-roll-out-automatic-lockfile-updates-every](2026-11-15.56-roll-out-automatic-lockfile-updates-every.md): #56, Roll out automatic lockfile updates to every dependent
 - [2026-11-15.54-merge-close-stale-open-pull-requests](2026-11-15.54-merge-close-stale-open-pull-requests.md): #54, Merge or close the stale open pull requests across the projects
 - [2026-11-27.444-followup-skill](2026-11-27.444-followup-skill.md): #444, Add /followup: resolve a set of follow-up issues across projects
+
+Archived on 2026-12-04 ([#69](https://github.com/statewalker/statewalker-root/issues/69)):
+
 - [2026-11-27.69-clean-up-open-issues](2026-11-27.69-clean-up-open-issues.md): #69, Clean up the open issues across the projects (npm trusted publisher and httpeers#133 wait on the human)
