@@ -9,5 +9,5 @@ Every other subject keeps its notes in `subjects/<s>/handoffs/` (`GLOSSARY-MAP.m
 Until 2026-11-27, handoffs were comments on their tickets. Each note below up to that date is such a comment, copied
 unchanged, and its header links the original.
 
-- [2026-11-27.69-clean-up-open-issues](2026-11-27.69-clean-up-open-issues.md): #69, Clean up the open issues across the projects (npm trusted publisher and httpeers#133 wait on the human)
 - [2026-12-04.327-release-tags-for-hand-published-versions](2026-12-04.327-release-tags-for-hand-published-versions.md): #327, A hand-published first version gets no GitHub release or tag (12 one-off releases wait on the human)
+- [2026-12-04.69-clean-up-open-issues](2026-12-04.69-clean-up-open-issues.md): #69, Clean up the open issues across the projects (triage decisions, the streams-chrome first publish and Cloudflare setup wait on the human)
