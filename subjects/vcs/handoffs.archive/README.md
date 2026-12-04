@@ -16,3 +16,4 @@ Notes of finished work, and notes replaced by a newer one, moved here unchanged 
 - [2026-12-01.456-webrun-vcs-parity-batch-9](2026-12-01.456-webrun-vcs-parity-batch-9.md): #456, webrun-vcs parity: start batch 9 from 17 ready follow-ups (replaced by the batch-9-released note)
 - [2026-12-03.456-webrun-vcs-parity-batch-9-released](2026-12-03.456-webrun-vcs-parity-batch-9-released.md): #456, webrun-vcs parity: batch 9 released; fix flaky #808, triage its 12 follow-ups
 - [2026-12-04.456-webrun-vcs-parity-batch-10-released](2026-12-04.456-webrun-vcs-parity-batch-10-released.md): #456, webrun-vcs parity: batch 10 released; only #277 and #852 left, waiting for root#413
+- [2026-12-04.456-webrun-vcs-finalization-state-0652](2026-12-04.456-webrun-vcs-finalization-state-0652.md): #456, webrun-vcs parity: finalization state; nothing an agent can start, decisions on #413, #217, #456 wait on the human (finished: #217 resolved, #456 closed, Pages off, 2026-12-04)
