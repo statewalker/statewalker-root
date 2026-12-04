@@ -8,8 +8,12 @@ disk". The human asked to compare with the vault of the Theia-based sandbox appl
 
 - **statewalker-shell-theia** at `main` (2026-12-04): `packages/theia-secret-vault` (README,
   `src/common/secret-vault.ts`, `vault-key-store.ts`), and its user `theia-files-mounts` (S3 keys).
-- **statewalker-platform** at `97847bf`: `fragments/system.profile/src/vault.ts` and `secrets.ts`,
-  `apps/notes/scripts/launch.mjs`, `apps/notes/src/fragment-servers.ts`.
+- **statewalker-platform** at `97847bf` (`main` before the change): `fragments/system.profile/src/vault.ts`
+  and `secrets.ts`, `apps/notes/scripts/launch.mjs`, `apps/notes/src/fragment-servers.ts`.
+- **The implementation**: statewalker/statewalker-platform#143 (branch
+  `claude/platform-secrets-103-111`, at `ca20de7` when this note was written):
+  `apps/notes/scripts/sealed-vars.mjs`, `launch.mjs`, `placement.mjs`, `src/server-secrets.ts` and
+  `tests/secrets.e2e.test.ts`. Until that pull request merges, sealed vars is not on `main`.
 - **@statewalker/cellb 0.21.1** as installed: `dist/project/node-load.js`, `fragment-host.js`,
   `wrangler.js`.
 - **wrangler 4.166.0** as installed: `getVarsForDev` and `loadDotEnv` in `wrangler-dist/cli.js`.
@@ -64,6 +68,8 @@ Every server runtime takes its env vars from files it writes or keeps:
 
 ## Answer: the vault's envelope, applied to the last hop ("sealed vars")
 
+Built in statewalker/statewalker-platform#143 (`apps/notes/scripts/sealed-vars.mjs`).
+
 The Theia vault's idea fits: what is stored is ciphertext, and the key lives only in the memory of
 whoever must read it. For the last hop:
 
@@ -81,8 +87,9 @@ whoever must read it. For the last hop:
 - What any runtime writes (CellB's project folder, wrangler's config, celld's state database) holds
   ciphertext only. Once the launcher stops, its keys are gone, and nothing kept can be opened.
 
-The same code serves all three runtimes, and needs no change to cellb, wrangler or celld. It was
-verified on `node`, `wrangler` and `celld` by `apps/notes/tests/secrets.e2e.test.ts`, which also
+The same code serves all three runtimes, and needs no change to cellb, wrangler or celld. Locally,
+it passes on `node`, `wrangler` and `celld` in `apps/notes/tests/secrets.e2e.test.ts` (CI's runtime
+jobs run it on #143), which also
 searches the launch's data folder and every temporary folder it made for the values, and checks
 the logs. A mutation that stores the values unsealed makes that check fail.
 
