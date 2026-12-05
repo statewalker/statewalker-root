@@ -4,7 +4,7 @@ Research of 2026-12-05, asked by the human in a session, which led to
 [ADR 2026-12-05 astro-starlight-observable-cells](../adr/2026-12-05-astro-starlight-observable-cells.md).
 
 **Sources:**
-- a working prototype, kept in statewalker-knowledge `protos/site-astro/` (statewalker/statewalker-knowledge#75), with its README and screenshots;
+- a working prototype, `protos/site-astro/` on statewalker/statewalker-knowledge#75 (in review), with its README and screenshots;
 - Starlight's own docs, read from `withastro/starlight` `main` at `08257ec` (2026-12-04);
   `starlight.astro.build` is not reachable from the cloud sandbox;
 - the installed `@astrojs/starlight` 0.43.2, `astro` 7.4.14 and `@observablehq/notebook-kit` 2.12.0 sources;

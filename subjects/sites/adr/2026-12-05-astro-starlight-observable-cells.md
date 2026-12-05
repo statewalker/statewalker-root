@@ -2,17 +2,22 @@
 
 **Status**: accepted, 2026-12-05. Decided by the human in a session, after the prototype in
 statewalker-knowledge `protos/site-astro/` built cellb.dev's whole site and ran its 88 conformance
-pages in the browser ([research](../research/astro-starlight-observable-cells.md)).
+pages in the browser (statewalker/statewalker-knowledge#75; [research](../research/astro-starlight-observable-cells.md)).
 
 **What it replaces:**
 - Supersedes points 1 and 3 to 7 of
   [2026-11-30 isomorphic-site-generator](2026-11-30-isomorphic-site-generator.md): the isomorphic
   core, React rendering, `webrun-bundler`/`webrun-tailwind` and the `notebook-build` pages.
-- Supersedes points 1, 3, 4 and 5 of
-  [2026-11-29 generic-site-generator](2026-11-29-generic-site-generator.md): the generator as
-  designed, the `site/` folder's contents, `site.config.ts`, and themes as npm packages.
-- Supersedes point 3 of [2026-11-25 site-kit-and-site-placement](2026-11-25-site-kit-and-site-placement.md):
-  one shared look.
+- Supersedes points 1 and 3 to 7 of
+  [2026-11-29 generic-site-generator](2026-11-29-generic-site-generator.md), and its list of eight
+  kit packages: the generator as designed, the `site/` folder's contents, `site.config.ts`, themes
+  as npm packages, the `site-preset` rules and project CI running `site-checks`. The kit is now one
+  package, `@statewalker/site-astro`, and `sw-site check` replaces `site-checks`. Statewalker's
+  own rules (glossary lint, root-term links) are not carried over; a later ticket adds them to
+  `check` if wanted.
+- Supersedes points 1, 3 and 4 of [2026-11-25 site-kit-and-site-placement](2026-11-25-site-kit-and-site-placement.md):
+  the six-package split, one shared look, and project CI running `site-checks` and
+  `notebook-typecheck` (now `sw-site check`).
 
 **What it keeps:** the deploys of
 [2026-12-04 per-project-site-deploys](2026-12-04-per-project-site-deploys.md), except the build
