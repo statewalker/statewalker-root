@@ -2,7 +2,7 @@
 
 **Status**: accepted, 2026-11-25; points 3 and 5, and the Consequences on statewalker-sites, superseded, points 1 and 4
 extended, by
-[2026-11-29 generic-site-generator](2026-11-29-generic-site-generator.md); the central build superseded by [2026-12-04 per-project-site-deploys](2026-12-04-per-project-site-deploys.md). Decided in
+[2026-11-29 generic-site-generator](2026-11-29-generic-site-generator.md); the central build superseded by [2026-12-04 per-project-site-deploys](2026-12-04-per-project-site-deploys.md); point 3 (one shared look) superseded by [2026-12-05 astro-starlight-observable-cells](2026-12-05-astro-starlight-observable-cells.md). Decided in
 [Where does the site kit live, and which packages does it split into?](https://github.com/statewalker/statewalker-root/issues/237),
 on the map [Project sites: one standard for every statewalker site](https://github.com/statewalker/statewalker-root/issues/232).
 Supersedes the map's earlier note that each project's site, build included, lives in its own `site/`.

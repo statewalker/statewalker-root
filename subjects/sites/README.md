@@ -19,11 +19,12 @@ The output lists, for this subject:
 - what waits on the human;
 - the live handoff notes, and each project's open pull requests and bugs.
 
-## Entry points (2026-12-01)
+## Entry points (2026-12-05)
 
-- Spec [statewalker-root#490](https://github.com/statewalker/statewalker-root/issues/490), the project site standard: site kit, isomorphic site generator, rollout (`/to-tickets statewalker-root#490`, then `/implement-spec`). It comes from the map [statewalker-root#232](https://github.com/statewalker/statewalker-root/issues/232), closed 2026-12-01.
-- Prototype of the site generator, the basis for the kit (2026-11-30): statewalker-knowledge `main`, [`protos/site-generator/`](https://github.com/statewalker/statewalker-knowledge/tree/main/protos/site-generator) (statewalker-root#480). It is reference code, removed once the kit ships (statewalker/statewalker-knowledge#42).
-- The notebook work runs in cellb.dev's tracker (cellb.dev#236 next). Its handoff note is in `runtimes`, cellb.dev's subject.
+- Spec [statewalker-root#564](https://github.com/statewalker/statewalker-root/issues/564): every site on Astro + Starlight with Observable cells, each with its own design (`/implement-spec statewalker-root#564`; the kit tickets first, then the cellb.dev pilot, then the other sites). Decided in [ADR 2026-12-05](adr/2026-12-05-astro-starlight-observable-cells.md).
+- Prototype, the reference the kit copies from: statewalker-knowledge [`protos/site-astro/`](https://github.com/statewalker/statewalker-knowledge/tree/main/protos/site-astro) (statewalker/statewalker-knowledge#75). It builds cellb.dev with its 88 conformance pages and the vcs docs.
+- Spec [statewalker-root#490](https://github.com/statewalker/statewalker-root/issues/490) keeps Umami (#509), the deploy keys (#511) and the removal of the prototypes (#518); its rollout tickets are superseded by #564. Its isomorphic kit (`@statewalker/site-generator` family, published) is paused, to be reconsidered later.
+- The notebook work runs in cellb.dev's tracker. Its handoff note is in `runtimes`, cellb.dev's subject.
 
 ## Projects
 
@@ -43,11 +44,13 @@ Decisions that span several of this subject's projects. Name each file `adr/YYYY
 - [2026-11-29 generic-site-generator](adr/2026-11-29-generic-site-generator.md): one generic `site-generator` (library and CLI, statewalker-knowledge) builds any site from the `site/` folder in its repository (configuration, data, pages, a local theme override and components, no `package.json`); themes are npm packages; statewalker's rules are the `site-preset`; project CI runs `site-checks` by `dlx`; statewalker-sites keeps only the site registry, the workflows and the deploys. Supersedes points 3 and 5 of the 2026-11-25 ADR.
 - [2026-11-30 isomorphic-site-generator](adr/2026-11-30-isomorphic-site-generator.md): the generator's core is isomorphic (FilesApi in and out, Node and browser hosts); the sites list is `sites.json` read by URI; sources come from webrun-vcs bare clones as read-only FilesApi; Astro is dropped for React rendering, `webrun-bundler` and an isomorphic `webrun-tailwind`; demos build in a Node-only runner. Supersedes point 2 of the 2026-11-29 ADR and amends points 1, 3 and 8; also records the hub (statewalker.com, in statewalker-sites).
 - [2026-12-04 per-project-site-deploys](adr/2026-12-04-per-project-site-deploys.md): each project builds and publishes its own site with the published kit (`pnpm dlx`, major range) through a reusable statewalker-ci workflow and its own scoped keys in GitHub environments; no `sites.json` or central build; statewalker-sites keeps the hub and the blog. Supersedes the central build in the three ADRs above.
+- [2026-12-05 astro-starlight-observable-cells](adr/2026-12-05-astro-starlight-observable-cells.md): every site is built by a published Astro + Starlight kit (`sw-site`); a site folder holds content only (`site.json`, Markdown, `lib/`, `i18n/`), with opt-in Observable cells (notebook-kit) and page generators; each site has its own design in `site/design/`; the isomorphic kit is paused, to be reconsidered later; deploys stay as on 2026-12-04. Supersedes points 1 and 3 to 7 of the 2026-11-30 ADR, points 1, 3, 4 and 5 of the 2026-11-29 ADR and point 3 of the 2026-11-25 ADR.
 
 ## Research
 
 One cited note per question, `research/<slug>.md`, linked from the ticket that asked it.
 
+- [astro-starlight-observable-cells](research/astro-starlight-observable-cells.md): Can Astro + Starlight with Observable cells build every statewalker site, content separate from design (and isomorphically)?
 - [api-reference-generation](research/api-reference-generation.md): Which tool generates API reference pages from TypeScript exports?
 - [keyless-deploys](research/keyless-deploys.md): Can the httpeers server's RustFS give GitHub Actions keyless deploys through web-identity STS?
 - [notebook-cell-transpile-and-source-maps](research/notebook-cell-transpile-and-source-maps.md): Can webrun-modules compile notebook cells, and how do source maps reach the Markdown?
