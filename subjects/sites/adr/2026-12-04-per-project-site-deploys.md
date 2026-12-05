@@ -1,6 +1,6 @@
 # Each project builds and publishes its own site with the published site kit; no central build
 
-**Status**: accepted, 2026-12-04. Decided by the human in
+**Status**: accepted, 2026-12-04. Its build command is changed to the new kit by [2026-12-05 astro-starlight-observable-cells](2026-12-05-astro-starlight-observable-cells.md). Decided by the human in
 [statewalker-sites central build](https://github.com/statewalker/statewalker-root/issues/511), a
 ticket of the spec [the project site standard](https://github.com/statewalker/statewalker-root/issues/490).
 Supersedes point 5 of [2026-11-25 site-kit-and-site-placement](2026-11-25-site-kit-and-site-placement.md),

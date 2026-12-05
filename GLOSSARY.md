@@ -53,27 +53,29 @@ found it while working).
 ## Project sites
 
 **Project site**: a project's public documentation website, built from the project's own `site/`
-folder (its configuration, pages, data and, optionally, its own theme override and components): its
-goal, how to use it, its architecture and APIs, examples and demos.
+folder (its `site.json`, Markdown content, its own code and its own site design): its goal, how to
+use it, its architecture and APIs, examples and demos.
 **Hub site**: statewalker.com, the site that links every project site; it is also the showcase
 site for the blocks.
 _Avoid_: docs site (ambiguous with a project's `docs/` folder); hub alone (an httpeers hub is the
 Node daemon of `@statewalker/httpeers-hub`).
 
-**Site kit**: the shared packages every project site is checked and built with: the notebook
-pipeline, the default site theme, the checks, the API reference generator, the site generator and
-the statewalker preset of rules.
-_Avoid_: site template, scaffold (nothing is copied into a site).
+**Site kit**: the published tool every project site is built and checked with: one Astro +
+Starlight project behind a CLI (`sw-site`), the Observable cells, the generators' contract and a
+base site design. A site folder is its input, never an Astro project itself.
+_Avoid_: site template, scaffold (nothing is copied into a site); site generator for the new kit
+(it names the paused isomorphic kit, `@statewalker/site-generator`).
 
-**Site generator**: the generic application that builds a site from the `site/` folder in a
-repository; it knows nothing about statewalker.
-**Site theme**: what gives a site its layout, navigation and shared components; a site names one
-and may override it.
-**Site registry**: the list of sites to build, each one a repository, a path and where it deploys;
-the site generator reads it from a URI.
-_Avoid_: site template (a theme is used, never copied).
+**Site design**: a site's own look and layouts, kept beside its content (`site/design/`): a
+Starlight plugin of CSS tokens, component and layout overrides and a code theme. It never reads
+content; content never imports it. Each site has its own.
+_Avoid_: site theme (the paused kit's npm theme packages).
+**Page generator**: a module a site names in `site.json` (`generators`) that writes pages, data, files and
+sidebar entries before the build (cellb.dev's conformance pages, the hub's directory).
 
 **Notebook page**: a Markdown source of a project site, with cells, from which one page is built.
+A **cell** there is an opt-in fence (```` ```js cell ````, `ts cell`, `tsx cell`) or a `${…}` in
+prose, run with Observable's semantics; other fences are static.
 _Avoid_: notebook alone when the page is meant (a Notebook Kit document is also a notebook).
 
 **Live cell**: a cell of a notebook page that runs in the visitor's browser and shows its result.
