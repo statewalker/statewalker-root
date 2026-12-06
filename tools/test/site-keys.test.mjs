@@ -22,7 +22,40 @@ test("a publish policy reaches only the listed domains' prefixes", () => {
 test("a preview key reaches only this project's pull request hosts", () => {
   assert.equal(previewHostPattern("vcs"), "pr-*-vcs.httpeers.net");
   const policy = sitePolicy([previewHostPattern("vcs")]);
-  assert.deepEqual(policy.Statement[1].Resource, ["arn:aws:s3:::sites/pr-*-vcs.httpeers.net/*"]);
+  const allow = policy.Statement.filter((s) => s.Effect === "Allow");
+  assert.deepEqual(allow[1].Resource, ["arn:aws:s3:::sites/pr-*-vcs.httpeers.net/*"]);
+});
+
+// The server's evaluation, as IAM's: `*` is any characters, `/` and `-` included; a Deny wins.
+const glob = (pattern) => new RegExp(`^${pattern.split("*").map((p) => p.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*")}$`);
+function canWrite(policy, key) {
+  const arn = `arn:aws:s3:::sites/${key}`;
+  const hits = policy.Statement.filter((s) => s.Action.includes("s3:PutObject") && s.Resource.some((r) => glob(r).test(arn)));
+  return hits.length > 0 && hits.every((s) => s.Effect === "Allow");
+}
+function canList(policy, prefix) {
+  const hits = policy.Statement.filter((s) => s.Action.includes("s3:ListBucket") && s.Condition.StringLike["s3:prefix"].some((p) => glob(p).test(prefix)));
+  return hits.length > 0 && hits.every((s) => s.Effect === "Allow");
+}
+
+test("a preview key writes its own previews only, whatever `*` matches", () => {
+  const vcs = sitePolicy([previewHostPattern("vcs")]);
+  for (const key of ["pr-12-vcs.httpeers.net/index.html", "pr-1-vcs.httpeers.net/docs/a/b.html", "pr-0-vcs.httpeers.net/.site/publish-probe"]) {
+    assert.ok(canWrite(vcs, key), key);
+  }
+  for (const key of [
+    "pr-12-webrun-vcs.httpeers.net/index.html",
+    "pr-3-other.httpeers.net/x-vcs.httpeers.net/page.html",
+    "pr-3-other.httpeers.net/pr-1-vcs.httpeers.net/page.html",
+    "vcs.statewalker.com/index.html",
+  ]) {
+    assert.ok(!canWrite(vcs, key), key);
+  }
+  assert.ok(canList(vcs, "pr-12-vcs.httpeers.net/"));
+  assert.ok(!canList(vcs, "pr-12-webrun-vcs.httpeers.net/"));
+  const webrunVcs = sitePolicy([previewHostPattern("webrun-vcs")]);
+  assert.ok(canWrite(webrunVcs, "pr-12-webrun-vcs.httpeers.net/index.html"));
+  assert.ok(!canWrite(webrunVcs, "pr-12-x-webrun-vcs.httpeers.net/index.html"));
 });
 
 test("domains and names that could widen a policy are refused", () => {

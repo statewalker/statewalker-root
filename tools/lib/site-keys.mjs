@@ -19,13 +19,37 @@ function checkPrefix(prefix) {
   if (preview ? !NAME.test(preview[1]) : !HOST.test(prefix)) throw new Error(`not a host name: '${prefix}'`);
 }
 
+// A policy's `*` matches any characters, `-` and `/` included, so `pr-*-vcs.httpeers.net/*` alone
+// also reaches `pr-12-webrun-vcs.httpeers.net/` (another project's previews) and
+// `pr-3-x.httpeers.net/a-vcs.httpeers.net/` (a path under any preview). These deny both: a
+// `pr-<n>-` host whose name only ends in `-<name>`, and `-<name>.httpeers.net/` past a `/`.
+function previewOverreach(prefix) {
+  const preview = /^pr-\*-(.*\.httpeers\.net)$/.exec(prefix);
+  return preview ? [`pr-*-*-${preview[1]}`, `pr-*/*-${preview[1]}`] : [];
+}
+
 /** List, read, write and delete inside each prefix of the bucket, and nowhere else. */
 export function sitePolicy(prefixes) {
   if (prefixes.length === 0) throw new Error("not a host name: no prefixes");
   prefixes.forEach(checkPrefix);
+  const denied = prefixes.flatMap(previewOverreach);
+  const deny = denied.length === 0 ? [] : [
+    {
+      Effect: "Deny",
+      Action: ["s3:ListBucket"],
+      Resource: [`arn:aws:s3:::${BUCKET}`],
+      Condition: { StringLike: { "s3:prefix": denied.map((p) => `${p}/*`) } },
+    },
+    {
+      Effect: "Deny",
+      Action: ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      Resource: denied.map((p) => `arn:aws:s3:::${BUCKET}/${p}/*`),
+    },
+  ];
   return {
     Version: "2012-10-17",
     Statement: [
+      ...deny,
       {
         Effect: "Allow",
         Action: ["s3:ListBucket"],
