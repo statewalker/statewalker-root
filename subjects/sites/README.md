@@ -24,6 +24,7 @@ The output lists, for this subject:
 - Spec [statewalker-root#564](https://github.com/statewalker/statewalker-root/issues/564): every site on Astro + Starlight with Observable cells, each with its own design (`/implement-spec statewalker-root#564`; the kit tickets first, then the cellb.dev pilot, then the other sites). Decided in [ADR 2026-12-05](adr/2026-12-05-astro-starlight-observable-cells.md).
 - Prototype, the reference the kit copies from: `protos/site-astro/` on statewalker/statewalker-knowledge#75 (open, branch `ccr-cf7a488e-tbzyv7`; not on `main` until it merges). It builds cellb.dev with its 88 conformance pages and the vcs docs.
 - Spec [statewalker-root#490](https://github.com/statewalker/statewalker-root/issues/490) keeps Umami (#509), the deploy keys (#511) and the removal of the prototypes (#518); its rollout tickets are superseded by #564. Its isomorphic kit (`@statewalker/site-generator` family, published) is paused, to be reconsidered later.
+- Paused with the isomorphic kit, kept as its record: statewalker/statewalker-knowledge#72 (book-like navigation and shadcn/ui tokens, design and code locations in its body) and #73 (Starlight parity table).
 - The notebook work runs in cellb.dev's tracker. Its handoff note is in `runtimes`, cellb.dev's subject.
 
 ## Projects
