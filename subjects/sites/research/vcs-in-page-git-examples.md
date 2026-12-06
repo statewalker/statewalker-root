@@ -61,7 +61,7 @@ Chromium. The cell pages should cover the same ground as one story, step by step
 | 1. A repository | `Git.init()` on an in-memory FilesApi, `setInitialBranch("main")` | the `.git` tree (HEAD, config, refs) |
 | 2. First commit | write files, `add(".")`, `commit` | `log`, the worktree, `status` (clean) |
 | 3. A change | write, `status().callText()`, `diff().callText()` | git's own status and patch text |
-| 4. Branches | `branchCreate("feature")`, `checkout("feature")`, commit; back to `main`, commit on the same line | `log --graph --oneline --all` with two tips |
+| 4. Branches | `branchCreate().setName("feature")`, `checkout().setName("feature")`, commit; back to `main`, commit on the same line | `log --graph --oneline --all` with two tips |
 | 5. Merge, a conflict | `merge().include("feature")` → `conflicting` | the conflict markers, `status`'s "both modified" |
 | 6. Resolve | write the file, `add`, `commit` | the merge commit in the graph |
 | 7. A remote | `clone` the repository, commit in the clone, `push`, then `fetch` | both graphs, `origin/main` moving |
@@ -146,7 +146,7 @@ milliseconds; a fork would only cost more on a large one.
 
 Checked in Chromium: eight cells transpiled by notebook-kit 2.12.0's `transpileJavaScript` and run
 by its `define`. Three step cells end in the conflicting merge, plus a cell that displays the merge
-status. The last cell rendered 255 ms after navigation, with no console errors. The page source:
+status. The last cell rendered 255 ms after navigation, with no console errors. The page source (four of its eight cells):
 
 ````md
 ```js cell hidden
@@ -166,6 +166,7 @@ render(first)
 ```
 
 ```js cell
+// a step between them, `const branches = await step(first, …)`, makes the two branches
 const merged = await step(branches, "merge: a conflict", (r) =>
   r.git.merge().include("feature").call());
 ```
