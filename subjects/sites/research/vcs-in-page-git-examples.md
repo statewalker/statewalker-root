@@ -244,7 +244,7 @@ scenario **(inference, not run)**.
 | Risk | Finding | What to do |
 |---|---|---|
 | Bundle size | 0.83 MB brotli before the first command; 6 s on a slow link | load it from the first git cell or a Run button, never in boot; note the size in #573's acceptance (a budget per page) |
-| Vite version | Vite 6.4.6 (Rollup) breaks the dist's lazy imports: Rolldown emits `(await import(chunk).then(n => n.r))`, and Vite 6's dynamic-import tree-shaking rewrites the destructured import so `.then(n => n.r)` reads a missing property. Every push then logs `after-push task failed … MaintenanceRunCommand … undefined`, and the other lazy paths (fsck, credential helper, remote transport) would fail the same way. Vite 7.3.8 and 8.4.1 are fine | the kit's Astro 7 resolves Vite 8: nothing to do for the site. A consumer on Vite 6 would hit it: a webrun-vcs packaging issue, not filed yet (this session could not reach webrun-vcs's tracker) |
+| Vite version | Vite 6.4.6 (Rollup) breaks the dist's lazy imports: Rolldown emits `(await import(chunk).then(n => n.r))`, and Vite 6's dynamic-import tree-shaking rewrites the destructured import so `.then(n => n.r)` reads a missing property. Every push then logs `after-push task failed … MaintenanceRunCommand … undefined`, and the other lazy paths (fsck, credential helper, remote transport) would fail the same way. Vite 7.3.8 and 8.4.1 are fine | the kit's Astro 7 resolves Vite 8: nothing to do for the site. Fixed for every consumer in statewalker/webrun-vcs#864 (issue statewalker/webrun-vcs#863): no destructured `await import()` in vcs-commands' sources, and a test that builds the package and scans its chunks with Vite 6's own pattern |
 | SHA-1 speed and CSP | object ids use SHA-1 with collision detection (sha1dc), compiled to WebAssembly at load. 396 MB/s with WebAssembly. Under a CSP without `'wasm-unsafe-eval'` it falls back to JavaScript: 192 MB/s, add+commit of 200 files 121 ms instead of 85 ms, with no error. `crypto.subtle` (1,143 MB/s) has no collision detection and is not used for ids | ask #569 for `script-src 'self' 'wasm-unsafe-eval'` on pages with cells; either way it works |
 | Browser APIs | only Web Streams, `TextEncoder`, WebAssembly (optional), `MessageChannel` (transports) and `fetch` are used; nothing failed in Chromium. Firefox and Safari were not run | run #573's page check in WebKit and Firefox once (Playwright has both) |
 | Main-thread work | at most 44 ms per step on a small repository | no Worker unless a page imports a large repository |
@@ -261,3 +261,20 @@ scenario **(inference, not run)**.
 - Remotes: the local path and the in-page smart-HTTP remote; no real host.
 - The kit (#566, #569): nothing new, but confirm that cell `import()`s stay lazy, and allow
   `'wasm-unsafe-eval'` in the CSP of cell pages.
+
+## Follow-up (2026-12-06)
+
+The port is statewalker/webrun-vcs#865: `site-next/` in webrun-vcs, beside the Astro `site/`
+until #573's switch. It passes `sw-site check` with 9 pages and 0 problems, and its helpers are
+tested against native git. It found two bugs, both worked around in `site-next/lib/`:
+
+- statewalker/webrun-vcs#866: the working copy `Git.init()` returns over a FilesApi keeps its
+  config in memory. A clone's `origin` never reaches `.git/config`, so a reopened copy has no
+  remote. `site-next/lib/git-demo.ts` opens repositories through `createGitFilesBackend` and
+  `openGitLinkedWorktrees(...).openCurrent()` instead.
+- statewalker/statewalker-knowledge#81: the kit's esm.sh rewrite writes back a bare specifier
+  that Vite then resolves from notebook-kit's folder. A site that installs `jszip` fails to
+  build. `site-next/lib/zip.ts` writes a stored zip itself.
+
+A cell's `${…}` in prose must not hold a string literal: the Markdown typographer curls its
+quotes before it runs.
