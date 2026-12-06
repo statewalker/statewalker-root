@@ -236,7 +236,7 @@ _Avoid_: task.
 states with the code that gives it behaviour, run, recorded and debugged. Its terms (run,
 instance, step, trigger, input request, ...) live in
 [statewalker-fsm's `GLOSSARY.md`](https://github.com/statewalker/statewalker-fsm/blob/protos/GLOSSARY.md);
-root documents write "FSM process", never "process" alone, and never use Task, Job, Handler or
+root documents write "FSM process", never "process" alone, and never use Task, Job, Handler, Script or
 Session for its concepts.
 _Avoid_: process (alone: the `process` subject, or an operating-system process), workflow.
 
