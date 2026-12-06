@@ -100,7 +100,7 @@ Layer kinds that exist:
 - B/C: actions (post signal `done`), triggers (signals → events), ui (mount widgets), autopilot (a
   scripted user acting through intents), viz (active states and trail); C adds the replay layer
   (`protos/process-explorer-a2ui/src/core/engine/layers.ts:30-183`,
-  `protos/process-explorer-a2ui/src/core/recording/recorder.ts:337-379`).
+  `protos/process-explorer-a2ui/src/core/recording/recorder.ts:229-272`).
 
 Both keep handlers out of the process code they serve: A by folder convention, B/C by maps keyed
 by state in the package. Both give every state an abort signal fired on exit
@@ -115,7 +115,7 @@ by state in the package. Both give every state an abort signal fired on exit
 (an async generator over the context) yields events. An undeclared event, a throw, or a trigger
 that ends without yielding becomes the failure event with a reason; a failure while handling a
 failure stops the run (`protos/process-with-history/engine/runtime.ts:402-505`,
-`protos/process-with-history/engine/observe.ts:12-66`). The trigger decides from files, vars,
+`protos/process-with-history/engine/observe.ts:12-61`). The trigger decides from files, vars,
 `changes` and `result`, never from what an agent claims (`README.md:143-148`). Each event is
 recorded in `event.json`, and `step:end` fires before the event is dispatched.
 
@@ -178,7 +178,7 @@ keyed by instance, path and visit), `layer` and `end` lines
 engine (the debugger's `RunBuilder`, `protos/process-debugger-ui/src/live/log.ts`), and
 `createReplayLayer` re-executes it from the start by performing the logged actions in the same
 states and visits; `compareLogs` reports the first divergence per instance
-(`recorder.ts:337-379`, `log.ts:89-108`).
+(`recorder.ts:229-272`, `log.ts:89-108`).
 
 | | A (git dumps) | C (execution log) |
 |---|---|---|
@@ -328,10 +328,10 @@ So the layouts sit on the older lineage while the debugger sits on the newer one
    `s.run.note(...)` (`runtime.ts:548-550`, `layers.ts:44`).
 5. **The recorder patches the engine.** It replaces `engine.createRun`, `run.commit` and `run.note`
    at runtime, and derives worker ids by splitting the run label on `" · "`
-   (`protos/process-explorer-a2ui/src/core/recording/recorder.ts:157-161`, `:241`, `:260-285`).
+   (`protos/process-explorer-a2ui/src/core/recording/recorder.ts:49-52`, `:133`, `:152-177`).
    The engine needs hooks for run creation, commit and intent.
 6. **One shared mutable `world`.** Every run and every intent mutates the engine's `world`; the
-   log can only diff its top-level keys (`recorder.ts:290-293`, `:304-329`).
+   log can only diff its top-level keys (`recorder.ts:181-185`, `:196-221`).
 7. **Fake latency through the services port.** `pace` reaches actions through
    `createServices({delay})` and autopilot delays (`load.ts:19-35`).
 8. **Labels and humanizing in the runtime** (`runtime.ts:32-69`): presentation in the core.
