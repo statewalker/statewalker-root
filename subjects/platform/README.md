@@ -64,6 +64,10 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [lunora](research/lunora.md): Can Lunora (anolilab/lunora) apps run on cellb, and can our fragments run inside Lunora, or Lunora apps as fragments?
 - [runtime-capabilities](research/runtime-capabilities.md): Which runtime capabilities does the fragment platform use, and which runtimes lack them?
 - [sealed-fragment-secrets](research/sealed-fragment-secrets.md): Can fragment secrets reach server halves on Node, wrangler and celld without being stored in clear?
+- [fsm-process-prototypes-inventory](research/fsm-process-prototypes-inventory.md): What do the five FSM process prototypes share, and where do the three engines diverge?
+- [durable-workflow-engines](research/durable-workflow-engines.md): How do durable workflow engines handle execution history, replay, versioning, timers and cancellation?
+- [debug-protocols-for-fsm-processes](research/debug-protocols-for-fsm-processes.md): Does the Debug Adapter Protocol fit debugging hierarchical processes?
+- [a2ui-for-hitl-input-requests](research/a2ui-for-hitl-input-requests.md): What does A2UI 1.0 cover for HITL input requests?
 
 ## Other knowledge
 
