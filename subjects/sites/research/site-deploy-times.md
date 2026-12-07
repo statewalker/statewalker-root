@@ -43,8 +43,10 @@ Locally (4 cores, the same build, kit at 0.3.1 source): build 31 s; check withou
 
 - `sw-site check` opens two pages per core, at least four (statewalker/statewalker-knowledge#110):
   8 on GitHub's 4-core runners, about 55 s less for cellb.dev.
-- `site.yml` caches the published kit and its Chromium by exact version (statewalker/statewalker-ci#25): about 27 s less on every run after the first one
-  of a kit release; Chromium's system packages still install each run.
+- `site.yml` caches the published kit and its Chromium by exact version (statewalker/statewalker-ci#25). Measured on that pull request's own site job
+  **(verified)**: the first run of kit 0.3.1 installed in 57 s and saved the cache; the re-run
+  restored it and took 16 s in all (resolve 1 s, restore 5 s, install 10 s: Chromium's system
+  packages only), about 40 s less on every run after the first one of a kit release.
 
 Re-measure with the same method (job `started_at`/`completed_at`, run `created_at`) after these
 land, and add the other sites (httpeers.com, fsm.statewalker.com, statewalker.com) once they publish.
