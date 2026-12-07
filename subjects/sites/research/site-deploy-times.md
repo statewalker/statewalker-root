@@ -49,5 +49,12 @@ Locally (4 cores, the same build, kit at 0.3.1 source): build 31 s; check withou
   restored it and took 16 s in all (resolve 1 s, restore 5 s, install 10 s: Chromium's system
   packages only), about 40 s less on every run after the first one of a kit release.
 
+## Re-measured on cellb.dev (1135319, kit 0.3.2, both changes in)
+
+The publish after statewalker/cellb.dev#383 (395 pages): run created to live site 6.2 min (it
+was 4.7–7.8). Build job 296 s, of which install the kit 12 s (from the cache; was 48 s) and build
+and check 253 s (was 327 s at 4 pages at once): together about 110 s less. Publish job 67 s
+(publish 46 s, statistics check 3 s).
+
 Re-measure with the same method (job `started_at`/`completed_at`, run `created_at`) after these
 land, and add the other sites (httpeers.com, fsm.statewalker.com, statewalker.com) once they publish.
