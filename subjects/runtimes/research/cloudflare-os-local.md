@@ -30,9 +30,12 @@ locally? Which other Cloudflare services does a local install miss?
   `apiUrl` and key (`getModelDirect` in `ai-models.ts`). With it, the URLs are fixed in code
   (`https://gateway.ai.cloudflare.com/v1/{account}/{gateway}/…`, and the cost read from
   `api.cloudflare.com/…/ai-gateway/gateways/{gateway}/logs/{id}`), so a stand-in has to answer
-  those hosts. That works wherever Worker `fetch` can be hooked: wrangler's `createTestHarness`
-  (Miniflare; the runner Cloudflare OS's own integration tests use) and CellB on Node. A run on
-  workerd sent three calls through the stand-in (the title model and two agent steps).
+  those hosts. That needs Worker `fetch` to be hooked. It was run only through wrangler's
+  `createTestHarness` (Miniflare; the runner Cloudflare OS's own integration tests use), where a run
+  on workerd sent three calls through the stand-in (the title model and two agent steps). It does
+  not apply under `pnpm run-local` (`wrangler dev` sends Worker subrequests from workerd straight to
+  the network): there, run the models direct. On CellB on Node the hook should work too
+  (inference): the run stops at the first workspace, before any model call.
 - **On CellB it starts, and stops at the first workspace.** The backend's Wrangler bundle loads
   with `loadProject`; sign-up, model settings and the admin's bundled-blueprint install run in its
   Durable Objects. `openWorkspace` fails because a function passed over Durable Object RPC reaches
