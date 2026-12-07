@@ -135,9 +135,10 @@ each sit with the platform ADR
   Claude's tool `input_schema` "is a JSON Schema object", and structured outputs follow "JSON
   Schema, with some limitations": `oneOf`, `not`, recursion, numeric and string constraints
   (`minimum`, `minLength`, …) and `additionalProperties` other than `false` are unsupported
-  (`structured-outputs.md`, "JSON Schema limitations"). So an LLM can fill a form given its
-  schema directly, but the constraints the grammar drops must be checked by the engine anyway
-  **(inference)**.
+  (`structured-outputs.md`, "JSON Schema limitations"), and a schema using them is refused ("If
+  you use an unsupported feature, you'll receive a 400 error with details"). So an LLM can fill a
+  form given its schema, but only a copy cut down to that subset; the engine still checks the full
+  constraints on every write **(inference)**.
 - **MCP already asks people through JSON Schema.** MCP's elicitation (`client/elicitation.mdx`,
   2026-07-28) sends a `message` and a `requestedSchema`, "a restricted subset of JSON Schema":
   flat objects of strings (`email`, `uri`, `date`, `date-time`), numbers, booleans, single-select
