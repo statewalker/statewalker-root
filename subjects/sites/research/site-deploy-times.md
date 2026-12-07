@@ -42,7 +42,8 @@ Locally (4 cores, the same build, kit at 0.3.1 source): build 31 s; check withou
 ## What changed after these measurements
 
 - `sw-site check` opens two pages per core, at least four (statewalker/statewalker-knowledge#110):
-  8 on GitHub's 4-core runners, about 55 s less for cellb.dev.
+  8 on GitHub's 4-core runners; locally that saved 56 s on cellb.dev (238 s to 182 s), so CI should
+  save about as much (to re-measure).
 - `site.yml` caches the published kit and its Chromium by exact version (statewalker/statewalker-ci#25). Measured on that pull request's own site job
   **(verified)**: the first run of kit 0.3.1 installed in 57 s and saved the cache; the re-run
   restored it and took 16 s in all (resolve 1 s, restore 5 s, install 10 s: Chromium's system
