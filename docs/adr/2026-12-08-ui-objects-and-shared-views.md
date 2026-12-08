@@ -1,6 +1,9 @@
 # UI as published, reactive, serializable UI objects, carried over A2UI
 
-**Status**: accepted, 2026-12-08. Decided with the human in
+**Status**: accepted, 2026-12-08. Decisions 4, 5 and 6, and the A2UI conventions listed under Consequences,
+amended by
+[a2ui-profile-the-one-wire](2026-12-08-a2ui-profile-the-one-wire.md): subscribers speak only the A2UI
+profile and never rebuild objects. Decided with the human in
 [What is the input request envelope, and which request kinds are there?](https://github.com/statewalker/statewalker-root/issues/603),
 on the map [FSM process engine: execution, debugging and HITL on statewalker-fsm](https://github.com/statewalker/statewalker-root/issues/586).
 It applies to the FSM process engine and to the platform alike, and builds on
