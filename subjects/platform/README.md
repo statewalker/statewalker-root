@@ -69,6 +69,9 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [debug-protocols-for-fsm-processes](research/debug-protocols-for-fsm-processes.md): Does the Debug Adapter Protocol fit debugging hierarchical processes?
 - [a2ui-for-hitl-input-requests](research/a2ui-for-hitl-input-requests.md): What does A2UI 1.0 cover for HITL input requests?
 - [state-data-form-descriptions](research/state-data-form-descriptions.md): What is the best shape for a state's data and its input request?
+- [files-app-packaging](research/files-app-packaging.md): How should the files prototype become packaged application fragments?
+- [files-on-cellb-workerd](research/files-on-cellb-workerd.md): How can the files app run its storage on CellB and workerd?
+- [ui-models-subscribers-a2ui](research/ui-models-subscribers-a2ui.md): What does the latest UI doctrine (view objects, subscribers, A2UI) ask of the files app and the workbench?
 
 ## Other knowledge
 
