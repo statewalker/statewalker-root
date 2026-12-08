@@ -2,8 +2,8 @@
 
 Research for `statewalker/statewalker-root#608`. Sources read on 2026-12-07: the Cloudflare OS
 repository (`github.com/cloudflare/cloudflare-os`, Apache-2.0) at
-`2b51c1983aec2d6cf31822b8d540130f38c9aaf3` (2026-12-05), CellB 0.21.1
-(`statewalker/cellb.dev`), and statewalker-ai's scripted model
+`2b51c1983aec2d6cf31822b8d540130f38c9aaf3` (2026-12-05), CellB 0.21.1 and 0.22.0
+(`statewalker/cellb.dev`; 0.22.0 re-run on 2026-12-08), and statewalker-ai's scripted model
 (`packages/ai-conformance/src/model.ts`). The runs are this note's own experiments, from the
 example `examples/cloudflare-os` in statewalker/cellb.dev (statewalker/cellb.dev#389). Statements marked **(inference)** are
 this note's own reasoning, not a source's claim or a run's output.
@@ -35,12 +35,13 @@ locally? Which other Cloudflare services does a local install miss?
   on workerd sent three calls through the stand-in (the title model and two agent steps). It does
   not apply under `pnpm run-local` (`wrangler dev` sends Worker subrequests from workerd straight to
   the network): there, run the models direct. On CellB on Node the hook works too (below).
-- **On CellB a chat turn runs, with the fix of statewalker/cellb.dev#387** (merged 2026-12-07 in
-  statewalker/cellb.dev#391; CellB 0.21.1 stops at the first workspace). The backend's Wrangler
+- **On CellB 0.22.0 a chat turn runs, with no workaround** (CellB 0.21.1 stops at the first
+  workspace; the fixes are statewalker/cellb.dev#391, statewalker/cellb.dev#392 and statewalker/cellb.dev#394). The backend's Wrangler
   bundle loads with `loadProject`: sign-up, model settings, the admin's bundled-blueprint
   install, a workspace, and a chat turn whose `executeCode` runs in a Dynamic Worker. With
-  `--access --gateway`, an Access user's turn sends three calls through the gateway stand-in. Two
-  gaps still need a probe shim and a config workaround (below).
+  `--access --gateway`, an Access user's turn sends three calls through the gateway stand-in. The
+  real frontend runs the same turn in a browser. Browser Run and persistent stubs are still
+  missing (below).
 - **The other services a local install misses** are the optional ones: the Workers AI binding
   (remote only), Email Routing (the email gatekeeper), public webhooks (GitHub, Google Pub/Sub),
   each gatekeeper's OAuth app, and production telemetry. Each has a local answer or degrades
@@ -103,7 +104,7 @@ is off by default.
 | Cloudflare Access | SSO in front of the deployment | optional; the stand-in (issuer + proxy) |
 | AI Gateway | routing, keys, cost per call | optional; direct models, or the stand-in where `fetch` is hooked |
 | Workers AI binding (`WORKERS_AI`, gatekeepers' `AI`) | gateway transport; `toMarkdown()` in webFetch, Google Drive and SharePoint content | remote only in wrangler dev (`--use-workers-ai-binding` needs a login); without it webFetch's document conversion is unavailable. CellB's `ai` binding serves chat and embeddings from an OpenAI endpoint; `toMarkdown()` and `gateway()` throw |
-| Browser Run (`BROWSER`) | PDF exports, screenshots | wrangler dev starts a local Chrome; CellB has none |
+| Browser Run (`BROWSER`) | PDF exports, screenshots | wrangler dev starts a local Chrome; CellB has none (reported in `unsupported`) |
 | Email Routing (`gatekeeper-email`) | mailboxes for gadgets | no inbound mail locally; **(inference)** wrangler dev's local email trigger could feed the `email()` handler |
 | OAuth apps of 14 gatekeepers | connecting GitHub, Google, Slack, … | a real app per vendor, or fakes (the repository has GitHub and Google fakes for its tests) |
 | Public webhooks (`WEBHOOK_ORIGIN`, Google Pub/Sub) | GitHub and Gmail/Chat hooks | need a public URL; off without the variables |
@@ -117,24 +118,28 @@ The CellB runner bundles the backend with Wrangler (`wrangler deploy --dry-run`;
 build runs capnweb-validate and imports text modules) and loads the bundle with `loadProject`. In
 order:
 
-1. **`cloudflare:workers` lacks names workerd exports** (statewalker/cellb.dev#385): `RpcStub`,
+Each gap below was filed in statewalker/cellb.dev and fixed in 0.22.0, unless it says otherwise.
+
+1. **`cloudflare:workers` lacked names workerd exports** (statewalker/cellb.dev#385): `RpcStub`,
    `restore`, `tracing` (imported by Cloudflare OS), and `ServiceStub`, `RpcPromise`,
    `RpcProperty` (looked up by capnweb to pass workerd's native stubs; without them its
-   `typeForRpc` throws). A probe shim adds them.
-2. **`ctx.exports.<Class>` is a namespace only for classes with a `durable_objects` binding**
-   (statewalker/cellb.dev#386; `core/runtime.ts`), where workerd makes one for every migrated
-   class. Declaring a binding per migrated class works around it.
-3. **Fixed after 0.21.1** (statewalker/cellb.dev#387, in statewalker/cellb.dev#391). Three gaps
-   stopped the run, each now as on workerd:
+   `typeForRpc` throws). `tracing`'s spans record nothing on CellB.
+2. **`ctx.exports.<Class>` was a namespace only for classes with a `durable_objects` binding**
+   (statewalker/cellb.dev#386), where workerd makes one for every migrated class. Cloudflare OS
+   declares no binding.
+3. **Stubs over Durable Object RPC** (statewalker/cellb.dev#387). Three gaps stopped the run at
+   the first workspace:
    - A function or `RpcTarget` passed over RPC arrived as itself. The Overseer's `openWorkspace`
      calls `notifyClosed.dup()` on it.
    - CellB's stubs lacked workerd's `RpcStub.prototype`, by which capnweb passes the workspace to
-     the browser as a stub.
+     the browser as a stub; a callable `RpcTarget` (capnweb's stubs) and another RPC system's stub
+     passed as an argument needed the same, with a dup of its own.
    - A Worker Loader trace had no `event.rpcMethod`, by which code mode finds the output of
      `run()`.
-4. **Reported unsupported** (statewalker/cellb.dev#388): `browser`, `version_metadata`, and the
-   flags `allow_irrevocable_stub_storage` (persistent stubs, `ctx.restore()`, which gadget hooks
-   use) and `global_fetch_strictly_public`.
+4. **Bindings and flags** (statewalker/cellb.dev#388): `version_metadata` is supported (a new id
+   per load); `allow_irrevocable_stub_storage` and `global_fetch_strictly_public` are accepted, the
+   second not enforced. **Still missing:** Browser Run (`browser`, reported unsupported), and
+   persistent stubs (`ctx.restore()`, which gadget hooks use; statewalker/cellb.dev#393).
 5. **Not reached:** the gatekeepers. They are separate Workers bound by entrypoint with `props`,
    and their API returns `RpcTarget`s; CellB binds other scripts only inside a fragment host, whose
    contracts refuse functions and stubs **(inference: a gatekeeper would need a binding that keeps
