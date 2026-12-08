@@ -36,7 +36,7 @@ locally? Which other Cloudflare services does a local install miss?
   not apply under `pnpm run-local` (`wrangler dev` sends Worker subrequests from workerd straight to
   the network): there, run the models direct. On CellB on Node the hook works too (below).
 - **On CellB 0.22.0 a chat turn runs, with no workaround** (CellB 0.21.1 stops at the first
-  workspace; the fixes are statewalker/cellb.dev#391, #392 and #394). The backend's Wrangler
+  workspace; the fixes are statewalker/cellb.dev#391, statewalker/cellb.dev#392 and statewalker/cellb.dev#394). The backend's Wrangler
   bundle loads with `loadProject`: sign-up, model settings, the admin's bundled-blueprint
   install, a workspace, and a chat turn whose `executeCode` runs in a Dynamic Worker. With
   `--access --gateway`, an Access user's turn sends three calls through the gateway stand-in. The
