@@ -204,8 +204,8 @@ Ordered bottom-up; each is one ticket.
    today's manifests modulo ids.
 7. **Create `statewalker-fragment-files`** (org admin creates the repository; human step). Goal:
    the files fragment and its packages leave statewalker-platform. Files: `repos.json`,
-   `subjects/subjects.json`, `docs/projects.md` in root; CI baseline; `git mv` history kept where
-   possible. Acceptance: the repository releases `@statewalker/files.*` and
+   `subjects/subjects.json`, `docs/projects.md` in root; CI baseline; history carried over with
+   `git subtree split` or `git filter-repo` where possible. Acceptance: the repository releases `@statewalker/files.*` and
    `@statewalker/fragment-files` through CI; apps/files installs the published archive.
 8. **Editor fragment repositories.** Same as 7 for the editors (one or several per item 3), each
    with `requires` on `fragment-files`. Acceptance: a data-only `.demo` editor fragment still works
