@@ -25,18 +25,24 @@ A fragment's client half depends on the platform's client API. Fragments must th
    - `fragments/`: the core fragments.
    - `apps/`: the demo applications, each with its own fragments and launch configurations for each host.
    - `packages-attic/` (amended 2026-11-29, [statewalker-platform#68](https://github.com/statewalker/statewalker-platform/issues/68)): published packages the platform doesn't use, kept and released for their npm consumers until they move to a user or are deprecated. No core package may depend on them.
-3. **Sandclaw is an application** in its own project above the platform (amended 2026-11-27: SandClaw's applications live in `github.com/sandclaw-ai`, [ADR blocks-sandclaw-and-managed-services](../../../docs/adr/2026-11-27-blocks-sandclaw-and-managed-services.md)). Its `wiki.core`, `file-mounts.core` and `file-panels.core` become fragments. The consolidation branch's useful code moves to statewalker-platform, and the branch is dropped.
+3. **Sandclaw is an application** in its own project above the platform (amended 2026-11-27: SandClaw's applications live in `github.com/sandclaw-ai`, [ADR blocks-sandclaw-and-managed-services](../../../docs/adr/2026-11-27-blocks-sandclaw-and-managed-services.md)). Its `wiki.core`, `file-mounts.core` and `file-panels.core` become fragments (amended 2026-12-08: `file-mounts.core` and `file-panels.core` fold into the library `@statewalker/files.core` instead; see decision 4). The consolidation branch's useful code moves to statewalker-platform, and the branch is dropped.
 4. **One repository per high-level fragment**, named `statewalker-fragment-<name>`:
    - it publishes `@statewalker/fragment-<name>` (further packages `@statewalker/fragment-<name>.<aspect>`);
    - its fragment id is `org.statewalker.fragment-<name>`;
    - each repository is listed in `repos.json`, with its own CI and releases;
    - the repositories are aggregated through `repos.json` and `tools/ws.mjs`.
 
+   **Amended 2026-12-08** ([#622](https://github.com/statewalker/statewalker-root/issues/622), spec [#621](https://github.com/statewalker/statewalker-root/issues/621)):
+   - fragment ids stay `org.statewalker.fragment-<name>`, and a fragment's package stays `@statewalker/fragment-<name>`;
+   - the libraries a fragment wraps keep the `{domain}.{aspect}` rule of the root `CLAUDE.md` (`@statewalker/files.core`, `files.browser`, `files.view.react`), so a fragment package is the only one named `fragment-*`;
+   - the fragments that extend the files fragment (the editors: text, markdown, image viewer; the storages: S3) share **one repository** instead of one each. It releases each fragment on its own through changesets, so the "release on their own schedules" argument below still holds. `statewalker-fragment-files` keeps its own repository, because the others depend on its points;
+   - `mime.core`, `explorer.core` (statewalker-platform) and `file-mounts.core`, `file-panels.core` (sandclaw) fold into one new library, `@statewalker/files.core`. The old packages are deprecated on npm once `files.core` is published.
+
 ## Considered options
 
 - **A new project for the platform.** Rejected: `statewalker-kernel` already has the history, settings and CI, and a rename keeps redirects.
 - **The platform inside sandclaw** (the consolidation branch). Rejected: the platform must be publishable empty, without an application's brand and fragments.
-- **One project for all integration fragments.** Rejected: fragments release on their own schedules and wrap libraries from different projects.
+- **One project for all integration fragments.** Rejected: fragments release on their own schedules and wrap libraries from different projects. (Amended 2026-12-08: the files fragment's editors and storages do share one repository, with per-package releases.)
 - **An aggregate monorepo of fragment repositories through git submodules.** Rejected: every fragment release would need a submodule bump, and `repos.json` with `tools/ws.mjs` already link projects into one workspace.
 - **No UI folder split.** Rejected: the split, with its lint, enforces "only `*.view.<tech>` may import UI". Naming the folder after the technology leaves room for other renderers.
 
