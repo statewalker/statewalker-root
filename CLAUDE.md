@@ -79,7 +79,9 @@ slug (`ai-config`, never `ai.config`); `{aspect}` is required — `core` (React-
 (rendering), `browser`/`node` (platform); `{modifier}` (`react`, `shadcn`, …) only with an aspect.
 A renderer is `{domain}.view.{react|shadcn}` beside `{domain}.core`. The `packages/` directory
 matches the unscoped name. Infrastructure libraries keep their family prefix (`webrun-*`, `vcs-*`,
-`httpeers-*`, `indexer-*`, `shared-*`).
+`httpeers-*`, `indexer-*`, `shared-*`). A fragment's own package is `@statewalker/fragment-<name>`
+(fragment id `org.statewalker.fragment-<name>`); the libraries it wraps follow the rule above
+([platform ADR](subjects/platform/adr/2026-11-19-platform-project-and-fragment-repositories.md)).
 
 ## StateWalker and SandClaw
 
