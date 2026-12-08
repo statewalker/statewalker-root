@@ -71,5 +71,5 @@ the object. Every check passed, and every frame was valid against web_core's own
 - web_core refuses component ids that are not UAX #31 identifiers (`submit-label`) at runtime, and
   the whole surface fails: the `ui.*` helpers generate safe ids.
 - Stale echoes are dropped by per-connection order and the client's pending edits laid over the
-  data, with no sequence number on the wire.
+  data, with no sequence number or author on data-model updates.
 - The FSM engine's client protocol is this profile; its debug protocol extends it.
