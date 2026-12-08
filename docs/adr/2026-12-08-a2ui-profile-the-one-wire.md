@@ -1,6 +1,8 @@
 # The A2UI profile is the one wire; view types declare their A2UI form
 
-**Status**: accepted, 2026-12-08. Decided with the human in
+**Status**: accepted, 2026-12-08. Its scope amended by
+[engine-api-and-ui-projection](2026-12-08-engine-api-and-ui-projection.md): the one wire to UI
+subscribers; programs inspecting or controlling the engine use the engine API. Decided with the human in
 [What is the input request envelope, and which request kinds are there?](https://github.com/statewalker/statewalker-root/issues/603),
 on the map [FSM process engine: execution, debugging and HITL on statewalker-fsm](https://github.com/statewalker/statewalker-root/issues/586).
 Amends [ui-objects-and-shared-views](2026-12-08-ui-objects-and-shared-views.md) (decisions 4, 5 and

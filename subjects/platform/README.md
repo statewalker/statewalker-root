@@ -67,6 +67,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [fsm-process-prototypes-inventory](research/fsm-process-prototypes-inventory.md): What do the five FSM process prototypes share, and where do the three engines diverge?
 - [durable-workflow-engines](research/durable-workflow-engines.md): How do durable workflow engines handle execution history, replay, versioning, timers and cancellation?
 - [debug-protocols-for-fsm-processes](research/debug-protocols-for-fsm-processes.md): Does the Debug Adapter Protocol fit debugging hierarchical processes?
+- [debugger-protocols-and-datalog](research/debugger-protocols-and-datalog.md): Should the process engine adopt a standard debugger protocol, and can Datalog serve it?
 - [a2ui-for-hitl-input-requests](research/a2ui-for-hitl-input-requests.md): What does A2UI 1.0 cover for HITL input requests?
 - [state-data-form-descriptions](research/state-data-form-descriptions.md): What is the best shape for a state's data and its input request?
 - [files-app-packaging](research/files-app-packaging.md): How should the files prototype become packaged application fragments?
