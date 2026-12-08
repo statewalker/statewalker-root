@@ -97,8 +97,8 @@ withdrawn by the app core and mirrored to any number of subscribers, meet every 
   - the conflict policy splits into three parts, each testable without a browser: ordering and
     last-writer-wins in the publisher, pending writes and acknowledgements in the client stub,
     gestures, throttling and echo suppression in a DOM-free binding per continuous widget;
-  - "stale" means changed by someone else since the version the writer saw, or a client's own
-    drafts make its own submit stale;
+  - "stale" means changed by someone else since the version the writer saw; comparing against the
+    version alone would make a client's own drafts refuse its own submit;
   - the publisher's events are delivered through a queue, and derived writes (a pick filling
     coordinates) are tagged, or they loop;
   - a widget's events must tell user moves from programmatic ones (Leaflet fires the same events);
