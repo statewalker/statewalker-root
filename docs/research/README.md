@@ -12,3 +12,4 @@ Research on the root's own subject, `process`: how others run reviews, CI and ag
 
 - [ci-baseline-inventory](ci-baseline-inventory.md): Which deterministic checks does each project run today?
 - [converging-ai-review](converging-ai-review.md): How do others make AI code review converge?
+- [craft-anything-rebuild-loop](craft-anything-rebuild-loop.md): How does Craft Anything go from observing software to rebuilding it?
