@@ -47,6 +47,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [almostnode-on-do-runtimes](research/almostnode-on-do-runtimes.md): Does almostnode run on CellD and workerd?
 - [cellb-performance-and-logs](research/cellb-performance-and-logs.md): CellB under load against workerd, what limits it (fsyncs on the event loop, async_hooks, OPFS calls), measured fixes, and how celld keeps logs in the bucket as Parquet
 - [cellb-frame-nodes](research/cellb-frame-nodes.md): Can CellB spread Durable Objects over more workers, frames and threads, with the host's FilesApi as their store?
+- [cloudflare-os-local](research/cloudflare-os-local.md): Can Cloudflare OS run locally and offline, on workerd and on CellB? Access and AI Gateway stand-ins, the services a local install misses, CellB's gaps
 - [in-browser-sandboxes](research/in-browser-sandboxes.md): Sandboxes that run in the browser: a survey
 - [orange](research/orange.md): What Orange (OpenOrange, by Rivet) is, and how it relates to cellb, celld and Workers: no bucket interop; its Durable Object migrator is the reusable part
 - [unkernel-evaluation-procedure](research/unkernel-evaluation-procedure.md): unkernel as a container for cellb, celld and workerd: procedure, results, conclusion

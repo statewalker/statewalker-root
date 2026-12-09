@@ -232,6 +232,14 @@ _Avoid_: run, task.
 **Script**: a program a fragment ships for a host to run as an operating-system process, as a job.
 _Avoid_: task.
 
+**FSM process**: a process of the FSM process engine built on `@statewalker/fsm`: a chart of
+states with the code that gives it behaviour, run, recorded and debugged. Its terms (run,
+instance, step, trigger, input request, ...) live in
+[statewalker-fsm's `GLOSSARY.md`](https://github.com/statewalker/statewalker-fsm/blob/protos/GLOSSARY.md);
+root documents write "FSM process", never "process" alone, and never use Task, Job, Handler, Script or
+Session for its concepts.
+_Avoid_: process (alone: the `process` subject, or an operating-system process), workflow.
+
 ## Product
 
 **StateWalker**: the open technology blocks of the ecosystem (CellB, the platform, the AI harness,

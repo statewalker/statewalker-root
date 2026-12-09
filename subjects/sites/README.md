@@ -60,6 +60,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [project-site-hosting](research/project-site-hosting.md): What are the hosting options for every project site and its demos?
 - [project-sites-inventory](research/project-sites-inventory.md): What do the statewalker sites look like today?
 - [site-analytics](research/site-analytics.md): Which visitor-statistics tools fit static project sites on the httpeers host?
+- [site-deploy-times](research/site-deploy-times.md): How long does publishing a new version of a project site take, and where does the time go?
 - [vcs-in-page-git-examples](research/vcs-in-page-git-examples.md): How do vcs.statewalker.com's pages run the main git scenario (commit, branch, merge, clone, push) in the page?
 
 ## Handoffs

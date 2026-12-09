@@ -64,6 +64,15 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [lunora](research/lunora.md): Can Lunora (anolilab/lunora) apps run on cellb, and can our fragments run inside Lunora, or Lunora apps as fragments?
 - [runtime-capabilities](research/runtime-capabilities.md): Which runtime capabilities does the fragment platform use, and which runtimes lack them?
 - [sealed-fragment-secrets](research/sealed-fragment-secrets.md): Can fragment secrets reach server halves on Node, wrangler and celld without being stored in clear?
+- [fsm-process-prototypes-inventory](research/fsm-process-prototypes-inventory.md): What do the five FSM process prototypes share, and where do the three engines diverge?
+- [durable-workflow-engines](research/durable-workflow-engines.md): How do durable workflow engines handle execution history, replay, versioning, timers and cancellation?
+- [debug-protocols-for-fsm-processes](research/debug-protocols-for-fsm-processes.md): Does the Debug Adapter Protocol fit debugging hierarchical processes?
+- [debugger-protocols-and-datalog](research/debugger-protocols-and-datalog.md): Should the process engine adopt a standard debugger protocol, and can Datalog serve it?
+- [a2ui-for-hitl-input-requests](research/a2ui-for-hitl-input-requests.md): What does A2UI 1.0 cover for HITL input requests?
+- [state-data-form-descriptions](research/state-data-form-descriptions.md): What is the best shape for a state's data and its input request?
+- [files-app-packaging](research/files-app-packaging.md): How should the files prototype become packaged application fragments?
+- [files-on-cellb-workerd](research/files-on-cellb-workerd.md): How can the files app run its storage on CellB and workerd?
+- [ui-models-subscribers-a2ui](research/ui-models-subscribers-a2ui.md): What does the latest UI doctrine (view objects, subscribers, A2UI) ask of the files app and the workbench?
 
 ## Other knowledge
 
