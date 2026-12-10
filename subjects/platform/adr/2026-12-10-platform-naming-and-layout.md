@@ -15,6 +15,36 @@ attic, `ui.view.shadcn`) and 29 are not (the kernel family). The repository-wide
 mislead (`platform.*` is not the platform's core, `ui.view.react` is not a UI kit, there are three
 `Settings` types). The renames are cheap now: no kernel-family package is on npm yet.
 
+## 0. Principles
+
+Every rule below follows from these.
+
+1. **A name says what a module is.** The domain says which concept it is about (`workspace`,
+   `files`, `kernel`); the aspect says its role or where it runs (`core`, `browser`, `node`,
+   `view`); the modifier says its technology (`react`, `shadcn`). Read left to right, the name
+   answers "about what, in which role, with what".
+2. **One concept, one domain, one home.** A concept (files, settings, MIME types, commands) is
+   modelled in exactly one package. Others reach it through that package, never through a copy.
+3. **Logic is portable by default.** Anything that can run everywhere is a `.core` (browser, Node,
+   Workers, tests); what a runtime adds is a thin runtime adapter (`.browser`, `.node`, `host-*`)
+   over the same contract.
+4. **Views are adapters, not owners.** A `.view.*` package renders a model it is given (a `.core`
+   model or porcelain adapters) and sends commands back. It holds no business logic and never reads
+   storage directly: everything high-level goes through the porcelain.
+5. **Dependencies point one way, and the name shows it.** `view → core`, `browser/node → core`,
+   fragment → libraries, application → fragments, platform repository → lower layers. A package
+   never depends on a kind or a layer above it.
+6. **The folder is the kind.** A module's kind (library, view, fragment, app, retired) decides its
+   folder; the folder name equals the unscoped package name.
+7. **A fragment is a unit of distribution, so its package is its id.** A fragment's aspects
+   (client, server, per-runtime manifests) are folders inside it, not separate packages.
+8. **The platform holds what everybody builds on; features live in fragment repositories.** A
+   module moves into statewalker-platform only if most applications need it.
+9. **Applications are definitions, not code.** An app is a brand, a baseline of fragments and a
+   layout on the template app.
+10. **Published names are forever.** A published package is retired (attic, then deprecation),
+    never renamed in place or reused for something else. Rename only what npm has never seen.
+
 ## 1. Kinds of module
 
 Every module of the platform is one of these kinds. The kind fixes its name, its folder and what
