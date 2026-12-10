@@ -45,7 +45,7 @@ checked, so different proposals can be compared on the same terms:
 |---|---|---|
 | **Quality** | Critical and high findings per merge, gate passes per pull request, follow-ups filed, regressions on `main` (already computed by `tools/review-metrics.mjs`) | The gains come from **verification and independent review**, not from more writers: Anthropic's "give Claude a check that returns pass/fail" and fresh-context reviewer [V: best-practices]; superpowers' review after every task [V]; Cognition: "writes stay single-threaded" [S] |
 | **Speed** | Wall-clock time from claim to merged (and published), merges per hour, time spent waiting in the merge queue | Parallelism pays only on **independent** tasks; "most coding tasks involve fewer truly parallelizable tasks than research" [V: multi-agent-research-system]. Here the merge queue set the pace: 30 merges took about 15 h with ~20 min of CI each [R: batch 7] |
-| **Autonomy** | Human interventions per ticket (`Waiting on human` comments, prompts answered), stalls without progress, refused actions | Auto mode: users approve 93% of prompts anyway; the classifier misses 17% of overeager actions (n = 52) [V: auto-mode]. Children stalled for about 36 h after a failed turn until poked [R: batch 10] |
+| **Autonomy** | Human interventions per ticket (`Waiting on human` comments, prompts answered), stalls without progress, refused actions | Auto mode: users approve 93% of prompts anyway; the classifier misses 17% of overeager actions (n = 52) [V: auto-mode]. Children stalled for about 36 h after a failed turn until poked [R: batch 9] |
 | **Tokens** | Tokens per merged pull request, split by role (orchestrator, implementer, reviewer, prototype) | Agents use ~4× a chat's tokens, multi-agent systems ~15× [V]; agent teams ~7× a session [V: costs]; one research subagent here used 240k–320k tokens |
 | **Price** | $ per merged pull request and per release; plan limits hit (refused sessions, rate limits) | ~$13 per developer per active day as a baseline [V: costs]; 20–30 agents reported at ~$100/h [S: Gas Town]. A seventh concurrent session was refused here [R: batch 7] |
 
@@ -202,8 +202,9 @@ ones through git references to that branch (or tags). Merge and publish only at 
 
 **What was checked.** A local experiment with pnpm 10.28.0: a lower workspace with
 `packages/a,b,c` built by `prepare`, and an upper one depending on
-`git+file://…/lower.git#feat-x&path:/packages/b`. Full notes are in the session scratchpad
-report; the results:
+`git+file://…/lower.git#feat-x&path:/packages/b`, where `b` depends on `a` through `workspace:^`
+and on an external package through `catalog:`. Installing the upper project, with and without a
+committed `pnpm-lock.yaml` in the lower one, gives:
 
 1. pnpm 10.26+ refuses `prepare` scripts of git dependencies until approved
    (`ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED`); pnpm 11's `allowBuilds` never approves a git
