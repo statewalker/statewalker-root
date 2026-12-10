@@ -47,10 +47,11 @@ checkpoints and time travel. Three questions:
   sandboxes and `StoreBackend` do not rewind, so a replay meets the later files and its edits fail
   **(run)**. A content-addressed manifest in state (path → hash, blobs immutable) gives versioned
   external files at a few bytes per change **(run)**.
-- **Validation before a run is shallow.** `compile()` checks that edge endpoints exist, that START
-  has an edge and that interrupt nodes exist. It does not check reachability, a path to END,
-  termination, the keys a guard reads, or `Command(goto=…)` targets. A `goto` to an unknown node is
-  dropped with only a log warning, and the run ends quietly **(run)**. Termination is enforced only
+- **Validation before a run is shallow.** `compile()` checks that edge endpoints exist (declared
+  `Command` destinations included), that START has an edge and that interrupt nodes exist. It does
+  not check reachability, a path to END, termination, the keys a guard reads, or undeclared
+  `Command(goto=…)` targets. An undeclared `goto` to an unknown node is dropped with only a log
+  warning, and the run ends quietly **(run)**. Termination is enforced only
   at run time, by `recursion_limit`. A generic engine must validate the spec itself; the static
   checks fit in about 50 lines **(run)**.
 
@@ -68,7 +69,8 @@ reducers, and a checkpoint is taken.
 **Routing at run time.** A node can return `Command(goto=…, update=…)` instead of a state update,
 and a conditional edge can return `Send(node, payload)` values to fan out one task per payload
 (map-reduce) (`langgraph/types.py:811`, `:906`). Neither has to be declared in the graph's edges;
-`destinations=` on `add_node` only informs the drawing (`state.py:864`).
+`destinations=` on `add_node` (or a `Command[Literal[...]]` return annotation) does not constrain
+execution, but `compile()` checks that its targets exist (`state.py:855–865`, `:1166`) **(run)**.
 
 **Functional API.** `@entrypoint` and `@task` (`langgraph/func/__init__.py`) write a workflow as
 plain code with the same checkpointer. Task results are journalled, so resume skips finished tasks.
@@ -219,7 +221,8 @@ idempotent, or wrapped as `@task`s whose results are journalled. Retries per nod
 `compile()`:
 
 - every edge source is a node or START, and START has an edge;
-- every edge target, and every `path_map` value of a conditional edge, is a node or END;
+- every edge target, every `path_map` value of a conditional edge, and every declared `Command`
+  destination (`destinations=` or a `Command[Literal[...]]` annotation) is a node or END;
 - every `interrupt_before` / `interrupt_after` node exists.
 
 A conditional edge without a `path_map` is assumed to reach every node. The lower `Pregel` layer
@@ -235,7 +238,7 @@ checked statically.
 | Node unreachable from START | passes | ignores the node |
 | Dead end (node with no outgoing edge) | passes | stops there quietly, no error |
 | Cycle with no exit | passes | `GraphRecursionError` at `recursion_limit` |
-| `Command(goto="nowhere")` | passes | dropped with a log warning (`pregel/_algo.py:311`); run ends normally |
+| Undeclared `Command(goto="nowhere")` | passes | dropped with a log warning (`pregel/_algo.py:311`); run ends normally |
 | Guard reads a key the state lacks | passes | `NameError` when the guard runs |
 
 **What a generic engine adds (run, `validate_spec.py`).** On the spec, before building:
@@ -248,8 +251,11 @@ checked statically.
 4. *Data:* every key a guard reads is a declared state channel (parse the expression and collect
    its names).
 
-All six defect cases are reported and the valid spec passes. This needs `Command` destinations to
-be declared in the spec, so that dynamic routing becomes a checked edge.
+All five defect cases are reported and the valid spec passes. This needs `Command` destinations to
+be declared in the spec, so that dynamic routing becomes a checked edge; passing them on as
+`destinations=` also lets `compile()` check them. Neither LangGraph nor this validator stops a node
+at run time from routing outside its declared destinations: the interpreter has to wrap node
+results and check each `goto` itself **(inference)**.
 
 **Beyond graph checks (inference).** The checks above are structural: they prove a path to END
 exists, not that a run takes it, because guards depend on data. Stronger guarantees come from:
@@ -308,7 +314,7 @@ above a fixed agent loop. A checkpointer stores a snapshot per super-step with a
 finished tasks. Files rewind only when they are in state: DeepAgents' `StateBackend` restores them,
 but disk, sandboxes and the store do not, and a replay then fails on the later files. A
 content-addressed manifest in state versions external files cheaply. `compile()` checks only edge
-endpoints, the entry and interrupt nodes; unreachable nodes, dead ends, endless cycles, undeclared
+endpoints (declared `Command` destinations included), the entry and interrupt nodes; unreachable nodes, dead ends, endless cycles, undeclared
 `goto` targets and guard keys pass, so a generic engine must validate the spec itself:
 reachability, liveness, registry and data checks are cheap and catch all of those, and model
 checking a finite abstraction is the next step for definitions that run often.
