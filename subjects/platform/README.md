@@ -79,6 +79,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [workspace-api-history](research/workspace-api-history.md): What did the Workspace / Project / Resource API do before the fragment platform, and what can be restored? (#701)
 - [workspace-resource-prior-art](research/workspace-resource-prior-art.md): How do established platforms shape a workspace / project / resource layer with adapters? (#702)
 - [platform-cleanup-inventory](research/platform-cleanup-inventory.md): What should be cleaned up in statewalker-platform? (#708)
+- [platform-package-naming](research/platform-package-naming.md): How are statewalker-platform's packages named and organized, and what would a consistent scheme look like? (#711)
 
 ## Other knowledge
 
