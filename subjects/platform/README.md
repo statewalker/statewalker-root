@@ -75,6 +75,11 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [files-on-cellb-workerd](research/files-on-cellb-workerd.md): How can the files app run its storage on CellB and workerd?
 - [ui-models-subscribers-a2ui](research/ui-models-subscribers-a2ui.md): What does the latest UI doctrine (view objects, subscribers, A2UI) ask of the files app and the workbench?
 - [langgraph-workflows-checkpoints-validation](research/langgraph-workflows-checkpoints-validation.md): How do LangGraph and DeepAgents generate, checkpoint and validate workflows?
+- [platform-api-surface](research/platform-api-surface.md): What is statewalker-platform's public API surface, and where does it overlap, contradict the ADRs or go unused? (#700)
+- [workspace-api-history](research/workspace-api-history.md): What did the Workspace / Project / Resource API do before the fragment platform, and what can be restored? (#701)
+- [workspace-resource-prior-art](research/workspace-resource-prior-art.md): How do established platforms shape a workspace / project / resource layer with adapters? (#702)
+- [platform-cleanup-inventory](research/platform-cleanup-inventory.md): What should be cleaned up in statewalker-platform? (#708)
+- [platform-package-naming](research/platform-package-naming.md): How are statewalker-platform's packages named and organized, and what would a consistent scheme look like? (#711)
 
 ## Other knowledge
 
