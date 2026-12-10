@@ -67,7 +67,7 @@ project), and change events (polling only).
 | 2026-11-13 | `c3599dc`, `0264776`, `843fc1b` | webrun-builder 0.3 (builders over collections); `reopen()`; `steps()` async generator. Last feature work on `workspace.core`. |
 | 2026-11-23 | `c18ad38` (#42) | `kernel.core` written from scratch: manifests, lifecycle as `shared-slots` membership. It depends on `shared-slots`, JSON Schema, `jsonc-parser`, `semver`; nothing from the workspace (`packages/kernel.core/package.json:46-51`). |
 | 2026-11-29 | `3216567` (#88) | Packages "the platform does not use" go to `packages-attic/`: `explorer.core`, `workspace-vcs.core`, `webapp.*`, `backbone.*`, `platform.node`. `workspace.*` stays in `packages/` only because the six core views still depend on it. |
-| 2026-12-08 | `52f4f00` (#158) | `files.core` published as the files fragment's pure parts; it "supersedes `@statewalker/mime.core` … and `@statewalker/explorer.core`" (`packages/files.core/README.md:24`). |
+| 2026-12-08 | `52f4f00` (#158) | `files.core` added as the files fragment's pure parts, written for its first publication (not on npm yet, 2026-12-10); it "supersedes `@statewalker/mime.core` … and `@statewalker/explorer.core`" (`packages/files.core/README.md:24`). |
 
 ## 2. The adapter model
 

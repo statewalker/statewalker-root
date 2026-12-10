@@ -51,8 +51,8 @@ propose deleting it.
   VCS nature and a web-app nature over `workspace.core`, exactly what the porcelain will host);
   keep `platform.node` until sandclaw stops using it.
 - **shell-react's seven integration views** have not moved yet: #210 decision 1 (2026-12-04) sends
-  them to the platform's `packages-attic/`; that move is still open. The two AI views are
-  deprecated on npm, not moved.
+  them to the platform's `packages-attic/`; that move is still open. The two AI views are to be
+  deprecated on npm, not moved (not deprecated yet, 2026-12-10).
 - **`files.core` and `files.view.react`** are public at `0.0.0`, absent from npm, with first-version
   changesets on `main`. They need the human's first publish before a version pull request merges,
   or they will make the `publish` job fail **(inference)**; they move with the files fragment to
