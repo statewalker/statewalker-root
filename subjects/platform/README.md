@@ -29,7 +29,7 @@ The output lists, for this subject:
 | Project | Layer | What it holds |
 |---|---|---|
 | [statewalker-shared](https://github.com/statewalker/statewalker-shared) | L0 | Foundation: adapters, baseclass, commands, ids, logger, registry, slots |
-| [statewalker-fsm](https://github.com/statewalker/statewalker-fsm) | L0 | Hierarchical state machines, validator, charts, viewer |
+| [statewalker-fsm](https://github.com/statewalker/statewalker-fsm) | L4 | Hierarchical state machines, validator, charts, viewer |
 | [statewalker-platform](https://github.com/statewalker/statewalker-platform) | L4 | The fragment platform: kernel, core fragments, React shell views, demo apps |
 | [statewalker-shell-react](https://github.com/statewalker/statewalker-shell-react) | L6 | Integration React views (explorer, mime viewers, workspace, web app, AI settings); the core views moved to statewalker-platform. To be archived (statewalker-root#245) |
 | [statewalker-shell-theia](https://github.com/statewalker/statewalker-shell-theia) | app | Browser-only Eclipse Theia shell over a FilesApi |

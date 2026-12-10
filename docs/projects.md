@@ -12,12 +12,13 @@ statewalker-knowledge, and `apps/sandbox` also on webrun-vcs, so cellb.dev must 
 both.
 
 ```
-L0  statewalker-shared · statewalker-fsm · statewalker-db · webrun-wire · webrun-capabilities
+L0  statewalker-shared · statewalker-db · webrun-wire · webrun-capabilities
 L1  webrun-files (→db) · statewalker-search (→db)
 L2  webrun-sites · webrun-sync · httpeers             (→files, wire)
 L3  webrun-vcs (→sync, httpeers) · statewalker-knowledge · cellb.dev (its private packages →knowledge, vcs)
     · statewalker-ai (→files, sites, wire; webrun-biscuit from httpeers)
 L4  statewalker-platform (→shared, files, sites, vcs)
+    · statewalker-fsm (fsm-process.core →shared, files, wire, vcs)
 L5  (none since statewalker-ai's reset)
 L6  statewalker-shell-react (→ai, platform)
 L7  sandclaw (→shell-react, search, kernel)
@@ -31,7 +32,6 @@ The project table: each project's layer and what it holds. The "What it holds" c
 | Layer | Project | What it holds |
 |---|---|---|
 | L0 | statewalker-shared | Foundation: adapters, baseclass, commands, ids, logger, registry, slots |
-| L0 | statewalker-fsm | Hierarchical state machines, validator, charts, viewer |
 | L0 | statewalker-db | Database drivers: db-api, DuckDB, PGlite, SQLite (browser, node, DO) |
 | L0 | webrun-wire | Request/Response and RPC over byte channels (streams, msgpack, WebRTC, libp2p, ws) |
 | L0 | webrun-capabilities | Capabilities and confinement: Biscuit tokens and Datalog (webrun-biscuit); light containers next |
@@ -44,6 +44,7 @@ The project table: each project's layer and what it holds. The "What it holds" c
 | L3 | statewalker-knowledge | Observable notebooks on a FilesApi, built to static sites |
 | L3 | cellb.dev | cellb: isomorphic Durable Objects runtime; platform packages, examples, site (after statewalker-knowledge) |
 | L3 | statewalker-ai | The AI harness: environment, access, definitions, sessions, Flue adapter, hosting, OpenAI/UHP projections (spec statewalker-root#111) |
+| L4 | statewalker-fsm | Hierarchical state machines, validator, charts, viewer |
 | L4 | statewalker-platform | The fragment platform: kernel, core fragments, React shell views, demo apps (renamed from statewalker-kernel) |
 | L6 | statewalker-shell-react | Integration React views (explorer, mime viewers, workspace, web app, AI settings); the core views moved to statewalker-platform. To be archived (statewalker-root#245) |
 | L7 | sandclaw | Chat and wiki apps; wiki.core, file-mounts.core, file-panels.core (moving to `sandclaw-ai`; CLAUDE.md, "StateWalker and SandClaw") |
@@ -58,7 +59,7 @@ The project table: each project's layer and what it holds. The "What it holds" c
 | Project | Libraries | Private | Private packages, by kind |
 |---|---|---|---|
 | statewalker-shared | 9 | 0 | |
-| statewalker-fsm | 4 | 0 | examples inside `packages/fsm/examples` |
+| statewalker-fsm | 6 | 3 | apps: `fsm-process-explorer`, `fsm-process-debugger`; `site` (fsm.statewalker.com); examples inside `packages/fsm/examples` |
 | statewalker-db | 9 | 3 | `apps/sqlite-search-demo`, `db-tests`, `tools/consumer-install` |
 | webrun-wire | 15 | 1 | `tools/consumer-install`; demo inside `packages/webrun-http-browser/demo` |
 | webrun-capabilities | 1 | 0 | |
