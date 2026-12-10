@@ -1,6 +1,6 @@
 # Parallel autonomous development across repositories
 
-**Question.** A draft of instructions for "automatic development" proposes six rules:
+**Question** ([#678](https://github.com/statewalker/statewalker-root/issues/678)). A draft of instructions for "automatic development" proposes six rules:
 
 - parallel sessions or subagents, N = 5 by default;
 - prototypes to settle doubts;
@@ -24,6 +24,10 @@ the instructions say instead?
   pnpm 10.28).
 - **The milestone-only release rule slows the work down.** This repository's own runs show that
   the merge queue, not the coding, sets the pace, and big late merges make it worse.
+
+§9 gives the rules (v2), §10 how each is verified, and §11 the measured cause of slow merges
+(release checks repeated on every pull request and a second CI run, not the tests) with a plan
+to make most pull requests mergeable in 1–2 minutes.
 
 Keep the shared branch name as a *topic*. Build the cross-repo combination in CI and in the overlay
 workspace, not in manifests. Keep landing bottom-up through version pull requests.
@@ -295,14 +299,16 @@ work. A minimal experiment:
    findings or gate passes) and speed or autonomy improves by more than the token cost grows.
    Record the result as an ADR in `docs/adr/`.
 
-## 9. Refined instructions (draft for a skill or `CLAUDE.md`)
+## 9. Refined instructions (draft v2, for a skill or `CLAUDE.md`)
 
 These rules extend the existing process (`docs/process/README.md`, `merging.md`, `prevention.md`,
-the `followup` and `implement-spec` skills); they do not replace it.
+the `followup` and `implement-spec` skills); they do not replace it. The human reviewed them on
+2026-12-10.
 
 > ### Parallelism
 > - Parallelize **writing** only across independent tickets: no shared files, types or config, no
->   blocking edge between them, each with its own automatic check. Tickets that touch the same code
+>   blocking edge between them, each with its own automatic check. Each ticket lists the paths it
+>   expects to touch, so overlap is checked before workers start. Tickets that touch the same code
 >   go to one worker, in order.
 > - Writers at once: `min(5, independent frontier tickets, what the merge queue can absorb)`.
 >   Reading, research and review subagents do not count against the limit.
@@ -311,6 +317,8 @@ the `followup` and `implement-spec` skills); they do not replace it.
 >   actions.
 > - The orchestrator runs the merge gate for every pull request, keeps a merge queue (first green
 >   and clean first), and keeps a scheduled check armed while workers run.
+> - Strongest model for the orchestrator and reviewers, a cheaper one for mechanical lanes. A worker
+>   that spends more than about three times the median tokens of its ticket size stops and reports.
 >
 > ### Prototyping
 > - Prototype only a decision that is hard to reverse, or two close approaches a measurement can
@@ -329,11 +337,14 @@ the `followup` and `implement-spec` skills); they do not replace it.
 > - Merging a gated pull request and merging a gated version pull request are not decisions to ask
 >   about: the merge gate decides.
 >
-> ### Quality
+> ### Tests
 > - Red before green, recorded: the failing test is committed or its failing output shown before
 >   the fix. Expected values come from an independent oracle (native git, the spec, a literal).
 > - Never weaken or delete an existing assertion to go green. A test believed wrong is changed in
 >   its own commit with the reason, for the reviewer to judge.
+> - Tests are fast, easy to run and tiered (§11): every pull request runs the fast tier for what
+>   the change affects (API contracts and seams of the changed code); slow tiers run where §11
+>   says, always before a publish.
 >
 > ### Multiple repositories
 > - One topic branch name across the repositories a feature touches (the session branch in the
@@ -345,8 +356,83 @@ the `followup` and `implement-spec` skills); they do not replace it.
 >   the version pull request when an upper layer needs the new version, or at the milestone,
 >   whichever comes first.
 
+Changed from the first draft: the "pull requests, merges and publishes only at milestones" rule
+became "publish at milestones" (§6); git references in manifests were dropped (§6); tickets list
+their paths; a model per role and a token budget were added; tests are tiered (§11).
+
+## 10. How each rule is verified
+
+Each rule gets a guard where one is possible, a number to watch, and what the gate reviewer
+checks. The experiment in §8 then compares the rules as a whole against the current process.
+
+| Rule | Enforced automatically | Measured | Gate reviewer |
+|---|---|---|---|
+| Independent writers only | Orchestrator compares the tickets' listed paths before spawning | Merge conflicts per batch; reruns caused by "behind `main`" | — |
+| Writer count | — | Queue wait against coding time per pull request | — |
+| Brief in the first prompt; stall check | — | Stalls over 1 h | — |
+| Token budget | Orchestrator stops a worker over budget | Tokens per merged pull request, by role | — |
+| Prototype only when hard to reverse | — | Prototype tokens per decision; verdict recorded | — |
+| Stop list | Hooks or deny rules for what a command expresses (`npm publish`, repository creation, deploys): auto mode misses ~17% | `Waiting on human` and human messages per ticket | Rubric classes b, c, d |
+| Red before green | CI step: the changed test files of a fix run against the base commit and must fail there (cheap: changed files only) | — | Red evidence present |
+| No weakened assertions | CI step flags removed `expect`/`assert` lines and deleted test files; such a change needs its own commit with a reason | Flags per pull request | Judges that commit |
+| No git references in manifests | Guard on `main` rejecting `git+`, `github:`, `pkg.pr.new` and `0.0.0-` specifiers | — | — |
+| Merge early, land bottom-up | Existing landing order | First pull request to publish | — |
+| Tiered tests | §11's tier selection in CI; tier 2 required on the version pull request | Fast-tier time per pull request; regressions first caught at tier 2 | Changed seams covered by tests |
+
+## 11. Merge speed: where the 20 minutes go, and the plan
+
+Measured on webrun-vcs CI runs of 2026-12-08 to 2026-12-10, step by step (GitHub Actions API):
+
+| Pull request | Tests run | Until mergeable |
+|---|---|---|
+| Docs and site fixes (`claude/vcs-site-audit-fixes`) | none | 18 min first run + 12 min for the run on the bot's "record tested packages" commit = **30 min** |
+| `feat/876-run-repository-twins` | not vcs-commands | 10 min |
+| One that tested vcs-commands | 4 shards of 5–7.5 min, other packages 5 min | 17 min |
+
+In the shared `ci` job of a run with **no tests**: lint 23 s, build 12 s, typecheck 13 s,
+typecheck of tests 8 s (about a minute in all), then three release-only checks in sequence:
+**Packed manifests 152 s, publint and attw 166 s, API diff against npm 179 s** (about 8.5 min).
+Each of the three packs every public package again, on every pull request, whether or not a
+package changed. So most of the time is not tests: it is release checks repeated on every pull
+request, a second run for the records commit, and reruns when a pull request falls behind `main`.
+
+**Target.** A pull request that changes no published package's inputs is mergeable in 1–2
+minutes; an ordinary code pull request in 2–4; only the version pull request, and the nightly run,
+pay for everything.
+
+**Test tiers.**
+
+- **Tier 0, every pull request.** Fast in-memory unit and API-contract tests of the changed
+  packages and files. Within a package, `vitest related <changed files>` follows the import graph,
+  so a change touching no API or implementation runs nothing. Under a minute.
+- **Tier 1, a pull request changing a package's `src`.** Its slow tests (native-git twins, browser
+  suites), but only the files related to the change.
+- **Tier 2, the version pull request, nightly and on demand.** Everything, sharded. The version
+  pull request requires it, so nothing is published untested.
+
+The risk: a regression the import graph cannot see (config, fixtures, the git version) is caught at
+tier 2, before the publish rather than before the merge. Count config and fixtures as inputs of
+every test, as `tested.mjs` already does per package, and keep tier 2 required on the version pull
+request.
+
+**Plan, in order of payoff** (each a ticket, linked from the plan issue):
+
+1. Release checks only for packages whose packed inputs changed; pack each package once, in
+   parallel, sharing the tarball between the three checks; always all of them on the version pull
+   request. About 8 min saved on most pull requests.
+2. Tested records outside the pull request branch: no records commit, no second run (about 12 min),
+   no `.tested/` conflicts.
+3. The fixed checks as parallel jobs on a warm pnpm cache: a floor of about 1–1.5 min.
+4. Tiered tests (above).
+5. The slowest test files: durations from vitest's JSON reporter, fixture repositories cached per
+   run.
+6. Fewer "behind `main`" reruns: GitHub's merge queue, or no up-to-date requirement for pull
+   requests whose packages do not overlap. After item 2 a rerun of recorded packages costs about a
+   minute.
+
 ## Follow-ups this note suggests
 
+- The CI-speed plan in §11: [#679](https://github.com/statewalker/statewalker-root/issues/679) and its tickets.
 - **Cross-repo CI.** In each upper project, a job that checks out the matching topic branch of
   each lower project (falling back to `main`) and builds the overlay workspace: Zuul-style
   speculative testing without manifest changes.
@@ -354,6 +440,7 @@ the `followup` and `implement-spec` skills); they do not replace it.
   specifiers.
 - **Deny rules or hooks** for the "stop" list above that a command can express (publish, repository
   creation), since auto mode misses some overeager actions.
+- **Red/green and weakened-assertion checks** in CI (§10).
 - **Token accounting** per merged pull request in `review-metrics.mjs`, so the experiment in §8
   can be repeated.
 
