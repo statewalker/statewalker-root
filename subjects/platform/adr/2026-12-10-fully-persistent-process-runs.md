@@ -87,9 +87,38 @@ The same holds in a browser tab that closes, and on a Node host that restarts.
 
 9. **Only `@statewalker/fsm-process.core` changes** (the human's condition).
    - Nothing under `packages/fsm/` (`@statewalker/fsm`) changes, in any pull request of this
-     work, and a check in statewalker-fsm's CI fails a pull request that touches it.
+     work. Each implementation ticket states it, and has it as an acceptance criterion.
+   - A check in statewalker-fsm's CI (`fsm-frozen`, asked for by the human through the
+     orchestrating session) fails a pull request that touches `packages/fsm/`. Only the human
+     lifts it for one pull request, with the `fsm-change-approved` label.
    - A change any other package seems to need is raised as `Waiting on human:` first, not made.
      This covers fsm-validator, fsm-charts, fsm-viewer, fsm-process.view.react and the explorer app.
+
+### Approved details
+
+The 18 decisions of [the decisions comment](https://github.com/statewalker/statewalker-root/issues/687#issuecomment-7587494338)
+are binding in full. Besides what is stated above:
+
+- **Spawns** are jobs whose keys the author sets, with no fallback to a call index (5).
+- **Job keys** belong to an instance. A new input under the same key supersedes the old job, and
+  the old job's late outcome is dropped (7).
+- **Recovery defaults** after a crash: `retry` for idempotent or deduplicated jobs, `probe` for
+  spawns, `fail` otherwise. With `ask`, a form opens for a person (8).
+- **Exiting a state** cancels the visit's pending jobs: their executor is aborted and a late
+  outcome is dropped (9).
+- **Agent calls** stage their file writes in the job's folder and apply them with the outcome (10).
+- **On workerd**, jobs run in a runner Durable Object that posts the outcome back. A Cloudflare
+  Queue can come later behind the same executor port (11).
+- **Git commits** of a run happen on `logTimeout`, at end, cancel or terminate, and where a
+  committed file is referenced (13).
+- **The run index entry and `openFile` without `?at=`** follow the checkpoint. The index is
+  written when the run's status or waiting state changes (14).
+- **No fsync on Node.** A process crash is covered; a power loss can lose the last steps (15).
+- **The reflog is off** for run repositories (16).
+- **The snapshot** gains `transition`, `cleanups`, trigger records with their cursors, and form
+  drafts. It loses `timers` and `agentCalls`. Job records are new files at
+  `instances/<instance>/jobs/<key>.json` (17).
+- **Subscription cursors** belong to a visit, not to the run (18).
 
 Each new or changed stored shape (transition, cleanups, trigger records, form drafts, job records,
 checkpoint) has one owner module, per
@@ -105,9 +134,11 @@ checkpoint) has one owner module, per
     long-running code are removed.
   - Authors write about twice as many lines for code that asks a person, and must follow the
     idempotence rules. The replay mode enforces them.
-- **Checkpoints are cheaper than today's commits on asks**, measured per step at 1000 steps:
-  - Node: 1.8–3.9 ms, against 17–41 ms;
-  - Durable Object SQLite: 1.4–1.9 ms.
+- **Checkpoints cost no more than today's log, and much less than today's commits at asks.**
+  - Expense (which asks): 3.9 ms per step against 41 ms today on Node, and 1.9 ms against 15.2 ms
+    on Durable Object SQLite. The checkpoint figures are at 1000 steps, today's at 500.
+  - Loop (no asks): the same as today's log, 1.8 ms on Node and 1.4 ms (against 1.3) on Durable
+    Object SQLite.
 - **Merged tickets #652 to #667 are amended:** engine, snapshots, spawn, hitl, agents, timers,
   history and the Worker Loader shim. The amendment is listed on #650.
 
