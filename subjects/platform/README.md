@@ -73,6 +73,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [files-app-packaging](research/files-app-packaging.md): How should the files prototype become packaged application fragments?
 - [files-on-cellb-workerd](research/files-on-cellb-workerd.md): How can the files app run its storage on CellB and workerd?
 - [ui-models-subscribers-a2ui](research/ui-models-subscribers-a2ui.md): What does the latest UI doctrine (view objects, subscribers, A2UI) ask of the files app and the workbench?
+- [langgraph-workflows-checkpoints-validation](research/langgraph-workflows-checkpoints-validation.md): How do LangGraph and DeepAgents generate, checkpoint and validate workflows?
 
 ## Other knowledge
 
