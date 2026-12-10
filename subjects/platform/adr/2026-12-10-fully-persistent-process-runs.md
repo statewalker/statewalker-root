@@ -1,10 +1,11 @@
 # FSM process runs are fully persistent: idempotent states, form data, data-observing triggers and recorded jobs
 
-**Status**: proposed, 2026-12-10. The human decided the model on
-[statewalker-root#687](https://github.com/statewalker/statewalker-root/issues/687). The design below
-comes from the prototypes compared in
-[the design comment](https://github.com/statewalker/statewalker-root/issues/687#issuecomment-7587468653)
-and waits for the human's confirmation of its API and stored shapes.
+**Status**: accepted, 2026-12-10. The human decided the model on
+[statewalker-root#687](https://github.com/statewalker/statewalker-root/issues/687) and approved the
+design below, from the prototypes compared in
+[the design comment](https://github.com/statewalker/statewalker-root/issues/687#issuecomment-7587468653),
+with its [18 decisions](https://github.com/statewalker/statewalker-root/issues/687#issuecomment-7587494338)
+as recommended ([the approval](https://github.com/statewalker/statewalker-root/issues/687#issuecomment-7589592436)).
 
 It amends the spec of the FSM process engine
 ([statewalker-root#650](https://github.com/statewalker/statewalker-root/issues/650)). It replaces the
@@ -83,6 +84,12 @@ The same holds in a browser tab that closes, and on a Node host that restarts.
 8. **Debug sessions and alternatives keep their meaning.** Every step is a restore point. An
    alternative branches from any checkpoint and inherits the job records before its branch point;
    "recorded or live agents" becomes "copy or drop the later job records".
+
+9. **Only `@statewalker/fsm-process.core` changes** (the human's condition).
+   - Nothing under `packages/fsm/` (`@statewalker/fsm`) changes, in any pull request of this
+     work, and a check in statewalker-fsm's CI fails a pull request that touches it.
+   - A change any other package seems to need is raised as `Waiting on human:` first, not made.
+     This covers fsm-validator, fsm-charts, fsm-viewer, fsm-process.view.react and the explorer app.
 
 Each new or changed stored shape (transition, cleanups, trigger records, form drafts, job records,
 checkpoint) has one owner module, per

@@ -52,6 +52,7 @@ Decisions that span several of this subject's projects. Name each file `adr/YYYY
 - [2026-11-21 commands-exposures-and-agents](adr/2026-11-21-commands-exposures-and-agents.md): one command model declared in OpenAPI, callable on bus or RPC, with opt-in `agent`, `http` and `mcp` exposures; the catalogue at `.well-known/openapi.json`; humans are tools (`ask-user`).
 - [2026-11-23 commands-tasks-and-jobs](adr/2026-11-23-commands-tasks-and-jobs.md): commands and tasks stay two models sharing one execution context (call id, signal, progress); the queue contract moves to L0 `shared-tasks` (`ai-tasks` deprecated); a `task` exposure; `system.tasks` as a twelfth core fragment; JobManager becomes a Node-host processor.
 - [2026-12-03 runtime-portability](adr/2026-12-03-runtime-portability.md): platform packages use only what every supported runtime offers (Cloudflare, workerd, celld, CellB on Node and in the browser), or a port with one adapter per runtime (host seam, placement routes, host bindings, host lifecycle), never one runtime's extension; CI runs the server halves on each runtime.
+- [2026-12-10 fully-persistent-process-runs](adr/2026-12-10-fully-persistent-process-runs.md): FSM process runs are fully persistent (statewalker-root#687): idempotent handlers over data, a checkpoint at every leaf entry, asks as form data, triggers that observe declared data, persistent exits and recorded jobs; only `@statewalker/fsm-process.core` changes, never `@statewalker/fsm`.
 
 ## Research
 
