@@ -4,3 +4,4 @@ The notes of work still in progress on this subject, one line per note, newest l
 
 ## Notes
 - [2026-12-06.564-sites-state-after-astro-decision-0812](2026-12-06.564-sites-state-after-astro-decision-0812.md): #564 (continues plan #490), Spec: project sites on Astro + Starlight with Observable cells
+- [2026-12-10.webrun-builder-parallelism-and-module-graph](2026-12-10.webrun-builder-parallelism-and-module-graph.md): no ticket, webrun-builder parallel steps and the module graph
