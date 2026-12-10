@@ -5,3 +5,4 @@ The notes of work still in progress on this subject, one line per note, newest l
 ## Notes
 
 - [2026-12-04.70-flue-on-do-finish-0813](2026-12-04.70-flue-on-do-finish-0813.md): #70, AI harness on CellB, CellD and Workers
+- [2026-12-10.418-tracer-python-light-container](2026-12-10.418-tracer-python-light-container.md): #418, Tracer: one python run in a light container
