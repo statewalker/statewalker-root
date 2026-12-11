@@ -7,8 +7,8 @@ It builds on [do-topology-runtime-support](do-topology-runtime-support.md) (#716
 
 **Asset:** the throwaway branch
 [`prototype/do-active-runtime`](https://github.com/statewalker/statewalker-platform/tree/prototype/do-active-runtime/prototypes/do-active-runtime)
-in statewalker-platform, commit `268fef6`, never merged. Every number below comes from its
-`results/*.json`. Each measurement was taken once, on one container. Read the timings as orders
+in statewalker-platform, commit `61ecefc`, never merged. Every number below comes from its
+`results/*.json`, except two behaviours marked as seen in a first development run. Each measurement was taken once, on one container. Read the timings as orders
 of magnitude.
 
 Terms, as the human decided them on #718 (2026-12-11):
@@ -93,7 +93,8 @@ And what does workers RPC allow across eviction?
   `call` reaches: a stub, a service binding, a facet or a loaded class.
 - **Wake cost:**
   - **A** makes one RPC per fragment at wake and **wakes every fragment instance**, used or not.
-    Its wake took 0–35 ms, or 15–382 ms with a loaded Worker.
+    Its wake took 0–39 ms. After a restart or reload, a loaded Worker's first start raised it to
+    12 ms on workerd and 215–318 ms on CellB.
   - **B** makes no call at wake (0–1 ms). It then pays one link per fragment that a request
     actually reaches.
   - For a markdown read, A made 4 calls and B made 2.
@@ -129,23 +130,23 @@ otherwise.
 
 | Runtime | Sleep | A eager: reactivated, wake (calls), first request | B lazy: reactivated, wake (calls), first request |
 |---|---|---|---|
-| workerd | idle (10 s eviction) | yes; 3–4 ms (2); 6–9 ms | yes; 0 ms (0); 5–9 ms |
-| workerd | process restart | yes; 4 ms (2), loader 15 ms; 7–22 ms | yes; 0–1 ms (0); 7–11 ms |
-| CellB Node | idle (hibernation) | yes; 0–4 ms (2); 6–10 ms | yes; 0 ms (0); 3–5 ms |
-| CellB Node | process restart | yes, **loader: data lost**; 3–21 ms (2), loader 244 ms; 7–24 ms, loader 252 ms | yes, **loader: data lost**; 0 ms (0); 5–15 ms |
-| CellB Bun | idle (hibernation) | yes; 0–5 ms (2); 4–10 ms | yes; 0–1 ms (0); 4–6 ms |
-| CellB Bun | process restart | yes, **loader: data lost**; 4–7 ms (2), loader 228 ms; 9–25 ms, loader 237 ms | yes, **loader: data lost**; 0 ms (0); 6–16 ms |
-| CellB Chromium, one project (`stub`, `facet`, `loader`) | idle (hibernation) | yes; 1–17 ms (2); 15–39 ms | yes; 0 ms (0); 16–28 ms |
-| CellB Chromium, one project | page reload | yes; 27–34 ms (2), loader 382 ms; 53–70 ms, loader 411 ms | yes; 0 ms (0); 49–63 ms |
-| CellB Chromium, fragment host (A: `service`, `stub`; B: `service` only) | page reload | yes; 27–35 ms (2); `stub` 58 ms, `service` 535 ms (the first request after the reload) | yes; 0 ms (0); 56 ms |
+| workerd | idle (10 s eviction) | yes; 2–11 ms (2); 5–25 ms | yes; 0 ms (0); 5–9 ms |
+| workerd | process restart | yes; 3–6 ms (2), loader 12 ms; 7–16 ms | yes; 0 ms (0); 6–20 ms |
+| CellB Node | idle (hibernation) | yes; 0–4 ms (2); 4–10 ms | yes; 0 ms (0); 3–5 ms |
+| CellB Node | process restart | yes, **loader: data lost**; 3–21 ms (2), loader 268 ms; 8–26 ms, loader 276 ms | yes, **loader: data lost**; 0 ms (0); 5–16 ms |
+| CellB Bun | idle (hibernation) | yes; 0–4 ms (2); 4–14 ms | yes; 0 ms (0); 3–6 ms |
+| CellB Bun | process restart | yes, **loader: data lost**; 3–7 ms (2), loader 215 ms; 9–19 ms, loader 223 ms | yes, **loader: data lost**; 0–1 ms (0); 7–17 ms |
+| CellB Chromium, one project (`stub`, `facet`, `loader`) | idle (hibernation) | yes; 0–13 ms (2); 17–30 ms | yes; 0 ms (0); 17–29 ms |
+| CellB Chromium, one project | page reload | yes; 31 ms (2), loader 318 ms; 64–68 ms, loader 346 ms | yes; 0 ms (0); 56–65 ms |
+| CellB Chromium, fragment host (A: `service`, `stub`; B: `service` only) | page reload | yes; 29–39 ms (2); `stub` 58 ms, `service` 623 ms (the first request after the reload) | yes; 1 ms (0); 55 ms |
 
 All rows are in `results/tables.md` on the branch.
 
 - The `service` placement is not in the one-project browser rows: there, a project's `services`
   to other scripts are reported unsupported. It ran in the browser fragment host instead.
-- The page reload itself took about 440 ms to ready (the project load was 330 ms).
-- A loaded Worker's first start costs about 230–380 ms on CellB: a worker thread, or a Dedicated
-  Worker per loaded Worker. On workerd it costs 15 ms.
+- The page reload itself took about 500 ms to ready (the project load was 370 ms).
+- A loaded Worker's first start costs about 215–320 ms on CellB: a worker thread, or a Dedicated
+  Worker per loaded Worker. On workerd it costs 12 ms.
 
 **What each variant showed:**
 
@@ -184,7 +185,7 @@ All rows are in `results/tables.md` on the branch.
     them in temporary files when the host gives no data directory (cellb.dev#438). In Chromium the
     data survived a reload.
   - **Limits:** workerd refuses the `workerLoader` binding without `--experimental`, and the
-    first load on CellB costs 230–380 ms.
+    first load on CellB costs 215–320 ms.
 - **The `service` placement** (each fragment is its own project, reached through its
   entrypoint). It worked with A and B on workerd (`.capnp`), CellB Node, CellB Bun and the CellB
   browser fragment host. This is the only placement that matches the platform's
@@ -245,8 +246,8 @@ over RPC.
   - **Fragment host:** `joinFragmentShards` (ServiceWorker, one shard worker) runs three
     fragments and the `service` placement. It offers **no hibernation control**: neither an option
     nor access to the runtimes. This is noted on cellb.dev#435.
-  - **Reload:** a reload costs about 0.4 s before the first request. In the fragment host, the
-    first request after it took up to 0.5 s (A, `service`); the others took under 0.1 s.
+  - **Reload:** a reload costs about 0.5 s before the first request. In the fragment host, the
+    first request after it took up to 0.6 s (A, `service`); the others took under 0.1 s.
 
 ## What the wiring contract (#719) has to take from this
 
@@ -334,7 +335,7 @@ These are recorded for the grilling tickets. None was asked mid-way.
 
 ## Sources
 
-- The prototype, statewalker-platform branch `prototype/do-active-runtime`, commit `268fef6`:
+- The prototype, statewalker-platform branch `prototype/do-active-runtime`, commit `61ecefc`:
   `prototypes/do-active-runtime/` (`README.md`, `src/`, `scenario.mjs`, `run-*.mjs`, `results/`).
 - workerd 1.20261209.1 (npm `workerd`, binary `workerd 2026-12-09`); `@statewalker/cellb` 0.24.2:
   its README and type declarations (`dist/core/runtime.d.ts`, `dist/project/fragment-host.d.ts`,
