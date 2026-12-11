@@ -1,4 +1,4 @@
-# Can an active runtime reactivate its fragments? Eager wiring, lazy proxies and facets, on workerd and CellB
+# Can an app runtime reactivate its fragments? Eager wiring, lazy proxies and facets, on workerd and CellB
 
 Prototype report for [statewalker-root#720](https://github.com/statewalker/statewalker-root/issues/720),
 on the map [#715](https://github.com/statewalker/statewalker-root/issues/715), 2026-12-11.
@@ -11,14 +11,19 @@ in statewalker-platform, commit `268fef6`, never merged. Every number below come
 `results/*.json`. Each measurement was taken once, on one container. Read the timings as orders
 of magnitude.
 
-Terms: a **runtime configuration** is the persistent DO that defines a workspace; an **active
-runtime** is a configuration that is awake (its final name is open on #718); a **fragment
-instance** is one DO per (configuration, fragment). Statements marked **(inference)** are this
+Terms, as the human decided them on #718 (2026-12-11):
+- an **app runtime** is the persistent DO that defines a workspace, with the states created,
+  active, asleep and removed;
+- an **active app runtime** is one that is awake;
+- a **runtime configuration** is the app runtime's stored, serialized form;
+- a **fragment instance** is one DO per (app runtime, fragment).
+
+The prototype's code uses these names. Statements marked **(inference)** are this
 note's reasoning, not a measurement.
 
 ## Question
 
-Can a runtime configuration DO bring its fragments back when it wakes, and register their
+Can an app runtime DO bring its fragments back when it wakes, and register their
 commands, extensions and adapters on Workspace / Project / Resource again? The Workspace must not
 know about DOs. Which way works on every target runtime: **A**, eager reactivation on wake; **B**,
 lazy JS `Proxy` stand-ins that create the RPC link on first call; **C**, facets or dynamic Workers?
@@ -39,29 +44,29 @@ And what does workers RPC allow across eviction?
   `files/content` adapter **in process**. Its instance never calls the files instance.
 - **The host's wiring** (`src/host.js`):
   - `eager` (A) calls `activate()` on every instance and registers what each answers;
-  - `lazy` (B) registers stand-ins from the manifests stored in the configuration, and makes a link
-    on the first call.
+  - `lazy` (B) registers stand-ins from the manifests stored in the runtime configuration, and
+    makes a link on the first call.
 
   Adapters are `Proxy` objects in both modes.
 - **Four placements** (`src/worker.js`, `makeLinks`):
 
   | Placement | Where the fragment instance runs |
   |---|---|
-  | `stub` | a DO of the configuration's own project |
+  | `stub` | a DO of the app runtime's own project |
   | `service` | a DO of the fragment's own project (Worker), reached through its `WorkerEntrypoint` with the instance name as an argument |
-  | `facet` (C) | the fragment's class, bundled with the configuration's Worker, run with `ctx.facets` |
+  | `facet` (C) | the fragment's class, bundled with the app runtime's Worker, run with `ctx.facets` |
   | `loader` (C) | the fragment's code loaded by a Worker Loader, its class run as a facet |
 
   Variant C was run with both wirings.
 - **One scenario, run on every runtime** (`scenario.mjs`):
-  1. An application template creates a configuration for each combination.
+  1. An application template creates an app runtime for each combination.
   2. A markdown view is written and read.
   3. Everything goes to sleep, twice: **idle** (workerd's own 10 s eviction; CellB's hibernation)
      and a **restart** (the process, or a page reload in the browser).
   4. The first request after the wake is timed. Then the run checks that the commands, adapters
      and extensions are registered again, the data is there, and a write-back works.
 
-  A **browser client** page attaches to an active runtime, reads the markdown view, writes it
+  A **browser client** page attaches to an active app runtime, reads the markdown view, writes it
   back and reads it again. `runProbes` checks RPC behaviour across eviction.
 - **Runtimes:**
   - **workerd** 1.20261209.1: three Workers in one `.capnp` config, `--experimental`.
@@ -79,7 +84,8 @@ And what does workers RPC allow across eviction?
 ## Short answer
 
 - **Yes, on every runtime.** Every variant and placement reactivated after both sleeps on
-  workerd, CellB Node, CellB Bun and CellB in the browser. After each wake, the commands,
+  workerd, CellB Node, CellB Bun and CellB in the browser. The browser fragment host (the
+  `service` placement in Chromium) was tested only across a page reload. After each wake, the commands,
   adapters and extensions were registered again, the data was there, and the browser client read
   and wrote the markdown view. There is one exception: Worker-Loader facets on CellB Node and
   Bun **lose their data on a process restart** (cellb.dev#438).
@@ -92,7 +98,7 @@ And what does workers RPC allow across eviction?
     actually reaches.
   - For a markdown read, A made 4 calls and B made 2.
 - **RPC across eviction behaves the same on both runtimes for the path the topology needs:**
-  - A plain stub held by the configuration survives the fragment's idle eviction: the next call
+  - A plain stub held by the app runtime survives the fragment's idle eviction: the next call
     builds a new instance.
   - Stubs cannot be stored.
   - A held `RpcTarget` **pins the fragment instance in memory**.
@@ -103,19 +109,20 @@ And what does workers RPC allow across eviction?
   - Across Workers, workerd passes stubs and callbacks. CellB refuses them (cloneable values only,
     as documented).
 - **Recommendation:**
-  - **B (lazy proxies) by default.** Contributions are stored as data in the configuration.
-    Fragment instances are separate DOs, named `<configuration>/<fragment>` and called through
+  - **B (lazy proxies) by default.** Contributions are stored as data in the runtime
+    configuration.
+    Fragment instances are separate DOs, named `<app runtime>/<fragment>` and called through
     the fragment's entrypoint with cloneable values.
   - **A as a per-fragment opt-in**: for a fragment that must run at wake, and to refresh one
     fragment's stored contributions after it is upgraded.
   - **C is not the default.** Bundled facets work everywhere but put every fragment's code into the
-    configuration's Worker. Loaded facets are experimental on workerd and lose data on CellB Node.
+    app runtime's Worker. Loaded facets are experimental on workerd and lose data on CellB Node.
 
 ## Results per variant and runtime
 
-"Yes": after the sleep the configuration was rebuilt (its persistent wake counter went up), and
+"Yes": after the sleep the app runtime was rebuilt (its persistent wake counter went up), and
 the commands, adapters, extensions and data all worked, including a write-back. Wake is the time
-the configuration spent rebuilding its active runtime inside its constructor
+the app runtime spent rebuilding itself inside its constructor
 (`blockConcurrencyWhile`), and the calls it made then. First request is the client-measured time of
 the first markdown read after the sleep. Ranges cover the four placements unless a row says
 otherwise.
@@ -130,7 +137,7 @@ otherwise.
 | CellB Bun | process restart | yes, **loader: data lost**; 4–7 ms (2), loader 228 ms; 9–25 ms, loader 237 ms | yes, **loader: data lost**; 0 ms (0); 6–16 ms |
 | CellB Chromium, one project (`stub`, `facet`, `loader`) | idle (hibernation) | yes; 1–17 ms (2); 15–39 ms | yes; 0 ms (0); 16–28 ms |
 | CellB Chromium, one project | page reload | yes; 27–34 ms (2), loader 382 ms; 53–70 ms, loader 411 ms | yes; 0 ms (0); 49–63 ms |
-| CellB Chromium, fragment host (`service`, `stub`) | page reload | yes; 27–35 ms (2); 58 ms, `service` 535 ms (the first request after the reload) | yes; 0 ms (0); 56 ms |
+| CellB Chromium, fragment host (A: `service`, `stub`; B: `service` only) | page reload | yes; 27–35 ms (2); `stub` 58 ms, `service` 535 ms (the first request after the reload) | yes; 0 ms (0); 56 ms |
 
 All rows are in `results/tables.md` on the branch.
 
@@ -156,17 +163,18 @@ All rows are in `results/tables.md` on the branch.
     promise.
   - **Cost:** nothing at wake. The first call to each fragment creates its link, and wakes its
     instance only if that instance was asleep.
-  - **What it needs:** the configuration must hold a snapshot of each fragment's contributions.
+  - **What it needs:** the runtime configuration must hold a snapshot of each fragment's
+    contributions.
     A stale snapshot after an upgrade registers commands or adapters the new version may lack.
     Drift was not prototyped (open point 1).
 - **C, facets (bundled class).**
   - **Worked:** everywhere, including restarts. On workerd it needs no `--experimental`.
-  - **Storage:** the facets' SQLite files sit beside the configuration's, so one configuration
+  - **Storage:** the facets' SQLite files sit beside the app runtime's, so one app runtime
     moves as one set of files:
     - workerd: `<id>.sqlite`, `<id>.1.sqlite`, `<id>.2.sqlite`, `<id>.facets`;
-    - CellB: `RuntimeConfig_<id>_facets_<hash>.sqlite`.
+    - CellB: `AppRuntime_<id>_facets_<hash>.sqlite`.
   - **Costs:**
-    - The fragment's class must be part of the configuration's Worker, so every configuration
+    - The fragment's class must be part of the app runtime's Worker, so every app runtime
       project bundles every fragment it may use. This defeats separately deployed fragments.
     - A facet shares its parent's single thread.
     - A facet can be reached only through its parent.
@@ -185,23 +193,24 @@ All rows are in `results/tables.md` on the branch.
 ## RPC behaviour across eviction
 
 The probes (`runProbes`) used the `stub` placement. "Idle" means the fragment instance went idle
-while the configuration, pinged, stayed awake. "Abort" means `ctx.abort()` in the instance, called
+while the app runtime, pinged, stayed awake. "Abort" means `ctx.abort()` in the instance, called
 over RPC.
 
 | Probe | workerd | CellB Node, Bun, Chromium |
 |---|---|---|
-| Plain stub held by the configuration, target idle | the target sleeps; the next call through the same stub builds a new instance | the same |
+| Plain stub held by the app runtime, target idle | the target sleeps; the next call through the same stub builds a new instance | the same |
 | Control: target woken by the Worker, nothing holds it | sleeps, rebuilt on the next call | the same |
 | `RpcTarget` returned by the target and held | **pins the target**: it never slept | the same |
 | Plain stub after the target's abort | **broken for good**: every call rethrows the abort error; a new stub is needed | reconnects to the new instance |
 | `RpcTarget` after the target's abort | rejects: "execution context … no longer running" | **answers from the aborted instance** (cellb.dev#440) |
 | Callback (a `dup()`ed function stub) kept by the target, after the caller's abort | rejects | **runs in the aborted instance** (cellb.dev#440) |
-| Callback without `dup()` | disposed when the call returns ("RPC stub used after being disposed") | not probed |
+| Callback without `dup()` (seen in a first development run, not in `results/`) | disposed when the call returns ("RPC stub used after being disposed") | not probed |
 | `ctx.storage.put(stub)` | `DataCloneError` | `DataCloneError`, "only `ctx.exports.<name>({ props })` stubs and class handles" |
 | `ctx.storage.put(ctx.exports.FragmentApi({ props }))` | `DataCloneError`; stored with `allow_irrevocable_stub_storage` | stored |
-| A service binding's method returns a DO stub of another Worker | works | `DataCloneError`, cloneable values only between fragments |
-| A function passed to another Worker's entrypoint | works | `DataCloneError` |
-| `ctx.abort()` inside `fetch()`, reached through another object | 500 | **the request never answers; the rejection crashed the Node host** (cellb.dev#439) |
+| A service binding's method returns a DO stub of another Worker | works | Node, Bun: `DataCloneError`, cloneable values only between fragments; Chromium: not testable in one project (its `services` are unsupported) |
+| A function passed to another Worker's entrypoint | works | Node, Bun: `DataCloneError`; Chromium: not testable in one project |
+| `ctx.abort()` inside the app runtime's own `fetch()` (probe p5) | 500 | answers with the error; no unhandled rejection |
+| `ctx.abort()` inside a fragment instance's `fetch()`, reached through another object's `stub.fetch()` (seen on Node in a first development run, not in `results/`) | not probed | **the request never answered; the rejection crashed the Node host** (cellb.dev#439) |
 
 **What this means for the topology (inference):**
 - Hold **names**, not stubs, across requests. A stub may be cached for speed, but it must be
@@ -220,13 +229,13 @@ over RPC.
     service. The #716 finding stands: wrangler mode serves one project, without services or
     loaders.
   - **Experimental:** facets need no flag. The Worker Loader needs `--experimental`.
-  - **Eviction:** idle eviction at 10 s was observed. No configuration was needed for sleeping.
+  - **Eviction:** idle eviction at 10 s was observed. No setting was needed for sleeping.
 - **CellB on Node and Bun.**
   - **Bun:** undocumented, but CellB 0.24.2 ran the same on Bun 1.4.4 as on Node 22.
   - **Hibernation:** it works when the host sweeps `hibernateIdle`. The fragment host exposes each
     project's `runtime`, so a host can do this today. cellb.dev#435 makes it the default.
   - **Ingress:** the fragment host's ingress reaches only `idFromName(<fragment id>)`, so the
-    configuration's project needs a router DO in front of `RuntimeConfig`. Every request pays
+    app runtime's project needs a router DO in front of `AppRuntime`. Every request pays
     that hop (the #716 finding 5).
   - **Defects:** #438 (loaded facets' data on restart), #439 (`ctx.abort()` in `fetch`), #440
     (aborted instances still answering).
@@ -236,8 +245,8 @@ over RPC.
   - **Fragment host:** `joinFragmentShards` (ServiceWorker, one shard worker) runs three
     fragments and the `service` placement. It offers **no hibernation control**: neither an option
     nor access to the runtimes. This is noted on cellb.dev#435.
-  - **Reload:** a reload costs about 0.4 s before the first request, and the first request after
-    it about 0.5 s in the fragment host.
+  - **Reload:** a reload costs about 0.4 s before the first request. In the fragment host, the
+    first request after it took up to 0.5 s (A, `service`); the others took under 0.1 s.
 
 ## What the wiring contract (#719) has to take from this
 
@@ -251,16 +260,16 @@ over RPC.
    - It never stores a stub, never holds an `RpcTarget` or a callback across requests, and never
      passes one to an instance.
 3. **Calls carry the instance name and cloneable values only.** The fragment's entrypoint resolves
-   `getByName(<configuration>/<fragment>)`. That is the only door between projects, and it behaves
+   `getByName(<app runtime>/<fragment>)`. That is the only door between projects, and it behaves
    the same on all four runtimes.
 4. **Activation is lazy by default, eager by opt-in.**
-   - An optional `activate(configurationId)` on the instance is called at wake only for fragments
+   - An optional `activate(appRuntimeId)` on the instance is called at wake only for fragments
      that ask for it. It is also called once after a version change, to refresh the stored
      contributions.
    - D7 (activate a fragment on the first `loadAdapter` of its token) is this, with the `Proxy`
      stand-in in place of an explicit `loadAdapter`.
 5. **Fragments compose in process, not instance to instance.** The markdown adapter reads through
-   the files adapter in the active runtime. Its instance receives text, not a link to the files
+   the files adapter in the active app runtime. Its instance receives text, not a link to the files
    instance. This is D5's rule, adapters within a process and commands across processes, and it
    keeps each instance independent of the others' sleep.
 6. **Adapter lookup can stay synchronous** **(inference)**. A stand-in needs no I/O to be created,
@@ -271,37 +280,37 @@ over RPC.
 Per fragment reference:
 - the fragment id;
 - the exact version;
-- the instance name (`<configuration id>/<fragment id>`);
+- the instance name (`<app runtime id>/<fragment id>`);
 - the **snapshot of its contributions** (commands; adapter tokens with level and condition;
   extensions), which variant B registers from;
 - the activation mode (`lazy` | `eager`);
 - the placement (`instance` through the entrypoint, or `facet`).
 
 Also:
-- The configuration's own id is its DO name, and its projects are listed in it.
+- The app runtime's id is its DO name, and its projects are listed in its runtime configuration.
 - **Upgrade rule:** when a referenced fragment's installed version differs from the stored one,
   the host activates that fragment once and replaces its snapshot.
 - **Export and move:**
-  - In the facet placement, a configuration's data is its own files (the configuration plus its
+  - In the facet placement, an app runtime's data is its own files (the app runtime plus its
     facets).
   - In the instance placement, its data is spread over each fragment's namespace, found by
-    instance name. A per-configuration export must select those cells, as #716 noted.
+    instance name. A per-app-runtime export must select those cells, as #716 noted.
 
 ## Recommendation
 
 1. **Variant B as the default**, as above. Its cost does not grow with the number of fragments a
-   configuration references. It wakes only what a request uses, and it behaved the same on all
+   app runtime references. It wakes only what a request uses, and it behaved the same on all
    runtimes.
 2. **Variant A only as a per-fragment opt-in**: fragments that must run at wake, and the one-time
    refresh after an upgrade. Eager wake of every fragment does not scale with large
-   configurations.
+   app runtimes.
 3. **Separate fragment instance DOs through the fragment's entrypoint** (the `service`
    placement). It is the only placement that keeps fragments separately deployed and that holds
    the cloneable-only contract on CellB.
-4. **Variant C: keep facets in view, do not adopt them now.** Bundled facets make a configuration
+4. **Variant C: keep facets in view, do not adopt them now.** Bundled facets make an app runtime
    one storage unit, which is attractive for export and move, but they require bundling fragment
-   code into the configuration's Worker. Loaded facets are the way to run third-party code private
-   to one configuration. Revisit them when workerd's Worker Loader is no longer experimental and
+   code into the app runtime's Worker. Loaded facets are the way to run third-party code private
+   to one app runtime. Revisit them when workerd's Worker Loader is no longer experimental and
    cellb.dev#438 is fixed.
 5. **CellB work this depends on:** default hibernation, including the browser shard pool
    (cellb.dev#435), plus #438, #439 and #440.
@@ -314,15 +323,14 @@ These are recorded for the grilling tickets. None was asked mid-way.
    upgraded fragment removed? Not prototyped. The proposal is the upgrade rule above; the error
    a stale stand-in raises still has to be specified (#719).
 2. **Server-side composition.** A fragment instance that needs another fragment's data at the
-   server (not in the active runtime) would call the other fragment's entrypoint by instance name.
+   server (not in the active app runtime) would call the other fragment's entrypoint by instance name.
    This was not prototyped.
 3. **Clients attached over hibernatable WebSockets**, rather than HTTP requests, across the
-   configuration's sleep. Not tested.
-4. **The cost of many sleeping configurations per host**, and many open tabs or devices on one
-   active runtime. Not measured.
-5. **Per-configuration ingress** on CellB's fragment host. The router-DO hop works but costs a
+   app runtime's sleep. Not tested.
+4. **The cost of many sleeping app runtimes per host**, and many open tabs or devices on one
+   active app runtime. Not measured.
+5. **Per-app-runtime ingress** on CellB's fragment host. The router-DO hop works but costs a
    call per request. A host-level `/configs/{id}/…` route would remove it (#716 finding 5).
-6. **The term for an active runtime**: open on #718. This note does not fix one.
 
 ## Sources
 
