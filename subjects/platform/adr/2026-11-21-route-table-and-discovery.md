@@ -2,7 +2,7 @@
 
 **Status**: accepted, 2026-11-21. Decided in
 [What is the route table's format, and how does a host declare the bindings it provides?](https://github.com/statewalker/statewalker-root/issues/184),
-on the map [statewalker-root#112](https://github.com/statewalker/statewalker-root/issues/112). Amended 2026-12-11 by [app-runtimes-and-fragment-instances](2026-12-11-app-runtimes-and-fragment-instances.md): homes and the route table work per app runtime, and Move moves a whole app runtime.
+on the map [statewalker-root#112](https://github.com/statewalker/statewalker-root/issues/112). Amended 2026-12-11 by [app-runtimes-and-fragment-instances](2026-12-11-app-runtimes-and-fragment-instances.md): homes and the route table work per app runtime, and Move moves a whole app runtime; client halves no longer call `/fragments/{id}/…` directly, and the per-app-runtime form of `.well-known` discovery is open.
 
 ## Context
 

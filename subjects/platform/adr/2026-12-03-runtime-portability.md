@@ -5,7 +5,7 @@
 platform runs on any Workers / Durable Objects runtime). The inventory it rests on is
 [`research/runtime-capabilities.md`](../research/runtime-capabilities.md). It refines
 [fragments-with-wrangler-server-halves](2026-11-17-fragments-with-wrangler-server-halves.md) and
-[fragment-host-and-routing](2026-11-21-fragment-host-and-routing.md). Amended 2026-12-11 by [app-runtimes-and-fragment-instances](2026-12-11-app-runtimes-and-fragment-instances.md): CellD leaves the supported runtimes and the CI matrix; the latest workerd is the server target.
+[fragment-host-and-routing](2026-11-21-fragment-host-and-routing.md). Amended 2026-12-11 by [app-runtimes-and-fragment-instances](2026-12-11-app-runtimes-and-fragment-instances.md): CellD leaves the supported runtimes and the CI matrix; the latest workerd is the server target; the `/fragments/{id}/…` host seam gives way to `/runtimes/<user>/<name>/…`.
 
 ## Context
 

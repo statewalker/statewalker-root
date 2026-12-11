@@ -62,8 +62,10 @@ applications are demos.
      activation and contribution snapshot. Resolution (highest version satisfying every range;
      missing `requires` added as "required by") runs at create, upgrade and install only.
    - A JSON Schema with an integer `formatVersion`, migrated forward on wake.
-   - Setting precedence, strongest first: project → overlay → profile → application → features →
-     the fragment's default.
+   - Each setting declares its scope (`profile`, `app-runtime` or `project`) in the fragment's
+     manifest; project settings are stored in the project's `.project/settings.json`. Setting
+     precedence, strongest first: project → overlay → profile → application → features → the
+     fragment's default; `profile`-scoped settings skip project and overlay.
 5. **Wiring** (#719).
    - A fragment is a manifest (snapshotted in the runtime configuration), an in-process module
      whose `init(ctx)` gets a **per-fragment context**, and an optional fragment instance.
@@ -93,13 +95,16 @@ applications are demos.
    [route-table-and-discovery](2026-11-21-route-table-and-discovery.md)).
    - A client attaches to an app runtime at `/runtimes/<user>/<name>/…`: HTTP for commands, a
      hibernatable WebSocket for events. Fragment instances are not routable from outside: only the
-     host reaches them.
+     host reaches them. The direct `/fragments/{id}/` route to a fragment's DO, the per-fragment
+     peer exposure, and the `/fragments/{id}/…` host seam of
+     [runtime-portability](2026-12-03-runtime-portability.md) are withdrawn for fragment instances.
+     How fragment URLs, `.well-known` discovery and peer exposure look under an app runtime is
+     open (Consequences).
    - The **home** is per app runtime: an app runtime and all its fragment instances live on one
      host. The **route table** maps app runtimes, not fragments, to homes; unlisted app runtimes are
      at home locally.
    - **Move** moves a whole app runtime with its instances, through the export and import of
      #721 (the document plus each instance's data through its `export` / `import` commands).
-   - Discovery through `.well-known` is unchanged.
 8. **Runtimes** (amending [runtime-portability](2026-12-03-runtime-portability.md)). The supported
    runtimes are the latest **workerd**, **CellB** in the browser and on Node or Bun, and
    **Cloudflare**. **CellD leaves** the supported list and the CI matrix; it may return through its
@@ -144,7 +149,9 @@ applications are demos.
   resolver; per-fragment contexts and lazy stand-ins; `serveFragment` with every server half moved
   to it; host routing on CellB, workerd and Cloudflare; identity and access; client attach.
 - Every fragment's server half changes once, to the helper of point 2.
-- Open, for later decisions: whether a client's WebSocket survives the app runtime's sleep, several
+- Open, for later decisions: the form of fragment URLs, `.well-known` discovery and peer exposure
+  under an app runtime; agents as clients of an app runtime (beyond delegated tokens); whether a
+  client's WebSocket survives the app runtime's sleep, several
   tabs or devices on one active app runtime, data shared across a user's app runtimes beyond the
   profile, upgrading a fragment that several active app runtimes use, the cost of many sleeping
   app runtimes per host, and a browser-only CellB that holds the app runtime and its instances in
