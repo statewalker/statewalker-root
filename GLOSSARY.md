@@ -155,7 +155,7 @@ placement and contribution snapshots).
 _Avoid_: config file, manifest (a fragment's).
 
 **Host**: a place where app runtimes and their fragment instances run: the browser (CellB), a
-server (CellD or workerd), or the cloud (Cloudflare Workers). It holds a **catalog** of the fragment
+server (workerd, or CellB on Node or Bun), or the cloud (Cloudflare Workers). It holds a **catalog** of the fragment
 and feature versions available there; an app runtime's fragments are resolved against it at create,
 upgrade and install, and the result is stored in its runtime configuration's `resolved` section.
 _Avoid_: runtime (the software, not the place), target.
