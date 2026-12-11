@@ -140,7 +140,8 @@ mounts, projects, access filters, settings, vault references, l10n and the fragm
 A user may have several (`<user>/<name>`). Its states: created (by the user, from an application or
 blank; no fragment instances yet), active (a client attached, an alarm fired, an agent called),
 asleep (evicted by the runtime when idle; its instances sleep on their own and keep their storage)
-and removed (by its owner, together with its fragment instances and their storage). Upgrade is a
+and removed (by an owner: hidden and restorable for 30 days by default, then deleted together
+with its fragment instances and their storage). Upgrade is a
 transition, not a state: the user accepts a newer application or fragment version, and the
 instances migrate their data on their next activation. "Active app runtime" is what is running
 now.
@@ -210,6 +211,18 @@ _Avoid_: built-in plugin, system plugin.
 personal settings, saved layouts, identity keys and the vault. An app runtime's settings override
 the profile's.
 _Avoid_: account (implies a server-side user), workspace.
+
+**Principal**: who a request acts for: a user or a team, each a public-key identity (a user's key
+from their profile, a team's from the identity layer), proven by a Biscuit token scoped to one app
+runtime; a purely local, single-user CellB takes the profile's key implicitly. An agent acts under a narrowed token of a user, never with more rights than that user.
+_Avoid_: account, owner (a role, below), subject.
+
+**Access list**: an app runtime's list of principals with their role: owner (changes access,
+installs and removes fragments and features, removes the app runtime), editor (reads, writes, runs
+commands) or viewer (reads). Finer path rules (read, write, hidden) sit in its overlay and in a
+project's `.project/access.json`, and are enforced in the storage layer of the app runtime that
+holds the data.
+_Avoid_: ACL (fine in prose), permissions.
 
 **Vault**: the encrypted part of a profile that holds secrets, unlocked by the user.
 _Avoid_: keychain, keystore, secret store.
