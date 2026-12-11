@@ -82,6 +82,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [platform-package-naming](research/platform-package-naming.md): How are statewalker-platform's packages named and organized, and what would a consistent scheme look like? (#711)
 - [platform-naming-alternatives](research/platform-naming-alternatives.md): How would independent designers name and organize the platform's modules? Four proposals, their shared patterns, pros and cons (#712)
 - [porcelain-walkthrough](research/porcelain-walkthrough.md): How do applications, fragments and plug-ins declare, resolve, activate, use, enhance and remove each other through the Workspace / Project / Resource porcelain? (#703)
+- [porcelain-runtime-consolidation](research/porcelain-runtime-consolidation.md): Do resource views need adapters? How do typed tokens compare with shared-adapters and class keys? How do the hosted (workerd/CellB) and the IDE-style (backbone `init(ctx)`) models become one architecture? (#703)
 
 ## Other knowledge
 

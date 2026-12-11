@@ -1,5 +1,7 @@
 # The porcelain layer, walked through: from an application's definition to removing a plug-in
 
+> **Revised by** [porcelain-runtime-consolidation](porcelain-runtime-consolidation.md) (2026-12-11): views have no adapters of their own; adapter keys build on `shared-adapters`; every aspect activates as `init(ctx)`.
+
 A design walkthrough for
 [Platform API review: where the porcelain layer sits and which services the workspace owns](https://github.com/statewalker/statewalker-root/issues/703)
 (map [#699](https://github.com/statewalker/statewalker-root/issues/699)), 2026-12-10. It follows the
@@ -88,6 +90,7 @@ export interface Resource extends Adaptable {
   view(name: string, params?: Record<string, string>): ResourceView;
 }
 
+/** An address plus parameters; its adapters are its resource's (see the consolidation note, §1). */
 export interface ResourceView extends Adaptable {
   readonly uri: string; // resource+markdown://notes/docs/readme.md
   readonly resource: Resource;
@@ -112,7 +115,7 @@ export interface AdapterFactory<T, H extends Adaptable = Adaptable> {
 }
 
 export interface AdapterRegistry {
-  register(level: "workspace" | "project" | "resource" | "view", factory: AdapterFactory<unknown>): () => void;
+  register(level: "workspace" | "project" | "resource", factory: AdapterFactory<unknown>): () => void;
 }
 
 export function createWorkspace(options: {
