@@ -636,7 +636,8 @@ sequenceDiagram
 ```
 
 - The route `/runtimes/<user>/<name>/…` is the only outside route; fragment instances are not
-  routable (ADR point 7). It is implemented by the platform's ingress Worker on every host, once
+  routable (ADR point 7). It will be implemented by the platform's ingress Worker (**planned** in
+  #735), the same on every host, once
   cellb.dev#447 (**in progress**) removes CellB's host-side routes, including 0.25.0's
   `/runtimes/` route from cellb.dev#443; the app runtime DO behind it is **planned** in #735; the
   client side in #739.
@@ -1011,13 +1012,14 @@ Also **merged** (#734, statewalker-platform#169): `AppRuntime` with wake, sleep,
 contexts, stand-ins, `ContributionRemoved`, setting precedence; id-named adapter tokens in
 `workspace.core`.
 
-**In progress:** none in code when this note was written. #735 was unblocked by #734's merge and
-not yet claimed.
+**In progress** (update, 2026-12-11): CellB's hosts stop routing URL paths and pass every request
+to an ingress Worker (cellb.dev#447, pull request cellb.dev#448, open; it supersedes the 0.25.0
+route of cellb.dev#443). The CellB Node tracer (#735) is claimed and blocked by cellb.dev#447 for
+its CI job.
 
-**Planned:** `serveFragment` and the CellB Node tracer (#735); every server half moved (#736);
-workerd (#737); CellB browser and Bun (#738); client attach (#739); identity and access (#740);
-lifecycle operations (#741); Cloudflare (#742); CellB routing through an ingress Worker
-(cellb.dev#447, in progress; it supersedes the 0.25.0 route of cellb.dev#443).
+**Planned:** `serveFragment`, the platform's ingress Worker (the same on every host) and the CellB
+Node tracer (#735); every server half moved (#736); workerd (#737); CellB browser and Bun (#738);
+client attach (#739); identity and access (#740); lifecycle operations (#741); Cloudflare (#742).
 
 **Open**, and where each is decided:
 
