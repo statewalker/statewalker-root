@@ -123,10 +123,16 @@ _Avoid_: contribution (fine in prose), plug-in.
 **Platform**: the core and the shell that load, run and manage fragments; empty without them.
 _Avoid_: kernel (one of its packages today), framework.
 
-**Application**: a code-free template for an app runtime: a brand, baseline fragments with version
-ranges, a default layout and default settings. An app runtime created from it keeps a reference to
-it (id and version), not a copy; a newer version is offered to the app runtime, never forced. Each
-SandClaw application is one.
+**Feature (platform)**: a code-free, versioned definition that includes fragments and other
+features (with version ranges, each optionally marked optional), requires others without including
+them, and sets setting defaults for the fragments it includes. It sits in the host's catalog beside
+fragments, like an Eclipse feature. A fragment's own `requires` is a dependency, never an inclusion.
+_Avoid_: bundle, package, plug-in set.
+
+**Application**: a code-free template for an app runtime: a top-level feature plus a brand and a
+default layout, like an Eclipse product. An app runtime created from it keeps a reference to it (id
+and version), not a copy, and stores the user's changes as an overlay; a newer version is offered
+to the app runtime, never forced. Each SandClaw application is one.
 _Avoid_: app on its own (the repository term above: a private package), product, distribution.
 
 **App runtime**: one Durable Object that defines one workspace and runs the fragments it uses: its
@@ -141,8 +147,10 @@ now.
 _Avoid_: session (agent and login sessions), environment, runtime on its own (the software, below).
 
 **Runtime configuration**: the stored, serialized form of an app runtime, like a `.code-workspace`
-file: the fragments with their version ranges and pinned resolved versions, the mounts, projects
-and settings.
+file: one JSON document holding the application reference, the user's **overlay** (features and
+fragments added or excluded, mounts, project roots, settings, l10n; secrets only as `vault:`
+references) and the host-written **resolved** section (the flattened fragments with exact versions,
+placement and contribution snapshots).
 _Avoid_: config file, manifest (a fragment's).
 
 **Host**: a place where app runtimes and their fragment instances run: the browser (CellB), a
