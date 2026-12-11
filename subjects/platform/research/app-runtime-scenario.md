@@ -21,7 +21,7 @@ platform code.
 2. **The host's catalog**: three fragments, each a module whose `init(runtime)` returns a cleanup. Each one publishes its adapter tokens as its public part.
    - **files**: the `FileContent` resource adapter and the `Folder` project adapter over the app runtime's storage, plus the commands `files/read` and `files/write`.
    - **markdown**: the `Markdown` resource adapter, only for `*.md`, built on the files fragment's `FileContent`, plus the command `markdown/outline`.
-   - **tasks**: the `ProjectTasks` project adapter (built from `Folder` and `Markdown`) and the `WorkspaceTasks` workspace adapter, plus the command `tasks/complete`. That command chains `files/read` and `files/write` through the command registry, not through imports. The fragment keeps a counter in its own fragment instance's storage.
+   - **todos**: the `ProjectTodos` project adapter (built from `Folder` and `Markdown`) and the `WorkspaceTodos` workspace adapter, plus the command `todos/complete`. That command chains `files/read` and `files/write` through the command registry, not through imports. The fragment keeps a counter in its own fragment instance's storage.
 3. **The app runtime "DO"**:
    - Its persistent storage holds the runtime configuration (the template it references, the fragments and the projects), the files, and the fragment instances' data.
    - On the first request it **wakes**: it builds the workspace and calls each fragment's `init(this)` in `requires` order. Fragments use `runtime.workspace`, `runtime.adapters`, `runtime.commands`, `runtime.events`, `runtime.storage` and `runtime.instanceStorage(id)`.
@@ -29,11 +29,11 @@ platform code.
 
 ## What the run shows
 
-- An adapter appears only where it applies. `logo.png` has no `Markdown`, and `ProjectTasks` is undefined until the tasks fragment is installed. Callers test with `getAdapter`, and nobody catches errors.
-- **Enhancement**: once the tasks fragment is installed, projects and the workspace gain new aspects. They are built on the adapters of two other fragments, and neither of those fragments was changed.
-- **Commands across fragments**: `tasks/complete` → `files/read` → `files/write`. The write emits `resource-changed`, which drops the cached adapters of that project.
-- **Sleep and wake**: after sleep the workspace is gone. The next request rebuilds it from the stored configuration, the three fragments register again, the edited file is read back, and the tasks instance's counter is still 1.
-- **Remove**: removing markdown is refused while tasks requires it. Once tasks is removed, `WorkspaceTasks` is undefined again and Markdown keeps working.
+- An adapter appears only where it applies. `logo.png` has no `Markdown`, and `ProjectTodos` is undefined until the todos fragment is installed. Callers test with `getAdapter`, and nobody catches errors.
+- **Enhancement**: once the todos fragment is installed, projects and the workspace gain new aspects. They are built on the adapters of two other fragments, and neither of those fragments was changed.
+- **Commands across fragments**: `todos/complete` → `files/read` → `files/write`. The write emits `resource-changed`, which drops the cached adapters of that project.
+- **Sleep and wake**: after sleep the workspace is gone. The next request rebuilds it from the stored configuration, the three fragments register again, the edited file is read back, and the todos instance's counter is still 1.
+- **Remove**: removing markdown is refused while todos requires it. Once todos is removed, `WorkspaceTodos` is undefined again and Markdown keeps working.
 
 ## Simplifications to keep in mind
 
