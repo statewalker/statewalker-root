@@ -3,7 +3,7 @@
 **Status**: accepted, 2026-11-21. Decided in
 [How do CellB and CellD host, wire and unload many fragment Workers on one host?](https://github.com/statewalker/statewalker-root/issues/183),
 on the map [statewalker-root#112](https://github.com/statewalker/statewalker-root/issues/112).
-It amends [fragments-with-wrangler-server-halves](2026-11-17-fragments-with-wrangler-server-halves.md).
+It amends [fragments-with-wrangler-server-halves](2026-11-17-fragments-with-wrangler-server-halves.md). Amended 2026-12-11 by [app-runtimes-and-fragment-instances](2026-12-11-app-runtimes-and-fragment-instances.md): one fragment instance per (app runtime, fragment) replaces the single fragment DO, and clients reach app runtimes at `/runtimes/<user>/<name>/`.
 
 ## Context
 
