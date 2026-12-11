@@ -193,7 +193,7 @@ const markdownFragment = {
           const lines = () => content.read().split("\n");
           return {
             outline: () => lines().filter((l) => l.startsWith("#")).map((l) => l.replace(/^#+\s*/, "")),
-            tasks: () =>
+            todos: () =>
               lines()
                 .map((l) => l.match(/^- \[( |x)\] (.*)$/))
                 .filter(Boolean)
@@ -213,24 +213,24 @@ const markdownFragment = {
   },
 };
 
-// ── Fragment "tasks": a project and a workspace view built from the two fragments above ───────
+// ── Fragment "todos": a project and a workspace view built from the two fragments above ───────
 //    It keeps its own state (a "done" counter) in its fragment instance's storage.
-const Tasks = {
-  /** project adapter: open tasks in the project's markdown files */
-  ProjectTasks: defineAdapter("org.statewalker.fragment-tasks/ProjectTasks"),
-  /** workspace adapter: tasks across all projects */
-  WorkspaceTasks: defineAdapter("org.statewalker.fragment-tasks/WorkspaceTasks"),
+const Todos = {
+  /** project adapter: open todos in the project's markdown files */
+  ProjectTodos: defineAdapter("org.statewalker.fragment-todos/ProjectTodos"),
+  /** workspace adapter: todos across all projects */
+  WorkspaceTodos: defineAdapter("org.statewalker.fragment-todos/WorkspaceTodos"),
 };
 
-const tasksFragment = {
-  id: "org.statewalker.fragment-tasks",
+const todosFragment = {
+  id: "org.statewalker.fragment-todos",
   requires: ["org.statewalker.fragment-files", "org.statewalker.fragment-markdown"],
-  exports: Tasks,
+  exports: Todos,
   init(rt) {
-    const own = rt.instanceStorage(tasksFragment.id); // the fragment instance's own data
+    const own = rt.instanceStorage(todosFragment.id); // the fragment instance's own data
     const offs = [
       rt.adapters.register({
-        token: Tasks.ProjectTasks,
+        token: Todos.ProjectTodos,
         level: "project",
         create: (project) => ({
           open: () =>
@@ -239,31 +239,31 @@ const tasksFragment = {
               .list()
               .flatMap((res) => {
                 const md = res.getAdapter(Md.Markdown); // undefined for non-markdown files
-                return md ? md.tasks().filter((t) => !t.done).map((t) => ({ ...t, uri: res.uri })) : [];
+                return md ? md.todos().filter((t) => !t.done).map((t) => ({ ...t, uri: res.uri })) : [];
               }),
         }),
       }),
       rt.adapters.register({
-        token: Tasks.WorkspaceTasks,
+        token: Todos.WorkspaceTodos,
         level: "workspace",
         create: (ws) => ({
-          open: () => ws.projects.flatMap((p) => p.requireAdapter(Tasks.ProjectTasks).open()),
+          open: () => ws.projects.flatMap((p) => p.requireAdapter(Todos.ProjectTodos).open()),
           completedCount: () => own.get("completed") ?? 0,
         }),
       }),
-      rt.commands.register("tasks/complete", async ({ uri, text }) => {
+      rt.commands.register("todos/complete", async ({ uri, text }) => {
         const res = rt.workspace.resolve(uri);
         const before = await rt.commands.call("files/read", { uri }); // via commands, not imports
         await rt.commands.call("files/write", { uri, text: before.replace(`- [ ] ${text}`, `- [x] ${text}`) });
         own.put("completed", (own.get("completed") ?? 0) + 1);
-        return res.project.requireAdapter(Tasks.ProjectTasks).open().length;
+        return res.project.requireAdapter(Todos.ProjectTodos).open().length;
       }),
     ];
     return () => offs.forEach((off) => off());
   },
 };
 
-const catalog = new Map([filesFragment, markdownFragment, tasksFragment].map((f) => [f.id, f]));
+const catalog = new Map([filesFragment, markdownFragment, todosFragment].map((f) => [f.id, f]));
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 // 3. The app runtime "Durable Object". It owns persistent storage (simulated), the runtime
@@ -466,16 +466,16 @@ await rt.request(async (ws) => {
   const readme = ws.resolve("resource://notes/readme.md");
   log("   outline (Markdown adapter over FileContent):", readme.requireAdapter(Md.Markdown).outline());
   log("   logo.png has a Markdown adapter?", ws.resolve("resource://notes/logo.png").getAdapter(Md.Markdown));
-  log("   tasks fragment not installed → ProjectTasks:", ws.getProject("notes").getAdapter(Tasks.ProjectTasks));
+  log("   todos fragment not installed → ProjectTodos:", ws.getProject("notes").getAdapter(Todos.ProjectTodos));
 });
 
-log("\n3. Install the tasks fragment at runtime: it enhances projects and the workspace");
-rt.addFragment("org.statewalker.fragment-tasks");
+log("\n3. Install the todos fragment at runtime: it enhances projects and the workspace");
+rt.addFragment("org.statewalker.fragment-todos");
 await rt.request(async (ws, commands) => {
-  log("   project tasks:", ws.getProject("notes").requireAdapter(Tasks.ProjectTasks).open().map((t) => t.text));
-  log("   workspace tasks:", ws.requireAdapter(Tasks.WorkspaceTasks).open().map((t) => t.text));
-  const left = await commands.call("tasks/complete", { uri: "resource://notes/readme.md", text: "buy milk" });
-  log("   open tasks left in notes:", left);
+  log("   project todos:", ws.getProject("notes").requireAdapter(Todos.ProjectTodos).open().map((t) => t.text));
+  log("   workspace todos:", ws.requireAdapter(Todos.WorkspaceTodos).open().map((t) => t.text));
+  const left = await commands.call("todos/complete", { uri: "resource://notes/readme.md", text: "buy milk" });
+  log("   open todos left in notes:", left);
   log("   outline still served, content changed:", await commands.call("markdown/outline", { uri: "resource://notes/readme.md" }));
 });
 
@@ -485,9 +485,9 @@ log("   workspace after sleep:", rt.workspace);
 
 log("\n5. Next request (a client attaches, an alarm, an agent): wake re-activates from the configuration");
 await rt.request(async (ws) => {
-  const tasks = ws.requireAdapter(Tasks.WorkspaceTasks);
-  log("   workspace tasks after wake:", tasks.open().map((t) => `${t.text} (${t.uri})`));
-  log("   completed counter kept in the tasks instance's storage:", tasks.completedCount());
+  const todos = ws.requireAdapter(Todos.WorkspaceTodos);
+  log("   workspace todos after wake:", todos.open().map((t) => `${t.text} (${t.uri})`));
+  log("   completed counter kept in the todos instance's storage:", todos.completedCount());
 });
 
 log("\n6. Remove fragments");
@@ -496,9 +496,9 @@ try {
 } catch (e) {
   log("   refused:", e.message);
 }
-rt.removeFragment("org.statewalker.fragment-tasks");
+rt.removeFragment("org.statewalker.fragment-todos");
 await rt.request(async (ws) => {
-  log("   WorkspaceTasks after removal:", ws.getAdapter(Tasks.WorkspaceTasks));
+  log("   WorkspaceTodos after removal:", ws.getAdapter(Todos.WorkspaceTodos));
   log("   Markdown still there:", ws.resolve("resource://work/plan.md").requireAdapter(Md.Markdown).outline());
 });
 log("   stored configuration:", JSON.stringify(rt.config.fragments));

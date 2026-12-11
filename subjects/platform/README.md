@@ -88,7 +88,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [configuration-and-session-prior-art](research/configuration-and-session-prior-art.md): How do VS Code, Che, Theia Cloud, JetBrains and Cloudflare Agents keep a workspace configuration and run it as a session? (#717)
 - [do-active-runtime-prototypes](research/do-active-runtime-prototypes.md): Can a runtime configuration DO reactivate its fragments on wake, eagerly, through lazy proxies or as facets, on workerd and CellB? (#720)
 - [app-runtime-scenario](research/app-runtime-scenario.md): A runnable simulation of an app runtime that builds a workspace and gives itself to three fragments, which declare and use each other's adapters. (#715, #703)
-- [app-sketch](research/app-sketch.md): How does one application (Notes: files, markdown, tasks) run on the platform end to end: declare, publish, create an app runtime, attach, wake, use, install, sleep, upgrade, remove, export? What is decided, in progress and open? (#732)
+- [app-sketch](research/app-sketch.md): How does one application (Notes: files, markdown, todos) run on the platform end to end: declare, publish, create an app runtime, attach, wake, use, install, sleep, upgrade, remove, export? What is decided, in progress and open? (#732)
 
 ## Other knowledge
 

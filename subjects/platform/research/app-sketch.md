@@ -1,9 +1,9 @@
-# An application on the platform, end to end: Notes with files, markdown and tasks
+# An application on the platform, end to end: Notes with files, markdown and todos
 
 A design sketch asked for by the human on 2026-12-11, for the spec
 [statewalker-root#732](https://github.com/statewalker/statewalker-root/issues/732). It takes the
 scenario of [app-runtime-scenario](app-runtime-scenario.md) (three fragments: files, markdown and
-tasks) and shows it as one application on today's decisions and code:
+todos) and shows it as one application on today's decisions and code:
 - how fragments are declared, published and resolved;
 - how they are activated in an app runtime;
 - how they use the workspace, its projects and resources;
@@ -72,8 +72,8 @@ Application  org.statewalker.app.notes             feature.jsonc with a brand �
 ├── Feature  org.statewalker.feature-files          includes the files and markdown fragments
 │   ├── Fragment org.statewalker.fragment-files      resources' content, project folders, file commands
 │   └── Fragment org.statewalker.fragment-markdown   a Markdown view of *.md resources, built on files
-└── (added later by the user) Feature org.statewalker.feature-tasks
-    └── Fragment org.statewalker.fragment-tasks      open tasks per project and per workspace, a counter in its instance
+└── (added later by the user) Feature org.statewalker.feature-todos
+    └── Fragment org.statewalker.fragment-todos      open todos per project and per workspace, a counter in its instance
 
 Core fragments (system code, `system.` prefix, always there; not listed in features)
   system.commands  system.security  system.settings  system.l10n  system.profile
@@ -84,10 +84,10 @@ Core fragments (system code, `system.` prefix, always there; not listed in featu
 | Part | Kind | Where its code runs | Its own data | Status |
 |---|---|---|---|---|
 | `org.statewalker.app.notes` | application (top-level feature) | nowhere: code-free | none | **sketch** (the id is the one in #721's example) |
-| `org.statewalker.feature-files`, `-feature-tasks` | features | nowhere: code-free | none | **sketch** (ids as in #721's example) |
+| `org.statewalker.feature-files`, `-feature-todos` | features | nowhere: code-free | none | **sketch** (ids as in #721's example, where the second was `feature-tasks`) |
 | `org.statewalker.fragment-files` | fragment | in process, in every process that builds a Workspace | none: it reads the app runtime's mounts | exists as `apps/files/fragments/files` (client only, browser storage); moves to `statewalker-fragment-files` in **planned** #631 |
 | `org.statewalker.fragment-markdown` | fragment, `requires` files | in process | none | exists as `apps/files/fragments/markdown` (client only); its move is **planned** in #632 |
-| `org.statewalker.fragment-tasks` | fragment, `requires` files and markdown | in process, plus its **fragment instance** | a "completed" counter | **sketch**: the scenario's third fragment, a test fixture (`org.example.fragment-tasks`) in statewalker-platform#169. Its name collides with the glossary's **Task** and with `system.tasks` (the task queue); the name is **open**, kept here only to match the scenario |
+| `org.statewalker.fragment-todos` | fragment, `requires` files and markdown | in process, plus its **fragment instance** | a "completed" counter | **sketch**: the scenario's third fragment, a test fixture (`org.example.fragment-todos`) in statewalker-platform's `kernel.core` tests. It collects Markdown checklist items; it was first called "tasks" and renamed to avoid the glossary's **Task** and `system.tasks` ([#744](https://github.com/statewalker/statewalker-root/issues/744)) |
 | `system.workspace` | core fragment | in process | none | **decided** as a package name (#703 Q14), not built; whether its code lives in it or in a library it wraps is **open** (#703 Q16) |
 | `system.commands`, `system.security`, `system.settings`, `system.l10n`, `system.profile` | core fragments | in process | the profile (on the host) | **merged** (private) |
 
@@ -123,12 +123,12 @@ schema and the aspect files are **merged** (`kernel.core`, `manifest.ts`); `requ
 semver ranges, `engines.platform` is required.
 
 ```jsonc
-// fragment-tasks/fragment.jsonc                                         merged schema; sketch content
+// fragment-todos/fragment.jsonc                                         merged schema; sketch content
 {
   "$schema": "./node_modules/@statewalker/kernel.core/schemas/fragment.v1.schema.json",
-  "id": "org.statewalker.fragment-tasks",
+  "id": "org.statewalker.fragment-todos",
   "version": "0.3.0",
-  "name": "Tasks",
+  "name": "Todos",
   "engines": { "platform": "^0.1.0" },
   "requires": {
     "org.statewalker.fragment-files": "^0.4.0",
@@ -200,12 +200,12 @@ for it.
 ```
 
 ```jsonc
-// feature-tasks/feature.jsonc
+// feature-todos/feature.jsonc
 {
   "$schema": "https://statewalker.dev/schemas/feature.v1.schema.json",
-  "id": "org.statewalker.feature-tasks",
+  "id": "org.statewalker.feature-todos",
   "version": "0.3.0",
-  "includes": [{ "fragment": "org.statewalker.fragment-tasks", "range": "^0.3.0" }],
+  "includes": [{ "fragment": "org.statewalker.fragment-todos", "range": "^0.3.0" }],
   "requires": [{ "feature": "org.statewalker.feature-files", "range": "^0.4.0" }]
 }
 ```
@@ -261,16 +261,16 @@ export const FilesCommands = {
 export abstract class Markdown {
   static readonly adapterId = "org.statewalker.fragment-markdown/Markdown";
   abstract outline(): Promise<string[]>;
-  abstract tasks(): Promise<{ text: string; done: boolean }[]>;
+  abstract todos(): Promise<{ text: string; done: boolean }[]>;
 }
 
-// @statewalker/fragment-tasks
-export abstract class ProjectTasks {
-  static readonly adapterId = "org.statewalker.fragment-tasks/ProjectTasks";
+// @statewalker/fragment-todos
+export abstract class ProjectTodos {
+  static readonly adapterId = "org.statewalker.fragment-todos/ProjectTodos";
   abstract open(): Promise<{ text: string; path: string }[]>;
 }
-export abstract class WorkspaceTasks {
-  static readonly adapterId = "org.statewalker.fragment-tasks/WorkspaceTasks";
+export abstract class WorkspaceTodos {
+  static readonly adapterId = "org.statewalker.fragment-todos/WorkspaceTodos";
   abstract open(): Promise<{ text: string; path: string }[]>;
   abstract completedCount(): Promise<number>;
 }
@@ -353,7 +353,7 @@ export default {
       const lines = async () => (await content.read()).split("\n");
       return {
         outline: async () => (await lines()).filter((l) => l.startsWith("#")).map((l) => l.replace(/^#+\s*/, "")),
-        tasks: async () => (await lines()).map((l) => l.match(/^- \[( |x)\] (.*)$/)).filter(Boolean)
+        todos: async () => (await lines()).map((l) => l.match(/^- \[( |x)\] (.*)$/)).filter(Boolean)
           .map(([, done, text]) => ({ text, done: done === "x" })),
       };
     });
@@ -364,10 +364,10 @@ export default {
 ```
 
 ```ts
-// fragment-tasks/index.ts: a project and a workspace adapter, a command chain, its own instance
+// fragment-todos/index.ts: a project and a workspace adapter, a command chain, its own instance
 import { FilesCommands, Folder } from "@statewalker/fragment-files";
 import { Markdown } from "@statewalker/fragment-markdown";
-import { ProjectTasks, WorkspaceTasks } from "./public.js";
+import { ProjectTodos, WorkspaceTodos } from "./public.js";
 
 export default {
   init(ctx) {
@@ -376,22 +376,22 @@ export default {
       const open = [];
       for (const path of await project.requireAdapter(Folder).list()) {
         const md = (await workspace.getResource(path))?.getAdapter(Markdown); // null for logo.png
-        if (md) for (const t of await md.tasks()) if (!t.done) open.push({ text: t.text, path });
+        if (md) for (const t of await md.todos()) if (!t.done) open.push({ text: t.text, path });
       }
       return open;
     };
-    ctx.adapters.register("project", ProjectTasks, (project) => ({ open: () => openIn(project) }));
-    ctx.adapters.register("workspace", WorkspaceTasks, (ws) => ({
+    ctx.adapters.register("project", ProjectTodos, (project) => ({ open: () => openIn(project) }));
+    ctx.adapters.register("workspace", WorkspaceTodos, (ws) => ({
       open: async () => (await Promise.all((await ws.getProjects()).map(openIn))).flat(),
       completedCount: () => ctx.call<number>("completed"),       // its own fragment instance
     }));
-    ctx.commands.register("org.statewalker.fragment-tasks/complete", async ({ path, text }) => {
+    ctx.commands.register("org.statewalker.fragment-todos/complete", async ({ path, text }) => {
       const before = (await ctx.commands.call(FilesCommands.read, { path })) as string;      // via commands,
       await ctx.commands.call(FilesCommands.write, {                                          // not imports
         path, text: before.replace(`- [ ] ${text}`, `- [x] ${text}`) });
       await ctx.call("increment");
       const project = await workspace.getProject(path.split("/").filter(Boolean)[0]);
-      return (await project?.requireAdapter(ProjectTasks).open())?.length;
+      return (await project?.requireAdapter(ProjectTodos).open())?.length;
     });
   },
 } satisfies FragmentModule;
@@ -407,7 +407,7 @@ Two rules show here:
 
 ### 3.5 The server half: `serveFragment`
 
-The tasks fragment keeps its counter in its fragment instance. Every server half is served by one
+The todos fragment keeps its counter in its fragment instance. Every server half is served by one
 platform helper, `serveFragment(FragmentClass)` "or the like" (ADR point 2, #723 Q4): the
 fragment's Worker entrypoint receives the instance name and the envelope
 `{ principal, appRuntime, role }` from the host, resolves `getByName(<app runtime>/<fragment id>)`
@@ -415,12 +415,12 @@ and passes only cloneable values. **Planned** in #735 (one fragment) and #736 (a
 its exact signature and how the envelope reaches a method are **open** (#735).
 
 ```js
-// fragment-tasks/server/index.js                                                      sketch (#735)
+// fragment-todos/server/index.js                                                      sketch (#735)
 import { DurableObject } from "cloudflare:workers";
 import { serveFragment } from "@statewalker/<package open>"; // the platform helper
 
-export class TasksInstance extends DurableObject {
-  // One object per app runtime: "john-smith/notes/org.statewalker.fragment-tasks".
+export class TodosInstance extends DurableObject {
+  // One object per app runtime: "john-smith/notes/org.statewalker.fragment-todos".
   async increment(envelope) {
     if (envelope.role === "viewer") throw new Error("read only");
     const n = ((await this.ctx.storage.get("completed")) ?? 0) + 1;
@@ -435,17 +435,17 @@ export class TasksInstance extends DurableObject {
 // The Worker entrypoint the host calls through a service binding: no fetch route from outside,
 // no getByName(<fragment id>) of its own (today's apps/template/fragments/hello/server/index.js
 // shows the boilerplate this removes).
-export default serveFragment(TasksInstance);
+export default serveFragment(TodosInstance);
 ```
 
 ```jsonc
-// fragment-tasks/wrangler.jsonc: unchanged in kind (ADR fragments-with-wrangler-server-halves)
+// fragment-todos/wrangler.jsonc: unchanged in kind (ADR fragments-with-wrangler-server-halves)
 {
-  "name": "org-statewalker-fragment-tasks",
+  "name": "org-statewalker-fragment-todos",
   "main": "server/index.js",
   "compatibility_date": "2025-06-01",
-  "durable_objects": { "bindings": [{ "name": "FRAGMENT", "class_name": "TasksInstance" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TasksInstance"] }]
+  "durable_objects": { "bindings": [{ "name": "FRAGMENT", "class_name": "TodosInstance" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TodosInstance"] }]
 }
 ```
 
@@ -462,8 +462,8 @@ export class FragmentApi extends WorkerEntrypoint {
 }
 ```
 
-Instance-to-instance calls are allowed only along `requires` (#719 point 7). Tasks may call the
-files or markdown instance by name; files may not call tasks.
+Instance-to-instance calls are allowed only along `requires` (#719 point 7). Todos may call the
+files or markdown instance by name; files may not call todos.
 
 ### 3.6 The client half
 
@@ -516,7 +516,7 @@ export function catalogFragmentOf(files: FragmentFiles): CatalogFragment; // fro
 ```ts
 // A host filling its catalog                                                                 sketch
 const catalog: RuntimeCatalog = {
-  features: [appNotes, featureFiles, featureTasks].map((text) => readFeatureManifest(text)),
+  features: [appNotes, featureFiles, featureTodos].map((text) => readFeatureManifest(text)),
   fragments: archives.map((files) => catalogFragmentOf(files)), // fragment.jsonc, fragment.client.jsonc, …
 };
 ```
@@ -605,7 +605,7 @@ The **runtime configuration** it stores (key `runtime-configuration`, JSON Schem
 
 - `placement` is `instance` (it has a fragment instance) or `process` (it runs only in the app
   runtime's process): both are in the **merged** schema. `activation` is `lazy` or `eager`.
-- Derivable values, such as instance names (`john-smith/notes/org.statewalker.fragment-tasks`),
+- Derivable values, such as instance names (`john-smith/notes/org.statewalker.fragment-todos`),
   are not stored (#721 Q3).
 - Projects are listed as roots only; their details stay in `.project/` on the mount (#721 Q9). The
   `mount://` form of `root` is the spec's example; the URI forms (`workspace://`, `project://`,
@@ -716,8 +716,8 @@ const { workspace } = await runtime.attach();
 const readme = await workspace.getResource("/notes/readme.md");
 await readme!.requireAdapter(Markdown).outline();                         // ["Notes", "Today"]
 (await workspace.getResource("/notes/logo.png"))!.getAdapter(Markdown);   // null: the condition *.md fails
-(await workspace.getProject("notes"))!.getAdapter(ProjectTasks);      // null before tasks is installed
-await workspace.requireAdapter(WorkspaceTasks).completedCount();     // after install; before it, throws "No adapter registered"
+(await workspace.getProject("notes"))!.getAdapter(ProjectTodos);      // null before todos is installed
+await workspace.requireAdapter(WorkspaceTodos).completedCount();     // after install; before it, throws "No adapter registered"
 ```
 
 What happens on the first lookup of `Markdown` after a wake:
@@ -750,7 +750,7 @@ sequenceDiagram
 
 ### 8.2 A command chain across fragments
 
-`fragment-tasks/complete` reads and writes through files' commands, not through imports, and
+`fragment-todos/complete` reads and writes through files' commands, not through imports, and
 bumps the counter in its own instance:
 
 ```mermaid
@@ -758,12 +758,12 @@ sequenceDiagram
   autonumber
   participant B as Browser client
   participant R as App runtime
-  participant T as tasks module
+  participant T as todos module
   participant F as files module
-  participant TI as Fragment instance<br/>john-smith/notes/…fragment-tasks
+  participant TI as Fragment instance<br/>john-smith/notes/…fragment-todos
   participant WS as Other attached clients
-  B->>R: POST /runtimes/john-smith/notes/… { command: "org.statewalker.fragment-tasks/complete",<br/>input: { path: "/notes/readme.md", text: "buy milk" } }
-  R->>R: command entry is a stand-in → activate tasks
+  B->>R: POST /runtimes/john-smith/notes/… { command: "org.statewalker.fragment-todos/complete",<br/>input: { path: "/notes/readme.md", text: "buy milk" } }
+  R->>R: command entry is a stand-in → activate todos
   R->>T: handler(input)
   T->>R: ctx.commands.call("…fragment-files/read", { path })
   R->>F: handler (activating files if needed)
@@ -776,7 +776,7 @@ sequenceDiagram
   R->>R: host link for the instance name (new on first call, rebuilt after an error)
   R->>TI: invoke(name, envelope, "increment", [])  (cloneable values)
   TI-->>T: 1
-  T-->>B: 1 (open tasks left in the project)
+  T-->>B: 1 (open todos left in the project)
 ```
 
 - `ctx.commands.call` reaches any command of the app runtime and activates its fragment when
@@ -788,7 +788,7 @@ sequenceDiagram
 
 ### 8.3 In-process composition
 
-Markdown over files, and tasks over both, are composed in the app runtime's process: each
+Markdown over files, and todos over both, are composed in the app runtime's process: each
 module builds its adapters from other fragments' adapters in the same Workspace. Instances
 exchange data, never links (#719 point 4). The same factories can run in the browser's Workspace,
 where files' `FileContent` is a proxy over commands (§3.6).
@@ -804,14 +804,14 @@ has no identity yet, so its `InstanceLink.call(method, args)` carries none (**pl
 ```mermaid
 sequenceDiagram
   autonumber
-  participant T as tasks module (ctx)
+  participant T as todos module (ctx)
   participant R as App runtime
   participant H as Host (connect)
-  participant EP as tasks Worker entrypoint<br/>(serveFragment)
-  participant TI as TasksInstance DO
+  participant EP as todos Worker entrypoint<br/>(serveFragment)
+  participant TI as TodosInstance DO
   T->>R: ctx.call("completed")
   alt no link cached
-    R->>H: connect("john-smith/notes/org.statewalker.fragment-tasks")
+    R->>H: connect("john-smith/notes/org.statewalker.fragment-todos")
     H-->>R: InstanceLink (service binding)
   end
   R->>EP: invoke(name, envelope, "completed", [])
@@ -866,9 +866,9 @@ function filesFor(files: FilesApi, envelope: Envelope, rules: PathRules): FilesA
 in the merged schema), and how one authoritative Workspace serves several principals at once
 (one filtered `FilesApi` per request, but adapters cached per handle). Both belong to #740.
 
-## 9. Install a feature at runtime: tasks enhances projects and the workspace
+## 9. Install a feature at runtime: todos enhances projects and the workspace
 
-The user adds `feature-tasks`. Install is an overlay edit, a re-resolution and a save (#721 Q13–Q14;
+The user adds `feature-todos`. Install is an overlay edit, a re-resolution and a save (#721 Q13–Q14;
 ADR point 4: resolution runs at create, upgrade and install only). **Planned** in #741; the
 operation's name and entry point are **open**.
 
@@ -877,15 +877,15 @@ operation's name and entry point are **open**.
 const config = await loadRuntimeConfiguration(storage);
 const overlay = { ...config.overlay,
   features: { ...config.overlay.features,
-    add: [...(config.overlay.features?.add ?? []), { id: "org.statewalker.feature-tasks", range: "^0.3" }] } };
+    add: [...(config.overlay.features?.add ?? []), { id: "org.statewalker.feature-todos", range: "^0.3" }] } };
 const { application, features, fragments, settings } = resolveRuntime(catalog, {
   application: config.application, overlay });          // feature-files is already there; nothing is added for `requires`
 await saveRuntimeConfiguration(storage, { ...config, overlay, resolved: { ...config.resolved, features, fragments, settings } });
-// then: register tasks' stand-ins in the awake app runtime; clients get the new snapshot
+// then: register todos' stand-ins in the awake app runtime; clients get the new snapshot
 ```
 
 After it:
-- `ProjectTasks` appears on every project and `WorkspaceTasks` on the workspace. They are built on
+- `ProjectTodos` appears on every project and `WorkspaceTodos` on the workspace. They are built on
   files' `Folder` and markdown's `Markdown`; neither of those fragments changed (the scenario's
   "enhancement").
 - Only the owner may install (#722 point 1).
@@ -899,7 +899,7 @@ After it:
 **Sleep.** The runtime evicts the idle app runtime; its in-memory state goes (Workspace,
 registrations, links) and its storage stays. Each fragment instance sleeps on its own and keeps its
 storage. `AppRuntime.sleep()` drops the in-memory state; the next request wakes it as in §7, and the
-tasks counter is read back from the instance.
+todos counter is read back from the instance.
 
 **Upgrade** is a transition, not a state: the user accepts a newer application or fragment
 version, never forced (ADR point 1; #718 Q2). The host recomputes template ⊕ overlay (the overlay
@@ -919,7 +919,7 @@ project.getAdapter(Folder);                      // null from now on: the stand-
 ```
 
 In #734's code the refresh runs after every activation, not only the first after an upgrade. Whether
-tasks, which `requires` files `^0.4.0`, may be resolved against files 0.5.0 is the resolver's
+todos, which `requires` files `^0.4.0`, may be resolved against files 0.5.0 is the resolver's
 range check (it would fail with `conflict`).
 
 ## 11. Remove a fragment or a feature
@@ -927,7 +927,7 @@ range check (it would fail with `conflict`).
 Excluding a feature in the overlay drops everything it brought in that nothing else includes;
 fragments that were only "required by" go when nothing needs them; removal is refused while a
 fragment is still required (#721 Q13–Q14; **planned** #741). The scenario showed it: removing
-markdown is refused while tasks requires it; once tasks is removed, `WorkspaceTasks` is `null`
+markdown is refused while todos requires it; once todos is removed, `WorkspaceTodos` is `null`
 again and markdown keeps working.
 
 On deactivation the context undoes every registration and runs the cleanup; its contributions
@@ -964,7 +964,7 @@ the host's `removeData` today; #741 names only the app runtime's removal).
 | `@statewalker/files.core` | [statewalker-platform `packages/files.core`](https://github.com/statewalker/statewalker-platform/tree/main/packages/files.core) | yes | no; publishing is [#626](https://github.com/statewalker/statewalker-root/issues/626) | the resource model under the porcelain (mounts, mount types; #703 Q11) |
 | `@statewalker/fragment-files` | today [statewalker-platform `apps/files/fragments/files`](https://github.com/statewalker/statewalker-platform/tree/main/apps/files/fragments/files) (a folder, no package); planned repository `statewalker-fragment-files` ([#631](https://github.com/statewalker/statewalker-root/issues/631)) | as a folder | no | `FileContent`, `Folder`, file commands |
 | `@statewalker/fragment-markdown` | today [statewalker-platform `apps/files/fragments/markdown`](https://github.com/statewalker/statewalker-platform/tree/main/apps/files/fragments/markdown); moves in [#632](https://github.com/statewalker/statewalker-root/issues/632) | as a folder | no | `Markdown` on `*.md` |
-| `@statewalker/fragment-tasks` | none | no: this sketch and #734's test fixture only; no ticket | no | `ProjectTasks`, `WorkspaceTasks`, its instance |
+| `@statewalker/fragment-todos` | none | no: this sketch and #734's test fixture only; no ticket | no | `ProjectTodos`, `WorkspaceTodos`, its instance |
 | `@statewalker/webrun-files` | [webrun-files `packages/webrun-files`](https://github.com/statewalker/webrun-files/tree/main/packages/webrun-files) | yes | yes, 0.12.0 | `FilesApi`, `readText`, `writeText` |
 | `@statewalker/webrun-files-composite` | [webrun-files `packages/webrun-files-composite`](https://github.com/statewalker/webrun-files/tree/main/packages/webrun-files-composite) | yes | yes, 0.12.0 | `GuardedFilesApi`, `FilteredFilesApi` for path rules |
 | `@statewalker/webrun-files-mem` | [webrun-files `packages/webrun-files-mem`](https://github.com/statewalker/webrun-files/tree/main/packages/webrun-files-mem) | yes | yes, 0.12.0 | in-memory files in the seam-1 harness |
@@ -1030,7 +1030,6 @@ lifecycle operations (#741); Cloudflare (#742); the CellB route (cellb.dev#443).
 | Path-rule form; serving several principals from one authoritative Workspace | #740 |
 | Install, remove and upgrade entry points; picking up a new `resolved` while awake; a removed fragment's instance data | #741 |
 | URI forms (`resource://…`) against `workspace.core`'s paths | #705, #707 on map #699 |
-| The `fragment-tasks` name (it collides with the glossary's Task and `system.tasks`) | not filed; whoever builds such a fragment |
 | How a host's catalog is filled and updated | not filed; #737 for workerd's generated `.capnp` |
 | Fragment URLs, `.well-known` discovery and peer exposure under an app runtime | ADR, Consequences (map #715, "Not yet specified") |
 | Agents as clients of an app runtime beyond delegated tokens | ADR, Consequences |
