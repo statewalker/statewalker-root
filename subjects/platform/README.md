@@ -86,6 +86,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [do-topology-runtime-support](research/do-topology-runtime-support.md): What do workerd and CellB offer for many Durable Objects of one class, and for calls between them? (#716)
 - [configuration-and-session-prior-art](research/configuration-and-session-prior-art.md): How do VS Code, Che, Theia Cloud, JetBrains and Cloudflare Agents keep a workspace configuration and run it as a session? (#717)
 - [do-active-runtime-prototypes](research/do-active-runtime-prototypes.md): Can a runtime configuration DO reactivate its fragments on wake, eagerly, through lazy proxies or as facets, on workerd and CellB? (#720)
+- [app-runtime-scenario](research/app-runtime-scenario.md): A runnable simulation of an app runtime that builds a workspace and gives itself to three fragments, which declare and use each other's adapters. (#715, #703)
 
 ## Other knowledge
 
