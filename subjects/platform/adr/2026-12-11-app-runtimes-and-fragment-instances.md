@@ -111,9 +111,15 @@ applications are demos.
    own decision. Every test of this model runs on workerd, CellB in the browser and CellB on Node
    or Bun. Facets and the Worker Loader stay outside the common subset.
 9. **What the hosts change.**
-   - **CellB's fragment host:** the `/runtimes/<name>/` route
-     ([cellb.dev#443](https://github.com/statewalker/cellb.dev/issues/443)); hibernation by
-     default is done ([cellb.dev#435](https://github.com/statewalker/cellb.dev/issues/435)).
+   - **CellB's fragment host:** hibernation by default is done
+     ([cellb.dev#435](https://github.com/statewalker/cellb.dev/issues/435)). Routing (update,
+     2026-12-11): the host-side `/runtimes/<name>/` route of
+     [cellb.dev#443](https://github.com/statewalker/cellb.dev/issues/443) (CellB 0.25.0) is being
+     withdrawn by [cellb.dev#447](https://github.com/statewalker/cellb.dev/issues/447), in progress.
+     After it, no host routes URL paths: each host passes every request unchanged to the platform's
+     **ingress Worker**, which routes `/runtimes/<user>/<name>/…` to the app runtime with
+     `getByName`, the same way on CellB (Node, Bun, browser), workerd and Cloudflare. The outside
+     route of point 7 is unchanged; only where it is implemented moves.
    - **workerd:** a `.capnp` configuration generated from the catalog, as the #720 prototype used.
    - **Cloudflare:** one deployed Worker per fragment, as today, plus the app runtime's Worker with
      service bindings to them.
