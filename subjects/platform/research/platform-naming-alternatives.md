@@ -51,7 +51,7 @@ different enough that no second round was needed.
    no hint from the brief. That answers the open choice "resource model inside `workspace.core`
    or apart": apart.
 4. **The porcelain is a library, and the workspace system unit wraps it.** A, C and D. Only B
-   merges them into one package. This argues against Q16's recommendation, which was to keep
+   merges them into one package. This argues against Q16's recommendation ([#703 grilling record](https://github.com/statewalker/statewalker-root/issues/703#issuecomment-7619391106)), which was to keep
    the porcelain inside `system.workspace`.
 5. **The 13 system units form one feature, "the platform"**, which every application requires.
    All four. Whether an id is "reserved" then comes from the feature's data, not from a list

@@ -5,7 +5,7 @@
 A design walkthrough for
 [Platform API review: where the porcelain layer sits and which services the workspace owns](https://github.com/statewalker/statewalker-root/issues/703)
 (map [#699](https://github.com/statewalker/statewalker-root/issues/699)), 2026-12-10. It follows the
-human's layering of 2026-12-10 and the answers to Q1–Q15 on #703. Names follow today's proposed
+human's layering of 2026-12-10 and the answers to Q1–Q15 on #703 ([grilling record](https://github.com/statewalker/statewalker-root/issues/703#issuecomment-7619391106); Q16 open). Names follow today's proposed
 naming ([ADR proposal](../adr/2026-12-10-platform-naming-and-layout.md)); #712 may rename them, and
 the shapes stay. Code is a sketch of the intended API, not the current one: manifest shapes and
 command ids follow what the kernel accepts today (`fragment.jsonc`, `fragment.client.jsonc`,

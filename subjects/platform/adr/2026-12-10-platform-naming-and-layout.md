@@ -4,7 +4,7 @@
 [Platform API review: decide package names and repository organization](https://github.com/statewalker/statewalker-root/issues/712),
 on the map [statewalker-root#699](https://github.com/statewalker/statewalker-root/issues/699). Built
 on [platform-package-naming](../research/platform-package-naming.md) (inventory, npm costs) and
-the answers given so far on #703 (2026-12-10): the Workspace / Project / Resource porcelain is the
+the answers given so far on #703 (2026-12-10, [grilling record](https://github.com/statewalker/statewalker-root/issues/703#issuecomment-7619391106)): the Workspace / Project / Resource porcelain is the
 platform's main API, `files.core` splits, and a core fragment provides the workspace.
 
 ## Context
