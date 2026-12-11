@@ -716,8 +716,8 @@ const { workspace } = await runtime.attach();
 const readme = await workspace.getResource("/notes/readme.md");
 await readme!.requireAdapter(Markdown).outline();                         // ["Notes", "Today"]
 (await workspace.getResource("/notes/logo.png"))!.getAdapter(Markdown);   // null: the condition *.md fails
-await (await workspace.getProject("notes"))!.requireAdapter(ProjectTasks).open(); // null before tasks is installed
-await workspace.requireAdapter(WorkspaceTasks).completedCount();
+(await workspace.getProject("notes"))!.getAdapter(ProjectTasks);      // null before tasks is installed
+await workspace.requireAdapter(WorkspaceTasks).completedCount();     // after install; before it, throws "No adapter registered"
 ```
 
 What happens on the first lookup of `Markdown` after a wake:
