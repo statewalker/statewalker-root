@@ -582,7 +582,7 @@ fragment, with consent.
 `com.example.csv` enhances **two** fragments it doesn't own:
 
 1. **Files.** It adds a `table` view of CSV resources, a CSV editor in `editors`, and a command.
-2. **Markdown.** It adds a renderer for ```` ```csv ```` fences and for `![](data.csv)` embeds, so a
+2. **Markdown.** It adds a renderer for ```` ```csv ```` fences and for embedded CSV images (an image link to `data.csv`), so a
    Markdown preview shows tables.
 
 ```jsonc
