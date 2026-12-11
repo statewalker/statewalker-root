@@ -636,8 +636,10 @@ sequenceDiagram
 ```
 
 - The route `/runtimes/<user>/<name>/…` is the only outside route; fragment instances are not
-  routable (ADR point 7). CellB's fragment host gets it in cellb.dev#443 (**planned**); the app
-  runtime DO behind it is **planned** in #735; the client side in #739.
+  routable (ADR point 7). It is implemented by the platform's ingress Worker on every host, once
+  cellb.dev#447 (**in progress**) removes CellB's host-side routes, including 0.25.0's
+  `/runtimes/` route from cellb.dev#443; the app runtime DO behind it is **planned** in #735; the
+  client side in #739.
 - The token is verified once, at attach, and the principal is bound to the connection (#722
   point 3). A purely local, single-user CellB takes the profile's key implicitly.
 - What a client receives at attach is **merged** in #734: `attach()` returns a
@@ -970,7 +972,7 @@ the host's `removeData` today; #741 names only the app runtime's removal).
 | `@statewalker/webrun-files-mem` | [webrun-files `packages/webrun-files-mem`](https://github.com/statewalker/webrun-files/tree/main/packages/webrun-files-mem) | yes | yes, 0.12.0 | in-memory files in the seam-1 harness |
 | `@statewalker/shared-adapters` | [statewalker-shared `packages/shared-adapters`](https://github.com/statewalker/statewalker-shared/tree/main/packages/shared-adapters) | yes | yes, 0.1.4 | the base of D2's proposed tokens (open on #703) |
 | `@statewalker/webrun-biscuit` | [webrun-capabilities `packages/webrun-biscuit`](https://github.com/statewalker/webrun-capabilities/tree/main/packages/webrun-biscuit) | yes | yes, 0.3.1 | Biscuit tokens for principals and agents ([#740](https://github.com/statewalker/statewalker-root/issues/740)) |
-| `@statewalker/cellb` | [cellb.dev `packages/cellb`](https://github.com/statewalker/cellb.dev/tree/main/packages/cellb) | yes; `/runtimes/<name>/` route planned in [cellb.dev#443](https://github.com/statewalker/cellb.dev/issues/443) | yes, 0.25.0 | the CellB host in the browser and on Node or Bun |
+| `@statewalker/cellb` | [cellb.dev `packages/cellb`](https://github.com/statewalker/cellb.dev/tree/main/packages/cellb) | yes; host-side routes removed in favour of an ingress Worker in [cellb.dev#447](https://github.com/statewalker/cellb.dev/issues/447) (in progress) | yes, 0.25.0 | the CellB host in the browser and on Node or Bun |
 
 The proposed naming ADR (#712) keeps these names; it adds kinds and folders (integration fragments
 in their own `statewalker-fragment-<name>` repositories, applications as `{name}.app` under
@@ -1014,7 +1016,8 @@ not yet claimed.
 
 **Planned:** `serveFragment` and the CellB Node tracer (#735); every server half moved (#736);
 workerd (#737); CellB browser and Bun (#738); client attach (#739); identity and access (#740);
-lifecycle operations (#741); Cloudflare (#742); the CellB route (cellb.dev#443).
+lifecycle operations (#741); Cloudflare (#742); CellB routing through an ingress Worker
+(cellb.dev#447, in progress; it supersedes the 0.25.0 route of cellb.dev#443).
 
 **Open**, and where each is decided:
 
