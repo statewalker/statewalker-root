@@ -214,7 +214,7 @@ _Avoid_: account (implies a server-side user), workspace.
 
 **Principal**: who a request acts for: a user or a team, each a public-key identity (a user's key
 from their profile, a team's from the identity layer), proven by a Biscuit token scoped to one app
-runtime. An agent acts under a narrowed token of a user, never with more rights than that user.
+runtime; a purely local, single-user CellB takes the profile's key implicitly. An agent acts under a narrowed token of a user, never with more rights than that user.
 _Avoid_: account, owner (a role, below), subject.
 
 **Access list**: an app runtime's list of principals with their role: owner (changes access,
