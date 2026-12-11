@@ -131,10 +131,13 @@ _Avoid_: app on its own (the repository term above: a private package), product,
 
 **App runtime**: one Durable Object that defines one workspace and runs the fragments it uses: its
 mounts, projects, access filters, settings, vault references, l10n and the fragments it references.
-A user may have several (`<user>/<name>`), created from an application or blank. Its states:
-created, active (a client attached, an alarm fired, an agent called), asleep (evicted by the
-runtime when idle) and removed; moving to a newer application or fragment version is the upgrade
-transition. "Active app runtime" is what is running now.
+A user may have several (`<user>/<name>`). Its states: created (by the user, from an application or
+blank; no fragment instances yet), active (a client attached, an alarm fired, an agent called),
+asleep (evicted by the runtime when idle; its instances sleep on their own and keep their storage)
+and removed (by its owner, together with its fragment instances and their storage). Upgrade is a
+transition, not a state: the user accepts a newer application or fragment version, and the
+instances migrate their data on their next activation. "Active app runtime" is what is running
+now.
 _Avoid_: session (agent and login sessions), environment, runtime on its own (the software, below).
 
 **Runtime configuration**: the stored, serialized form of an app runtime, like a `.code-workspace`
