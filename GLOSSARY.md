@@ -123,12 +123,31 @@ _Avoid_: contribution (fine in prose), plug-in.
 **Platform**: the core and the shell that load, run and manage fragments; empty without them.
 _Avoid_: kernel (one of its packages today), framework.
 
-**Application**: what a user runs: a brand, a chosen set of fragments and a default layout, on the
-platform. Each SandClaw application is one.
-_Avoid_: app (the repository term above: a private package), product, distribution.
+**Application**: a code-free template for an app runtime: a brand, baseline fragments with version
+ranges, a default layout and default settings. An app runtime created from it keeps a reference to
+it (id and version), not a copy; a newer version is offered to the app runtime, never forced. Each
+SandClaw application is one.
+_Avoid_: app on its own (the repository term above: a private package), product, distribution.
 
-**Host**: a place where server halves run: the browser (CellB), a server (CellD or workerd), or
-the cloud (Cloudflare Workers).
+**App runtime**: one Durable Object that defines one workspace and runs the fragments it uses: its
+mounts, projects, access filters, settings, vault references, l10n and the fragments it references.
+A user may have several (`<user>/<name>`). Its states: created (by the user, from an application or
+blank; no fragment instances yet), active (a client attached, an alarm fired, an agent called),
+asleep (evicted by the runtime when idle; its instances sleep on their own and keep their storage)
+and removed (by its owner, together with its fragment instances and their storage). Upgrade is a
+transition, not a state: the user accepts a newer application or fragment version, and the
+instances migrate their data on their next activation. "Active app runtime" is what is running
+now.
+_Avoid_: session (agent and login sessions), environment, runtime on its own (the software, below).
+
+**Runtime configuration**: the stored, serialized form of an app runtime, like a `.code-workspace`
+file: the fragments with their version ranges and pinned resolved versions, the mounts, projects
+and settings.
+_Avoid_: config file, manifest (a fragment's).
+
+**Host**: a place where app runtimes and their fragment instances run: the browser (CellB), a
+server (CellD or workerd), or the cloud (Cloudflare Workers). It holds a **catalog** of the fragment
+versions available there; an app runtime's fragments resolve against it on activation.
 _Avoid_: runtime (the software, not the place), target.
 
 **Surface**: a piece of UI described by an A2UI message stream, usually from outside the client
@@ -178,25 +197,30 @@ _Avoid_: platform (the whole), core (alone, ambiguous).
 `system.` id prefix; it cannot be uninstalled.
 _Avoid_: built-in plugin, system plugin.
 
-**Profile**: the user's stored state on one host: settings values, saved layouts and the vault.
+**Profile**: the user's own stored state on one host, shared by all their app runtimes there:
+personal settings, saved layouts, identity keys and the vault. An app runtime's settings override
+the profile's.
 _Avoid_: account (implies a server-side user), workspace.
 
 **Vault**: the encrypted part of a profile that holds secrets, unlocked by the user.
 _Avoid_: keychain, keystore, secret store.
 
-**Fragment DO**: the one Durable Object that anchors a fragment's server half, named after the
-fragment; it is awake while the server half serves and idle otherwise.
-_Avoid_: main DO, root object.
+**Fragment instance**: the Durable Object of one fragment in one app runtime, named
+`<app runtime>/<fragment id>`, holding that fragment's data for that app runtime only. When the app
+runtime wakes, it stands in for its instances lazily and reaches one only when it is called; a
+fragment may opt in to eager activation.
+_Avoid_: Fragment DO (the earlier model: one Durable Object per fragment), main DO, root object.
 
 **Fragment host**: the multi-project runtime on a CellB host (browser or server) that loads the
 server halves of all enabled fragments side by side and wires them together; Cloudflare has none.
 _Avoid_: container, plugin host (Theia's, a different thing).
 
-**Home**: the one host that serves a fragment's server half and keeps its data for a user; every device that shares the fragment's data routes to it.
+**Home**: the one host where an app runtime and all its fragment instances live and keep their
+data; every device that uses the app runtime routes to it.
 _Avoid_: origin (a browser term), owner.
 
-**Route table**: the user's mapping from fragments to their homes; fragments not listed are at
-home on the local host.
+**Route table**: the user's mapping from app runtimes to their homes; app runtimes not listed are
+at home on the local host.
 _Avoid_: registry, placement map.
 
 **Command**: a named, typed operation a fragment offers, with its input, output and errors; the one
