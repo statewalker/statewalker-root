@@ -20,8 +20,7 @@ is; the status column of each snippet says which.
 
 | Mark | Meaning |
 |---|---|
-| **merged** | on statewalker-platform `main` (commit `20529bd`, #167 for #733) |
-| **in progress** | in the open pull request [statewalker-platform#169](https://github.com/statewalker/statewalker-platform/pull/169) for #734, branch `claude/app-runtime-in-process-734`, not merged; names may still change |
+| **merged** | on statewalker-platform `main`: commit `20529bd` (statewalker-platform#167, for #733) and commit `6addc8c` (statewalker-platform#169, for #734), both merged on 2026-12-11 |
 | **decided** | in an accepted ADR or a grilling answer, not built yet |
 | **planned** | a ticket of spec #732 (or another named ticket) builds it |
 | **proposed** | written in research or in the proposed naming ADR, not decided |
@@ -41,7 +40,7 @@ code that is still to change.
   [#722](https://github.com/statewalker/statewalker-root/issues/722) (identity and access) and
   [#723](https://github.com/statewalker/statewalker-root/issues/723) (the ADR).
 - The spec [#732](https://github.com/statewalker/statewalker-root/issues/732) and its tickets
-  #733 (closed) and #734–#742 (open), as of 2026-12-11.
+  #733 and #734 (closed) and #735–#742 (open), as of 2026-12-11.
 - The porcelain grilling record on
   [#703](https://github.com/statewalker/statewalker-root/issues/703#issuecomment-7619391106)
   (Q1–Q15 answered, Q16 open), revised by #718 Q3.
@@ -54,10 +53,10 @@ code that is still to change.
   [platform-naming-and-layout](../adr/2026-12-10-platform-naming-and-layout.md), to be decided on
   [#712](https://github.com/statewalker/statewalker-root/issues/712). Every name below that comes
   only from it is marked **proposed**.
-- Code, statewalker-platform `main` at `20529bd`: `packages/kernel.core` (`app-runtime.ts`,
+- Code, statewalker-platform `main` at `6addc8c`: `packages/kernel.core` (`app-runtime.ts`,
   `runtime-configuration.ts`, `feature.ts`, `resolver.ts`, `runtime-records.ts`, `manifest.ts`),
   `packages/workspace.core`, `packages/client.core`, `fragments/system.*`, `apps/template`,
-  `apps/files`, `apps/notes`; and the branch of statewalker-platform#169
+  `apps/files`, `apps/notes`; and what statewalker-platform#169 merged for #734
   (`packages/kernel.core/src/app-runtime-object.ts`, `runtime-settings.ts`, `tests/app-runtime-*.ts`,
   `packages/workspace.core/src/public/types/adaptable.ts`, `adapters-registry.ts`).
 - `@statewalker/webrun-files-composite` 0.12.0 (webrun-files `main`): `GuardedFilesApi`,
@@ -106,8 +105,8 @@ Two decisions shape the whole sketch:
 | Role | What it does | What it never does | Where it is decided / built |
 |---|---|---|---|
 | **Host** and its **catalog** | Holds every fragment and feature version available there. Resolves an app runtime's fragments at create, upgrade and install, and writes `resolved`. Instantiates the app runtime DO class. Owns every link to a fragment instance: creates it on the first call, rebuilds it after any error. Routes `/runtimes/<user>/<name>/…` and nothing else from outside. | Stores stubs, `RpcTarget`s or callbacks across requests; lets anything outside reach a fragment instance. | ADR points 2, 5, 7, 9; host tickets #735 (CellB Node), #737 (workerd), #738 (CellB browser, Bun), #742 (Cloudflare) |
-| **App runtime** (the kernel's DO) | Stores the runtime configuration. On wake: loads it, builds the authoritative Workspace, registers lazy stand-ins from the snapshots, activates eager fragments. Gives each fragment a per-fragment context. Serves attach, commands and events. Holds the access list and enforces path rules on its storage. Runs the lifecycle. | Passes itself to fragments; keeps fragment data of its own beyond the files on its mounts. | ADR point 1; class **in progress** (#734, `AppRuntime` in statewalker-platform#169); inside a DO **planned** (#735) |
-| **Per-fragment context** (`ctx`) | A thin facade over the app runtime for one fragment: the workspace, adapter and command registration, extensions, events, settings and l10n scoped to the fragment, and `ctx.call` to its own instance only. Records every registration and undoes them on deactivation. Applies the principal's filter. | Reaches another fragment's instance; outlives the fragment's activation. | #719 point 2; **in progress** (`FragmentContext`, statewalker-platform#169) |
+| **App runtime** (the kernel's DO) | Stores the runtime configuration. On wake: loads it, builds the authoritative Workspace, registers lazy stand-ins from the snapshots, activates eager fragments. Gives each fragment a per-fragment context. Serves attach, commands and events. Holds the access list and enforces path rules on its storage. Runs the lifecycle. | Passes itself to fragments; keeps fragment data of its own beyond the files on its mounts. | ADR point 1; class **merged** (#734, `AppRuntime` in `@statewalker/kernel.core/runtime`); inside a DO **planned** (#735) |
+| **Per-fragment context** (`ctx`) | A thin facade over the app runtime for one fragment: the workspace, adapter and command registration, extensions, events, settings and l10n scoped to the fragment, and `ctx.call` to its own instance only. Records every registration and undoes them on deactivation. Applies the principal's filter. | Reaches another fragment's instance; outlives the fragment's activation. | #719 point 2; **merged** (`FragmentContext`, #734) |
 | **Fragment modules** | *In-process module* (`init(ctx)`): registers adapter factories and command handlers. *Server half*: the fragment instance's class, served through `serveFragment`. *Client half*: views and client-side adapters (local or proxies over commands) in the browser's own Workspace. | Import another fragment's implementation (only its public part: tokens and command ids). | #719 points 1–4; `serveFragment` **planned** (#735, #736); client contexts **planned** (#739) |
 | **Fragment instance** | One DO per (app runtime, fragment), `<app runtime>/<fragment id>`: that fragment's data for that app runtime only. Answers calls that carry the envelope and cloneable values. Checks URIs in derived results with `access/check`. | Is routable from outside; calls another instance unless that fragment is in its `requires`. | ADR point 2; **planned** (#735, #736) |
 | **Browser client** | Attaches at `/runtimes/<user>/<name>/` with a token, gets the manifests' snapshot, builds its own Workspace from the same tokens, calls commands over HTTP, gets events over a hibernatable WebSocket. | Boots fragments itself (today's `app-shell` boot and `installClient` go). | #719 point 8; **planned** (#739) |
@@ -168,13 +167,13 @@ commands-exposures-and-agents; today's `fragment.client.jsonc` files do this).
 - A command's id is `<fragment-id>/<operationId>`: `org.statewalker.fragment-markdown/outline`
   (**merged** convention; menus already name `org.statewalker.hello/greet`).
 - A setting declares its scope (`profile`, `app-runtime` or `project`) in the fragment's manifest
-  (ADR point 4). In statewalker-platform#169 (**in progress**) the scope is a `scope` field beside
+  (ADR point 4). In `kernel.core/runtime` (**merged**, #734) the scope is a `scope` field beside
   `default` in the `settings` extension's schema; an undeclared one is `app-runtime`.
 - **The contribution snapshot.** The runtime configuration stores, per fragment,
   `snapshot: { commands, adapters, extensions }` (**merged** schema). Today `catalogFragmentOf`
   fills only `extensions` (every aspect file's extensions, tagged with their aspect); `commands` and
-  `adapters` stay empty "until manifests declare them" (#733's closing comment). statewalker-platform#169
-  (**in progress**) reads them as `{ "id": … }` and `{ "token", "level", "when": { "name": glob } }`.
+  `adapters` stay empty "until manifests declare them" (#733's closing comment). The app runtime of #734
+  (**merged**) reads them as `{ "id": … }` and `{ "token", "level", "when": { "name": glob } }`.
   **Open:** how the manifests' `commands` and `*-adapters` extensions map into those two lists, and
   the full condition language (`mime`, nature, priority); #734 and #705 on map #699.
 
@@ -234,16 +233,16 @@ and commands called by id, never by importing another fragment's implementation 
 walkthrough §1). A fragment's public part exports its adapter tokens and command ids.
 
 The token mechanism is not settled:
-- **in progress** (statewalker-platform#169): `workspace.core` keeps class-keyed adapters and adds
+- **merged** (#734, statewalker-platform#169): `workspace.core` keeps class-keyed adapters and adds
   **id-named tokens**, abstract classes with a static `adapterId` (`<fragment-id>/<name>`), so an
   app runtime can register a stand-in under the id from data alone (`adapterIdOf`);
 - **proposed** (D2 of [porcelain-runtime-consolidation](porcelain-runtime-consolidation.md), open
   on #703): one typed token built on `@statewalker/shared-adapters`, with a parent walk.
 
-The snippets use #169's form, the only one in code.
+The snippets use #734's form, the only one in code.
 
 ```ts
-// @statewalker/fragment-files, "." export (its public part)              in progress (token form of #169)
+// @statewalker/fragment-files, "." export (its public part)              merged token form (#734)
 export abstract class FileContent {
   static readonly adapterId = "org.statewalker.fragment-files/FileContent";
   abstract read(): Promise<string>;
@@ -281,11 +280,11 @@ export abstract class WorkspaceTasks {
 
 Each module's `init(ctx)` registers adapter factories and command handlers through its
 per-fragment context and may return a cleanup (#719 point 2). The `FragmentContext` and
-`FragmentModule` types below are **in progress** (statewalker-platform#169,
+`FragmentModule` types below are **merged** (#734,
 `@statewalker/kernel.core/runtime`):
 
 ```ts
-// statewalker-platform#169: packages/kernel.core/src/app-runtime-object.ts (excerpt)   in progress
+// kernel.core/src/app-runtime-object.ts (excerpt)                                   merged (#734)
 export interface FragmentModule {
   init(ctx: FragmentContext): void | Cleanup | Promise<void | Cleanup>;
 }
@@ -306,11 +305,11 @@ export interface FragmentContext {
 }
 ```
 
-The three modules, written against it. They follow #169's test fixtures (which reproduce the
+The three modules, written against it. They follow #734's test fixtures (`tests/app-runtime-fixtures.ts`) (which reproduce the
 scenario), with the real command-id convention:
 
 ```ts
-// fragment-files/index.ts: the in-process module                                  sketch on #169's API
+// fragment-files/index.ts: the in-process module                                  sketch on #734's API
 import { readText, writeText } from "@statewalker/webrun-files";
 import { FileContent, Folder, FilesCommands } from "./public.js";
 
@@ -403,7 +402,7 @@ Two rules show here:
   Markdown reads through files' `FileContent` in the same Workspace; its fragment instance (if it
   had one) would get text, never a link to the files instance.
 - **`getAdapter` stays synchronous** (#719 point 9). It returns the adapter, a stand-in, or `null`
-  (#169's `Adaptable` returns `null` where the scenario used `undefined`). Only adapter methods
+  (`workspace.core`'s `Adaptable` returns `null` where the scenario used `undefined`). Only adapter methods
   are async.
 
 ### 3.5 The server half: `serveFragment`
@@ -610,7 +609,7 @@ The **runtime configuration** it stores (key `runtime-configuration`, JSON Schem
   are not stored (#721 Q3).
 - Projects are listed as roots only; their details stay in `.project/` on the mount (#721 Q9). The
   `mount://` form of `root` is the spec's example; the URI forms (`workspace://`, `project://`,
-  `resource://`, `resource+<view>://`) are decided in #703 Q8 and Q12, while #169's `workspace.core`
+  `resource://`, `resource+<view>://`) are decided in #703 Q8 and Q12, while `workspace.core`
   still addresses resources by path (`/notes/readme.md`). Mapping one onto the other is **open**
   (#705, #707 on map #699).
 - The kernel's install records now live in `resolved.installed` / `resolved.migrations`
@@ -641,7 +640,7 @@ sequenceDiagram
   runtime DO behind it is **planned** in #735; the client side in #739.
 - The token is verified once, at attach, and the principal is bound to the connection (#722
   point 3). A purely local, single-user CellB takes the profile's key implicitly.
-- What a client receives at attach is **in progress** in #169: `attach()` returns a
+- What a client receives at attach is **merged** in #734: `attach()` returns a
   `RuntimeSession` (no identity yet) with the `fragments` snapshot, and, for a client in the same
   process, the authoritative `workspace`, `call` and `on`. The exact paths under `/runtimes/…`
   and the wire format of attach, commands and events are **open** (#735, #739).
@@ -651,11 +650,11 @@ sequenceDiagram
 ## 7. Wake: lazy stand-ins, eager opt-in
 
 An app runtime wakes on its first request after creation or sleep: a client attaches, an alarm
-fires, or an agent calls (ADR point 1). The wake is **in progress** in #169 (`AppRuntime.#build`):
+fires, or an agent calls (ADR point 1). The wake is **merged** in #734 (`AppRuntime.#build`):
 
 1. Load the runtime configuration (`loadRuntimeConfiguration`: migrated forward, validated).
 2. Build the authoritative Workspace over the app runtime's files (`new Workspace().setFileSystem(files, id)`).
-   The spec routes this through `system.workspace` (**planned**, not in #169).
+   The spec routes this through `system.workspace` (**planned**, not in #734's code).
 3. For every resolved fragment, register **stand-ins** from its snapshot: a command entry per
    command id, and an adapter factory per adapter token that returns a `Proxy` whose methods
    activate the fragment on first call. No fragment code is loaded and no instance is called.
@@ -684,7 +683,7 @@ sequenceDiagram
 ```
 
 ```ts
-// What a host gives the app runtime (statewalker-platform#169)                           in progress
+// What a host gives the app runtime (kernel.core/runtime)                               merged (#734)
 export interface AppRuntimeHost {
   loadModule(id: string, version: string): FragmentModule | Promise<FragmentModule>;
   connect(name: string): InstanceLink | Promise<InstanceLink>;   // a NEW link, asked for on first call and after any error
@@ -712,7 +711,7 @@ every instance; the lazy wake made none and took 0–1 ms on every runtime
 ### 8.1 Adapter lookups on Workspace, Project and Resource
 
 ```ts
-// In the app runtime, or in a test through attach()                                 in progress (#169)
+// In the app runtime, or in a test through attach()                                 merged (#734)
 const { workspace } = await runtime.attach();
 const readme = await workspace.getResource("/notes/readme.md");
 await readme!.requireAdapter(Markdown).outline();                         // ["Notes", "Today"]
@@ -781,7 +780,7 @@ sequenceDiagram
 ```
 
 - `ctx.commands.call` reaches any command of the app runtime and activates its fragment when
-  needed (#169). Who may call which command, beyond the principal's role, is the command model's
+  needed (#734). Who may call which command, beyond the principal's role, is the command model's
   (ADR commands-exposures-and-agents); a per-fragment allow-list for command calls is not
   specified (**open**).
 - A command whose contribution an upgrade removed fails with `ContributionRemoved` and unregisters
@@ -797,9 +796,9 @@ where files' `FileContent` is a proxy over commands (§3.6).
 ### 8.4 A call into a fragment instance
 
 `ctx.call(method, ...args)` reaches only the fragment's own instance, `<app runtime>/<fragment id>`
-(#169 refuses it for a fragment whose `placement` is `process`). The host owns the link: made on
+(#734's context refuses it for a fragment whose `placement` is `process`). The host owns the link: made on
 the first call, dropped after any error and made again on the next call, never stored (#719
-point 5). Every call carries the envelope `{ principal, appRuntime, role }` (#722 point 3); #169
+point 5). Every call carries the envelope `{ principal, appRuntime, role }` (#722 point 3); #734's code
 has no identity yet, so its `InstanceLink.call(method, args)` carries none (**planned**, #740).
 
 ```mermaid
@@ -827,9 +826,9 @@ sequenceDiagram
 
 ### 8.5 Events back to the client
 
-`ctx.events.emit(type, payload)` reaches listeners in the app runtime (#169). Attached clients get
+`ctx.events.emit(type, payload)` reaches listeners in the app runtime (#734). Attached clients get
 events over the hibernatable WebSocket (#719 point 8; **planned** #735, #739). In the scenario a
-`resource-changed` event dropped cached adapters; #169's `Adaptable` instead drops an adapter when
+`resource-changed` event dropped cached adapters; `workspace.core`'s `Adaptable` now drops an adapter when
 its token's registration changes (`revisionOf`), and content changes reach clients as events.
 **Open:** the event types the platform defines (`resource-changed`, workspace deltas) and their
 batching (#703 Q15's "single delta stream" was the walkthrough's; not decided).
@@ -899,7 +898,7 @@ After it:
 
 **Sleep.** The runtime evicts the idle app runtime; its in-memory state goes (Workspace,
 registrations, links) and its storage stays. Each fragment instance sleeps on its own and keeps its
-storage. #169's `sleep()` drops the in-memory state; the next request wakes it as in §7, and the
+storage. `AppRuntime.sleep()` drops the in-memory state; the next request wakes it as in §7, and the
 tasks counter is read back from the instance.
 
 **Upgrade** is a transition, not a state: the user accepts a newer application or fragment
@@ -911,7 +910,7 @@ point 6). Instances migrate their data on their next activation.
 activated again, the stored snapshot still names it:
 
 ```ts
-// in progress (#169): the stand-in finds no real factory after activation
+// merged (#734): the stand-in finds no real factory after activation
 const folder = project.requireAdapter(Folder);   // still a stand-in from the old snapshot
 await folder.list();                             // throws ContributionRemoved("org.statewalker.fragment-files",
                                                  //   "org.statewalker.fragment-files/Folder")
@@ -919,7 +918,7 @@ project.getAdapter(Folder);                      // null from now on: the stand-
 // and the stored snapshot drops the entry (#refreshSnapshot)
 ```
 
-In #169 the refresh runs after every activation, not only the first after an upgrade. Whether
+In #734's code the refresh runs after every activation, not only the first after an upgrade. Whether
 tasks, which `requires` files `^0.4.0`, may be resolved against files 0.5.0 is the resolver's
 range check (it would fail with `conflict`).
 
@@ -932,7 +931,7 @@ markdown is refused while tasks requires it; once tasks is removed, `WorkspaceTa
 again and markdown keeps working.
 
 On deactivation the context undoes every registration and runs the cleanup; its contributions
-become stand-ins again (#169, `deactivate`). **Open:** what happens to a removed fragment's
+become stand-ins again (#734, `deactivate`). **Open:** what happens to a removed fragment's
 instance and its storage within a live app runtime (the kernel's `remove(…, { withData })` calls
 the host's `removeData` today; #741 names only the app runtime's removal).
 
@@ -954,8 +953,8 @@ the host's `removeData` today; #741 names only the app runtime's removal).
 | Package | Repository and folder | Exists today | Published | Role in the sketch |
 |---|---|---|---|---|
 | `@statewalker/kernel.core` | [statewalker-platform `packages/kernel.core`](https://github.com/statewalker/statewalker-platform/tree/main/packages/kernel.core) | yes: manifests, features, resolver, runtime configuration (#167) | no, private; publishing the kernel family is [#644](https://github.com/statewalker/statewalker-root/issues/644) | catalog, resolution, `createAppRuntime`, the stored document |
-| `@statewalker/kernel.core/runtime` (entry) | [branch `claude/app-runtime-in-process-734`, `packages/kernel.core/src/runtime.ts`](https://github.com/statewalker/statewalker-platform/tree/claude/app-runtime-in-process-734/packages/kernel.core/src) | in progress: [statewalker-platform#169](https://github.com/statewalker/statewalker-platform/pull/169) for [#734](https://github.com/statewalker/statewalker-root/issues/734) | no | `AppRuntime`, `FragmentContext`, stand-ins, `ContributionRemoved` |
-| `@statewalker/workspace.core` | [statewalker-platform `packages/workspace.core`](https://github.com/statewalker/statewalker-platform/tree/main/packages/workspace.core) | yes; id-named tokens in progress (#169) | yes, 0.9.0 | Workspace, Project, Resource, `AdaptersRegistry` |
+| `@statewalker/kernel.core/runtime` (entry) | [statewalker-platform `packages/kernel.core/src/runtime.ts`](https://github.com/statewalker/statewalker-platform/blob/main/packages/kernel.core/src/runtime.ts) | yes: [statewalker-platform#169](https://github.com/statewalker/statewalker-platform/pull/169) for [#734](https://github.com/statewalker/statewalker-root/issues/734) | no, private (#644) | `AppRuntime`, `FragmentContext`, stand-ins, `ContributionRemoved` |
+| `@statewalker/workspace.core` | [statewalker-platform `packages/workspace.core`](https://github.com/statewalker/statewalker-platform/tree/main/packages/workspace.core) | yes; id-named tokens merged (#734), not yet released | yes, 0.9.0 | Workspace, Project, Resource, `AdaptersRegistry` |
 | `@statewalker/system.workspace` | statewalker-platform `fragments/system.workspace` | no: decided as a name (#703 Q14), library or fragment split open (#703 Q16) | no | the platform's workspace and its `*-adapters` points |
 | `@statewalker/system.commands`, `system.security`, `system.settings`, `system.l10n`, `system.profile`, `system.agents`, `system.tasks` | [statewalker-platform `fragments/`](https://github.com/statewalker/statewalker-platform/tree/main/fragments) | yes | no, private | the core fragments the workspace fronts |
 | `@statewalker/client.core` | [statewalker-platform `packages/client.core`](https://github.com/statewalker/statewalker-platform/tree/main/packages/client.core) | yes (`installClient` singleton) | no, private | becomes per-fragment client contexts ([#739](https://github.com/statewalker/statewalker-root/issues/739)) |
@@ -965,7 +964,7 @@ the host's `removeData` today; #741 names only the app runtime's removal).
 | `@statewalker/files.core` | [statewalker-platform `packages/files.core`](https://github.com/statewalker/statewalker-platform/tree/main/packages/files.core) | yes | no; publishing is [#626](https://github.com/statewalker/statewalker-root/issues/626) | the resource model under the porcelain (mounts, mount types; #703 Q11) |
 | `@statewalker/fragment-files` | today [statewalker-platform `apps/files/fragments/files`](https://github.com/statewalker/statewalker-platform/tree/main/apps/files/fragments/files) (a folder, no package); planned repository `statewalker-fragment-files` ([#631](https://github.com/statewalker/statewalker-root/issues/631)) | as a folder | no | `FileContent`, `Folder`, file commands |
 | `@statewalker/fragment-markdown` | today [statewalker-platform `apps/files/fragments/markdown`](https://github.com/statewalker/statewalker-platform/tree/main/apps/files/fragments/markdown); moves in [#632](https://github.com/statewalker/statewalker-root/issues/632) | as a folder | no | `Markdown` on `*.md` |
-| `@statewalker/fragment-tasks` | none | no: this sketch and #169's test fixture only; no ticket | no | `ProjectTasks`, `WorkspaceTasks`, its instance |
+| `@statewalker/fragment-tasks` | none | no: this sketch and #734's test fixture only; no ticket | no | `ProjectTasks`, `WorkspaceTasks`, its instance |
 | `@statewalker/webrun-files` | [webrun-files `packages/webrun-files`](https://github.com/statewalker/webrun-files/tree/main/packages/webrun-files) | yes | yes, 0.12.0 | `FilesApi`, `readText`, `writeText` |
 | `@statewalker/webrun-files-composite` | [webrun-files `packages/webrun-files-composite`](https://github.com/statewalker/webrun-files/tree/main/packages/webrun-files-composite) | yes | yes, 0.12.0 | `GuardedFilesApi`, `FilteredFilesApi` for path rules |
 | `@statewalker/webrun-files-mem` | [webrun-files `packages/webrun-files-mem`](https://github.com/statewalker/webrun-files/tree/main/packages/webrun-files-mem) | yes | yes, 0.12.0 | in-memory files in the seam-1 harness |
@@ -981,7 +980,7 @@ in their own `statewalker-fragment-<name>` repositories, applications as `{name}
 How an application's `feature.jsonc` is packaged (an `apps/<name>` package, a catalog entry) is
 **open** (#712).
 
-## 14. What is decided, in progress and open
+## 14. What is decided, merged, in progress and open
 
 **Decided** (ADR [app-runtimes-and-fragment-instances](../adr/2026-12-11-app-runtimes-and-fragment-instances.md)
 and the grillings it rests on):
@@ -1006,9 +1005,12 @@ and the grillings it rests on):
 **Merged:** the runtime configuration, `feature.jsonc`, `resolveRuntime`, `createAppRuntime`, and
 the install records in `resolved` (#733, statewalker-platform#167).
 
-**In progress** (statewalker-platform#169 for #734, not merged): `AppRuntime` with wake, sleep,
-per-fragment contexts, stand-ins, `ContributionRemoved`, setting precedence; id-named adapter tokens
-in `workspace.core`.
+Also **merged** (#734, statewalker-platform#169): `AppRuntime` with wake, sleep, per-fragment
+contexts, stand-ins, `ContributionRemoved`, setting precedence; id-named adapter tokens in
+`workspace.core`.
+
+**In progress:** none in code when this note was written. #735 was unblocked by #734's merge and
+not yet claimed.
 
 **Planned:** `serveFragment` and the CellB Node tracer (#735); every server half moved (#736);
 workerd (#737); CellB browser and Bun (#738); client attach (#739); identity and access (#740);
@@ -1019,7 +1021,7 @@ lifecycle operations (#741); Cloudflare (#742); the CellB route (cellb.dev#443).
 | Open point | Where |
 |---|---|
 | How manifests declare the snapshot's `commands` and `adapters`, and the adapter condition language (MIME type, nature, priority) | #734; #705 on map #699 |
-| The adapter token mechanism: #169's class with `adapterId`, or D2's `shared-adapters` token; `null` or `undefined` for "not applicable" | #703 (D2), #169's review |
+| The adapter token mechanism: #734's class with `adapterId`, or D2's `shared-adapters` token; `null` or `undefined` for "not applicable" | #703 (D2) |
 | Whether the porcelain's code lives in `system.workspace` or in a library it wraps; D1–D7 | #703 (Q16, D1–D7) |
 | Package names and layout (the proposed naming ADR) | #712 |
 | `serveFragment`'s package, signature, and how the envelope reaches a method | #735 |
