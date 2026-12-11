@@ -148,14 +148,15 @@ _Avoid_: session (agent and login sessions), environment, runtime on its own (th
 
 **Runtime configuration**: the stored, serialized form of an app runtime, like a `.code-workspace`
 file: one JSON document holding the application reference, the user's **overlay** (features and
-fragments added or excluded, mounts, project roots, settings, l10n; secrets only as `vault:`
+fragments added or excluded, mounts, project roots, app-runtime settings, l10n; secrets only as `vault:`
 references) and the host-written **resolved** section (the flattened fragments with exact versions,
 placement and contribution snapshots).
 _Avoid_: config file, manifest (a fragment's).
 
 **Host**: a place where app runtimes and their fragment instances run: the browser (CellB), a
 server (CellD or workerd), or the cloud (Cloudflare Workers). It holds a **catalog** of the fragment
-versions available there; an app runtime's fragments resolve against it on activation.
+and feature versions available there; an app runtime's fragments are resolved against it at create,
+upgrade and install, and the result is stored in its runtime configuration's `resolved` section.
 _Avoid_: runtime (the software, not the place), target.
 
 **Surface**: a piece of UI described by an A2UI message stream, usually from outside the client
