@@ -85,6 +85,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [porcelain-runtime-consolidation](research/porcelain-runtime-consolidation.md): Do resource views need adapters? How do typed tokens compare with shared-adapters and class keys? How do the hosted (workerd/CellB) and the IDE-style (backbone `init(ctx)`) models become one architecture? (#703)
 - [do-topology-runtime-support](research/do-topology-runtime-support.md): What do workerd and CellB offer for many Durable Objects of one class, and for calls between them? (#716)
 - [configuration-and-session-prior-art](research/configuration-and-session-prior-art.md): How do VS Code, Che, Theia Cloud, JetBrains and Cloudflare Agents keep a workspace configuration and run it as a session? (#717)
+- [do-active-runtime-prototypes](research/do-active-runtime-prototypes.md): Can a runtime configuration DO reactivate its fragments on wake, eagerly, through lazy proxies or as facets, on workerd and CellB? (#720)
 
 ## Other knowledge
 
