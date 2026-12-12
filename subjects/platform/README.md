@@ -89,6 +89,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [do-active-runtime-prototypes](research/do-active-runtime-prototypes.md): Can a runtime configuration DO reactivate its fragments on wake, eagerly, through lazy proxies or as facets, on workerd and CellB? (#720)
 - [app-runtime-scenario](research/app-runtime-scenario.md): A runnable simulation of an app runtime that builds a workspace and gives itself to three fragments, which declare and use each other's adapters. (#715, #703)
 - [app-sketch](research/app-sketch.md): How does one application (Notes: files, markdown, todos) run on the platform end to end: declare, publish, create an app runtime, attach, wake, use, install, sleep, upgrade, remove, export? What is decided, in progress and open? (#732)
+- [platform-model-spike](research/platform-model-spike.md): Can the platform model (profiles, applications, fragments, app runtimes, adaptable Workspace / Project / Resource, storages, A2UI UI) run as one small model on workerd and CellB? (spike #747)
 
 ## Other knowledge
 
