@@ -24,3 +24,4 @@ Notes of finished work, and notes replaced by a newer one, moved here unchanged 
 - [2026-12-03.215-spec-empty-fragment-platform-kernel-core](2026-12-03.215-spec-empty-fragment-platform-kernel-core.md): #215, Spec: the empty fragment platform (kernel, core fragments, shell, demos)
 - [2026-12-03.215-spec-empty-fragment-platform-kernel-core-2203](2026-12-03.215-spec-empty-fragment-platform-kernel-core-2203.md): #215, Spec: the empty fragment platform (kernel, core fragments, shell, demos)
 - [2026-12-04.215-spec-empty-fragment-platform-kernel-core](2026-12-04.215-spec-empty-fragment-platform-kernel-core.md): #215, Spec: the empty fragment platform (kernel, core fragments, shell, demos)
+- [2026-12-12.747-platform-model-spike](2026-12-12.747-platform-model-spike.md): #747, Spike: one platform model (adapters, fragments, app runtime, profile, storages, A2UI) as a working prototype
