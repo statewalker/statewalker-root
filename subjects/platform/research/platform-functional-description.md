@@ -750,7 +750,7 @@ Ordered by what the next steps need. T1–T3 come before N1.
 
 T4–T16 are taken when they block something, or alongside a step that touches the same code
 (for example T11 with N1's connection checks, T5 with N1's `CAPABILITY_DENIED`). Each step follows
-plan.md: a prototype on the platform as it is, an acceptance list (above), tests first, and a
+v1.1's plan: a prototype on the platform as it is, an acceptance list (above), tests first, and a
 decisions-and-lessons note added to the prototype's NOTES.md.
 
 ## 19. Deferred
