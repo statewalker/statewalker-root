@@ -5,4 +5,4 @@ The notes of work still in progress on this subject, one line per note, newest l
 ## Notes
 
 - [2026-12-04.245-migrate-shell-react-integration-views](2026-12-04.245-migrate-shell-react-integration-views.md): #245, Platform: migrate statewalker-shell-react's packages into packages-react/ and archive shell-react
-- [2026-12-14.747-platform-model-to-platform](2026-12-14.747-platform-model-to-platform.md): #747, Spike: one platform model (adapters, fragments, app runtime, profile, storages, A2UI) as a working prototype
+- [2026-12-14.747-platform-model-to-platform-2314](2026-12-14.747-platform-model-to-platform-2314.md): #747, Spike: one platform model (adapters, fragments, app runtime, profile, storages, A2UI) as a working prototype

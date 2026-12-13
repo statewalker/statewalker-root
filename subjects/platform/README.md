@@ -90,6 +90,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [app-runtime-scenario](research/app-runtime-scenario.md): A runnable simulation of an app runtime that builds a workspace and gives itself to three fragments, which declare and use each other's adapters. (#715, #703)
 - [app-sketch](research/app-sketch.md): How does one application (Notes: files, markdown, todos) run on the platform end to end: declare, publish, create an app runtime, attach, wake, use, install, sleep, upgrade, remove, export? What is decided, in progress and open? (#732)
 - [platform-model-spike](research/platform-model-spike.md): Can the platform model (profiles, applications, fragments, app runtimes, adaptable Workspace / Project / Resource, storages, A2UI UI) run as one small model on workerd and CellB? (spike #747)
+- [platform-functional-description](research/platform-functional-description.md): What the platform does, consolidated from spec v1.1 and the #747 prototype: each rule marked built, to fix (T1–T16), next (N0–N3, now built) or deferred, with acceptance criteria and open questions (#747)
 
 ## Other knowledge
 
