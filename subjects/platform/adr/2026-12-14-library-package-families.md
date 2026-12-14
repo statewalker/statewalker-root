@@ -15,9 +15,11 @@ The rule so far was `@statewalker/{domain}.{aspect}[.{modifier}]` (`kernel.core`
 `fragment.<name>`), and the infrastructure libraries by a family prefix (`webrun-*`, `shared-*`,
 `vcs-*`). The split of the prototype ([prototype-is-the-platform](2026-12-14-prototype-is-the-platform.md))
 creates the platform's libraries anew, none of them published yet, so their names cost nothing to
-choose now. The human first considered putting the aspect first (`core.kernel`, `view.react.settings`),
-which scatters a feature's packages across the list, then proposed a family first, the domain
-second and the aspect last, which keeps them together.
+choose now. The human asked to put a `core` segment at the beginning of the names. The agent
+first read that as the aspect first (`core.kernel`, `view.react.settings`), which scatters a
+feature's packages across the list; the human then proposed `core.kernel`, `core.kernel.view`,
+`core.kernel.view-shadcn`, `core.a2ui.view-react`: a family first, the domain second and the
+aspect last, which keeps them together.
 
 ## Decision
 
@@ -41,7 +43,8 @@ second and the aspect last, which keeps them together.
    may share a domain: `system.l10n` is the fragment (manifest, contributions, its keys),
    `core.l10n` the code without fragment wiring.
 3. **Families in npm's flat namespace:** `core.*` platform libraries, `system.*` core fragments,
-   `fragment.*` our other fragments (all three from statewalker-platform). The infrastructure
+   `fragment.*` our other fragments (`core.*` and `system.*` from statewalker-platform, `fragment.*`
+   from statewalker-platform or a `statewalker-fragment-<name>` repository). The infrastructure
    families keep their hyphenated prefixes (`webrun-*`, `shared-*`, `vcs-*`, `httpeers-*`,
    `indexer-*`). Applications stay private (`apps/<name>`).
 4. **Folders:** the folder is the name without `@statewalker/`: `packages/core.kernel`,
@@ -54,8 +57,8 @@ second and the aspect last, which keeps them together.
    - packages that are not published are named by this grammar from now on: `access.core` becomes
      `core.access`, and the split continues with `core.kernel`;
    - a published package keeps its name until its next real release, which publishes it under the
-     new name and deprecates the old one, both through CI (never `npm publish` by hand); the first
-     publish of a new name follows `docs/process/README.md` §4;
+     new name and deprecates the old one, through CI; a new name's very first version is the one
+     publish `docs/process/README.md` §4 leaves to a human, every later one goes through CI;
    - packages the old line retires
      ([statewalker-root#760](https://github.com/statewalker/statewalker-root/issues/760)) are
      never renamed.
