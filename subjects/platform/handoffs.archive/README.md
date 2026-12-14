@@ -28,3 +28,4 @@ Notes of finished work, and notes replaced by a newer one, moved here unchanged 
 - [2026-12-13.747-platform-model-explorer-views](2026-12-13.747-platform-model-explorer-views.md): #747, Spike: one platform model (adapters, fragments, app runtime, profile, storages, A2UI) as a working prototype
 - [2026-12-14.747-platform-model-to-platform](2026-12-14.747-platform-model-to-platform.md): #747, Spike: one platform model (adapters, fragments, app runtime, profile, storages, A2UI) as a working prototype
 - [2026-12-14.747-platform-model-to-platform-2314](2026-12-14.747-platform-model-to-platform-2314.md): #747, Spike: one platform model (adapters, fragments, app runtime, profile, storages, A2UI) as a working prototype
+- [2026-12-14-0020.747-platform-model-languages](2026-12-14-0020.747-platform-model-languages.md): #747, Spike: one platform model (adapters, fragments, app runtime, profile, storages, A2UI) as a working prototype
