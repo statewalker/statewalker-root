@@ -76,3 +76,8 @@ moves onto statewalker-platform's `main` in its folder, as it is (its README no 
 merge gate, with CI running its checks on the four hosts. Each module then moves out into its own
 package (or fragment) in its own pull request, one at a time, the platform running green after
 each. Nothing is split while it lands.
+
+**Where it landed (2026-12-14):** at the human's request ("Move the prototype in apps") it landed as
+`apps/platform-model/`, not `prototypes/platform-model/`: statewalker/statewalker-platform#181. It
+stays outside the pnpm workspace, with its own npm lockfile and Biome configuration, until its
+modules are split out.
