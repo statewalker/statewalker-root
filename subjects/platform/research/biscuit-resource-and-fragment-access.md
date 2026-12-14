@@ -170,7 +170,7 @@ user (or team), `role(p, r)` comes from the access list, `fragment(f)` is the ac
 
 | Resource | Request facts | Stored facts (overlay, `.project/access.json`, manifest) | Rule shape | Where it runs |
 |---|---|---|---|---|
-| **File** | `operation("read"\|"write"\|"list"\|"remove"\|"mkdir"\|"move"\|"copy")`, `path("/notes/a.md")`, `project("notes")` | `path_rule(subject, prefix, "read"\|"write"\|"hidden")` with subject a principal or a role | `hidden($p) <- path($p), principal($u), path_rule($u, $x, "hidden"), $p.starts_with($x);` then `deny if hidden($p);` before the `allow` | storage layer: `FilteredFilesApi` for hidden, `GuardedFilesApi` for read-only |
+| **File** | `operation("read"\|"write"\|"list"\|"remove"\|"mkdir"\|"move"\|"copy")`, `path("/notes/a.md")`, `project("notes")` | `path_rule(subject, prefix, "read"\|"write"\|"hidden")` with subject a principal or a role | `hidden($p) <- path($p), principal($u), path_rule($u, $x, "hidden"), $p == $x || $p.starts_with($x + "/");` (bounded at `/`, so `/notes/priv` does not hide `/notes/private.md`) then `deny if hidden($p);` before the `allow` | storage layer: `FilteredFilesApi` for hidden, `GuardedFilesApi` for read-only |
 | **Database** (a fragment instance's SQLite) | `operation("select"\|"insert"\|"update"\|"delete")`, `table("todos")`, optionally `row_owner(…)` | `table_rule(role, table, op)`; row predicates as data (`row_filter(role, table, column, value)`) | table-level: an `allow` per op; row-level: query the `row_filter` facts once and add them to the SQL `WHERE` | the instance, at its query layer |
 | **Key-value** (a fragment's kv) | `operation(…)`, `key_prefix(…)` | none by default: a fragment's kv is its own | a fragment reaches only its own instance; a rule is needed only if a kv is shared | instance |
 | **Secret** (vault) | `operation("unseal")`, `vault_key("s3/work")`, `fragment(f)` | `secret_use(fragment, vault_key)` from the manifest and consent | `allow if fragment($f), vault_key($k), secret_use($f, $k);` | runtime, before unsealing on a page's behalf |
@@ -265,7 +265,7 @@ principal cannot read.
 |---|---|---|
 | One authorization per entry | 3.9 ms for 100 entries, 34 ms for 1000 | simplest; too slow for listings |
 | One evaluation with N `entry(path)` facts, then a query | 1.3 ms for 100, 12 ms for 1000 | fails with `TooManyFacts` at 1000 under the default limits (1000 facts); needs raised limits |
-| **Compile once, filter in code:** query the principal's hidden prefixes once per request, filter with `startsWith` | 0.01 ms for 100, 0.1 ms for 1000 (after a ~0.1 ms query) | the predicate is what `FilteredFilesApi` takes (`PathFilter`) |
+| **Compile once, filter in code:** query the principal's hidden prefixes once per request, filter with a boundary-aware prefix test (`p === x \|\| p.startsWith(x + "/")`, as `newPathFilter` does) | 0.01 ms for 100, 0.1 ms for 1000 (after a ~0.1 ms query) | the predicate is what `FilteredFilesApi` takes (`PathFilter`) |
 | Push the filter into the store (a SQL `WHERE` from row filters, a search index's filter field) | not measured | the only way that keeps pagination and counts right |
 
 **What `webrun-files-composite` gives today:**
@@ -528,8 +528,9 @@ runtime's entry. They are not exclusive: B extends A, C extends B.
   is the intersection of the principal's rights and the fragment's ([§4](#4-how-a-fragments-own-rights-are-expressed)).
 - Inside one realm it is bookkeeping (it catches mistakes, it makes consent screens truthful); the
   same rules become the boundary when a fragment runs isolated.
-- Pros: one model for trusted and isolated fragments, as ADR code-kinds-and-trust wants ("one
-  security system"). Cons: every provider and binding needs the caller's id; rules to write and
+- Pros: one model for trusted and isolated fragments **(inference: ADR code-kinds-and-trust asks
+  that "agent sessions and sandboxes share one security system"; B extends that model to installed
+  fragments, which the ADR itself keeps in one trust class without per-call checks)**. Cons: every provider and binding needs the caller's id; rules to write and
   test for each resource kind.
 
 **Option C: B, with the caller carried in the token across isolates.**
@@ -576,7 +577,7 @@ cache.
 The runtime sets the principal in an async context for the duration of a call; the storage layer
 reads it. Pros: no API change for adapters. Cons: needs an async-context primitive on every
 runtime, which [ADR runtime-portability](../adr/2026-12-03-runtime-portability.md) allows only if
-every supported runtime offers it **(inference: not checked in
+every supported runtime offers it, or through a port with one adapter per runtime **(inference: not checked in
 [runtime-capabilities](runtime-capabilities.md), which does not list it)**; a context lost across an
 `await` boundary fails open unless the storage layer refuses calls without one.
 
@@ -628,7 +629,10 @@ it ran:
   `evaluate` with every entry as a fact and a `query` for the hidden ones (with `maxFacts` raised
   to 4N+100, then again with the default limits: 100 entries pass, 1000 fail with
   `TooManyFacts`); and the compiled form, one query for the hidden prefixes, then
-  `paths.filter(p => !prefixes.some(x => p.startsWith(x)))`.
+  `paths.filter(p => !prefixes.some(x => p.startsWith(x)))`. The benchmark's prefixes end with `/`
+  (`/notes/d3/`), so the plain prefix test is exact there; with rule prefixes stored without a
+  trailing slash, use the boundary-aware test of [§3](#3-the-facts-each-kind-of-resource-needs)
+  (`newPathFilter` in `webrun-files-composite` already is).
 - **A caller in a third-party block**: `thirdPartyRequest` on Alice's token, `thirdPartyBlock`
   signed by a separate "runtime" key with `caller_fragment("org.example.markdown"); check if
   operation("read-content");`, `appendThirdParty`; then four authorizations (read allowed, write
