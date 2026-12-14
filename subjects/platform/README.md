@@ -95,6 +95,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [app-sketch](research/app-sketch.md): How does one application (Notes: files, markdown, todos) run on the platform end to end: declare, publish, create an app runtime, attach, wake, use, install, sleep, upgrade, remove, export? What is decided, in progress and open? (#732)
 - [platform-model-spike](research/platform-model-spike.md): Can the platform model (profiles, applications, fragments, app runtimes, adaptable Workspace / Project / Resource, storages, A2UI UI) run as one small model on workerd and CellB? (spike #747)
 - [platform-functional-description](research/platform-functional-description.md): What the platform does, consolidated from spec v1.1 and the #747 prototype: each rule marked built, to fix (T1–T16), next (N0–N3, now built) or deferred, with acceptance criteria and open questions (#747)
+- [biscuit-resource-and-fragment-access](research/biscuit-resource-and-fragment-access.md): How can Biscuit tokens and their Datalog filter access to resources (files, databases, secrets, network) and calls between fragments, in `apps/platform-model`? Facts per resource, where checks run, carrying the caller, filtering listings, cost; options for #740 and #704 (#766)
 
 ## Other knowledge
 
