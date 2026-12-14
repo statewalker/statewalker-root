@@ -1,6 +1,6 @@
 # Platform naming and code layout
 
-**Status**: proposed, 2026-12-10. To be decided on
+**Status**: proposed, 2026-12-10; amended by [fragment-and-key-naming](2026-12-14-fragment-and-key-naming.md) (its rules 2 and 5 and its integration-fragment row: ids `org.statewalker.<name>`, packages `@statewalker/fragment.<name>`). To be decided on
 [Platform API review: decide package names and repository organization](https://github.com/statewalker/statewalker-root/issues/712),
 on the map [statewalker-root#699](https://github.com/statewalker/statewalker-root/issues/699). Built
 on [platform-package-naming](../research/platform-package-naming.md) (inventory, npm costs) and

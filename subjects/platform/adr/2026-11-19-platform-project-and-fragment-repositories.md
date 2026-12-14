@@ -1,6 +1,6 @@
 # statewalker-platform, and one repository per fragment
 
-**Status**: accepted, 2026-11-19. Decided in
+**Status**: accepted, 2026-11-19; amended by [fragment-and-key-naming](2026-12-14-fragment-and-key-naming.md) (non-core fragments are `org.statewalker.<name>`, packaged as `@statewalker/fragment.<name>`). Decided in
 [Where is the platform published, and under which name?](https://github.com/statewalker/statewalker-root/issues/118),
 on the map [statewalker-root#112](https://github.com/statewalker/statewalker-root/issues/112).
 

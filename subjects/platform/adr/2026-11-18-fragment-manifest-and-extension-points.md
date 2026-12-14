@@ -1,6 +1,6 @@
 # Fragment manifest: per-aspect files, extension points and a minimal kernel
 
-**Status**: accepted, 2026-11-18; amended by [kernel-and-core-fragments](2026-11-20-kernel-and-core-fragments.md) (core fragment ids use the reserved `system.` prefix, not reverse-domain) and by [fragment-lifecycle](2026-11-20-fragment-lifecycle.md) (no manifest namespace), and by [commands-exposures-and-agents](2026-11-21-commands-exposures-and-agents.md) (agent exposure is opt-in). Decided in
+**Status**: accepted, 2026-11-18; amended by [kernel-and-core-fragments](2026-11-20-kernel-and-core-fragments.md) (core fragment ids use the reserved `system.` prefix, not reverse-domain) and by [fragment-lifecycle](2026-11-20-fragment-lifecycle.md) (no manifest namespace), and by [commands-exposures-and-agents](2026-11-21-commands-exposures-and-agents.md) (agent exposure is opt-in), and by [fragment-and-key-naming](2026-12-14-fragment-and-key-naming.md) (every key a fragment declares is `<fragment id>/<local key>`, and the kernel refuses keys under another fragment's id). Decided in
 [Fragment manifest: which files declare server services and client contributions?](https://github.com/statewalker/statewalker-root/issues/114),
 on the map [statewalker-root#112](https://github.com/statewalker/statewalker-root/issues/112).
 It builds on [fragments-with-wrangler-server-halves](2026-11-17-fragments-with-wrangler-server-halves.md).
