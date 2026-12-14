@@ -1,6 +1,6 @@
 # statewalker-platform, and one repository per fragment
 
-**Status**: accepted, 2026-11-19; amended by [fragment-and-key-naming](2026-12-14-fragment-and-key-naming.md) (non-core fragments are `org.statewalker.<name>`, packaged as `@statewalker/fragment.<name>`, so the reserved package prefix is `fragment.`; files and s3 are core `system.*` fragments shipped with the platform, not in `statewalker-fragment-files`). Decided in
+**Status**: accepted, 2026-11-19; amended by [library-package-families](2026-12-14-library-package-families.md) (the libraries a fragment wraps are `@statewalker/core.{domain}[.{aspect}]`: `core.files`, `core.files.browser`, `core.files.view-react`); amended by [fragment-and-key-naming](2026-12-14-fragment-and-key-naming.md) (non-core fragments are `org.statewalker.<name>`, packaged as `@statewalker/fragment.<name>`, so the reserved package prefix is `fragment.`; files and s3 are core `system.*` fragments shipped with the platform, not in `statewalker-fragment-files`). Decided in
 [Where is the platform published, and under which name?](https://github.com/statewalker/statewalker-root/issues/118),
 on the map [statewalker-root#112](https://github.com/statewalker/statewalker-root/issues/112).
 
@@ -34,7 +34,7 @@ A fragment's client half depends on the platform's client API. Fragments must th
 
    **Amended 2026-12-08** ([#622](https://github.com/statewalker/statewalker-root/issues/622), spec [#621](https://github.com/statewalker/statewalker-root/issues/621)):
    - fragment ids stay `org.statewalker.fragment-<name>`, and a fragment's package stays `@statewalker/fragment-<name>`;
-   - the libraries a fragment wraps keep the `{domain}.{aspect}` rule of the root `CLAUDE.md` (`@statewalker/files.core`, `files.browser`, `files.view.react`), so a fragment package is the only one named `fragment-*`;
+   - the libraries a fragment wraps keep the `{domain}.{aspect}` rule of the root `CLAUDE.md` (`@statewalker/files.core`, `files.browser`, `files.view.react`), so a fragment package is the only one named `fragment-*` (now `core.{domain}[.{aspect}]`: see the Status line);
    - the fragments that extend the files fragment (the editors: text, markdown, image viewer; the storages: S3) share **one repository** instead of one each. It releases each fragment on its own through changesets, so the "release on their own schedules" argument below still holds. `statewalker-fragment-files` keeps its own repository, because the others depend on its points;
    - `mime.core`, `explorer.core` (statewalker-platform) and `file-mounts.core`, `file-panels.core` (sandclaw) fold into one new library, `@statewalker/files.core`. The old packages are deprecated on npm once `files.core` is published.
 
