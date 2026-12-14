@@ -18,7 +18,23 @@ The code is on the statewalker-fsm branches
 (B) and
 [`proto/780-micro-benchmarks`](https://github.com/statewalker/statewalker-fsm/tree/proto/780-micro-benchmarks)
 (A and C, raw results included). Statements marked **(inference)** are this note's reasoning, not a
-measurement.
+measurement. Issue and pull request numbers below #300 (#227, #243, #270, …) are statewalker-fsm's;
+#594 and #780 are statewalker-root's.
+
+**The baseline is older than today's `main`.** The prototypes ran against `main` at 6c3e74a. While
+they ran, statewalker-fsm merged the decisions that §5 discusses:
+- #270: runs commit every 10,000 entries;
+- #281: #243, run layout 2;
+- #278: #227, content streams in extents;
+- #288: #265, `run.json` written only when it changes beyond its stamp;
+- #284: #247, a summary of ended instances per run commit;
+- #286: #246, open visits per run commit;
+- #282: #227 B, run layout 3, a large write logged by reference and stored once.
+
+The "main" columns below are therefore `main` before these merges. Where a merge changes a
+conclusion, this note says so. The biggest change: with #282, `main` already stores the sweep's
+10 × 16 MiB data in 176 MB, the same as git-only. Most of git-only's one measured gain is already
+on `main`.
 
 ## Question
 
@@ -26,8 +42,8 @@ Today a run is a working folder plus git (decided on
 [#594](https://github.com/statewalker/statewalker-root/issues/594)). The working folder holds the
 log chunks, appended one entry at a time, the snapshots and `run.json`, rewritten at each leaf
 entry, and the data files that handlers write. A **run commit** happens at significant events
-(start, edit, ask and answer, cancel, end) or once the log timeout passes (60 s by default:
-`history/history.ts:254`, `:594`–`:770`).
+(start, edit, ask and answer, cancel, end), or once the log timeout passes (60 s by default:
+`history/history.ts:254`, `:594`–`:770`). Since #270 a run also commits every 10,000 entries.
 
 The question: drop the working folder entirely.
 - A `FilesApi` writes straight into git blobs and a staging overlay.
@@ -39,7 +55,7 @@ decisions already taken on statewalker-fsm #243, #246/#247, #227 and #265?
 
 ## Short answer
 
-**It works, but do not adopt it as the run's storage model. Adopt one part of it.**
+**It works, but do not adopt it as the run's storage model.**
 
 - Prototype B passed every Node conformance scenario's own checks with nothing on disk but `.git`.
   That covers restore at a stamp, history pages, the explorer and debugger reads, `file:/` and
@@ -54,15 +70,18 @@ decisions already taken on statewalker-fsm #243, #246/#247, #227 and #265?
   on a 4 KiB-block disk.
 - webrun-vcs cannot write packs directly, and it packs only in `vcs-store-files`. A repack of 700k
   objects takes 6–12 minutes on Node and hours on OPFS.
-- It wins on one thing: **file content is stored once.** For 10 data files of 16 MiB it stored
-  176 MB against 496 MB, and 10 MB against 30 MB for 10 × 1 MiB.
+- It won on one thing against the old baseline: **file content stored once.** For 10 data files
+  of 16 MiB it stored 176 MB against 496 MB. Since #282, `main` stores the same point in 176 MB.
+  - The sweep's ten files share one content, so they share one object.
+  - For distinct files `main` still keeps two copies: the working copy and the object. Git-only
+    keeps one.
+  - That last 2x → 1x was not measured. statewalker-fsm#274 (option C of #227) already tracks
+    sharing the two copies on the SQL store.
 
-The recommendation (option **2** in [Decision needed](#decision-needed)):
-- Keep the working folder for the log, the snapshots and `run.json`.
-- **Store the data files that handlers write content-addressed in the run's object store, once**,
-  with the working folder holding only a reference. This is #227 option B carried through: the
-  history entry already references the content, so the working copy can too.
-- File the webrun-vcs gaps below as tickets, so that a fuller move stays possible later.
+The recommendation is option **1** in [Decision needed](#decision-needed):
+- keep today's layout and its commit cadence;
+- let statewalker-fsm#274 remove the remaining second copy of large data files;
+- file the webrun-vcs gaps below as low-priority tickets, so a fuller move stays possible later.
 
 ## 1. Design
 
@@ -148,6 +167,8 @@ The two git-only variants:
 - `append` keeps a chunk open and rewrites it at each commit;
 - `close` closes every chunk at each commit.
 
+"main" is 6c3e74a, before #270 and #282: see the note at the top.
+
 | Point | main | git-only `append` | git-only `close` |
 |---|---|---|---|
 | **SCALE_BUDGETS**: stored / written | 15.2 MB / 24.9 MB | 358 MB / 387 MB | 476 MB / 496 MB |
@@ -157,7 +178,7 @@ The two git-only variants:
 | Width 1,000: stored / CPU | 3.2 MB / 8.4 s | 100 MB / 61.6 s | 99 MB / 61.4 s |
 | Depth 100: stored / CPU | 0.46 MB / 1.2 s | 2.2 MB / 5.0 s | 2.1 MB / 5.2 s |
 | Data, 10 × 1 MiB: stored | 30 MB | — | **10 MB** |
-| Data, 10 × 16 MiB (LFS): stored / CPU / peak heap | 496 MB / 9.5 s / 651 MB | — | **176 MB / 8.1 s / 440 MB** |
+| Data, 10 × 16 MiB (LFS): stored / CPU / peak heap | 496 MB / 9.5 s / 651 MB. **176 MB / 118 MB peak heap on `main` with #278 and #282** (#227's closing comment) | — | **176 MB / 8.1 s / 440 MB** |
 
 At the budget scale there are about 4,800 commits. B's peak heap partly comes from its own tree
 cache.
@@ -281,31 +302,32 @@ Two follow-ups for the engine itself, also unfiled:
 
 ## 5. Interaction with the approved decisions
 
+All four are merged on statewalker-fsm `main` (see the note at the top).
+
 | Decision | Under git-only |
 |---|---|
-| **#243**, relative zero-padded instance ids | Neutral to slightly simpler: smaller blobs, but the cost is in trees, not ids. Git-only would need fanned-out instance folders of 32–100 entries per tree. The configurable segment width from #243 could name those buckets (inference) |
-| **#246**, a per-run visit-checkpoint file, and **#247**, a run-level summary of ended instances, both written at each run commit | **Harder.** With a commit per step, each file becomes a new blob and its trees at every step, so it must be cheap and incremental, or written only every N commits. Under the recommended option they are unchanged |
-| **#227 B**, large write content by reference, stored once as an LFS object | **Unnecessary under git-only**: content is a blob stored once, and the entry can reference the blob id. Under the recommended option, B is the first half: the history entry references the object, and the working folder's copy becomes a reference too. Storage drops from 2x to 1x (B measured 176 MB against 496 MB for 160 MiB). It goes behind the same codec module, as a further layout version |
-| **#265**, `run.json` rewritten at every checkpoint | **Still needed, more so.** Git deduplicates identical blobs, but `run.json` carries the stamp, so it changes at every step: one blob and its root tree per commit. Moving `pinned` out of it shrinks that blob. Under the recommended option, unchanged |
+| **#243**, relative zero-padded instance ids (#281, layout 2) | Neutral to slightly simpler: smaller blobs, but the cost is in trees, not ids. Git-only would need fanned-out instance folders of 32–100 entries per tree. The configurable segment width from #243 could name those buckets (inference) |
+| **#246**, open visits per run commit (#286), and **#247**, a summary of ended instances per run commit (#284) | **Harder.** Each is a new file per run commit (`history/visit-checkpoints.ts`, `history/ended-instances.ts`). With a commit per step, that is a new blob and a new tree entry at every step: the same quadratic growth of a folder that the `close` variant measured. It would need fan-out, or a file written only every N commits. Under the recommendation, unchanged |
+| **#227 B**, large write content by reference, stored once as the run's object (#282, layout 3) | **Unnecessary under git-only**: content is a blob stored once, and the entry can reference the blob id. On `main` it already brings the stored copies down to two for distinct content (the working copy and the object). The one left is #274's subject |
+| **#265**, `run.json` written only when it changes beyond its stamp (#288) | **Simpler.** Git deduplicates identical blobs, and with #288 `run.json` rarely changes, so most commits would add no `run.json` blob. Git-only adds nothing here |
 
 ## Decision needed
 
 These are for the human, on [#780](https://github.com/statewalker/statewalker-root/issues/780).
 They touch stored formats and the run layout.
 
-1. **Not adopted.** Keep the working folder and the run-commit cadence. File the webrun-vcs
-   candidates as low-priority tickets.
-2. **Adopt in part (recommended).** Keep the working folder for the log, the snapshots and
-   `run.json`, and the commit cadence. **Data files written through `ctx.files` are stored once,
-   content-addressed in the run's object store** (an LFS object, or a blob below the threshold),
-   with the working folder holding a reference. This is #227 B's reference applied to the working
-   copy:
-   - one format module, behind a layout version;
-   - readers for both forms;
-   - it measured 3x less storage for large data files and no cost elsewhere.
-
-   File webrun-vcs tickets 2, 3 and 4 as the building blocks (an overlay FilesApi, `editTree`,
-   size-aware writes).
+1. **Not adopted (recommended).** Keep the working folder and the run-commit cadence. statewalker-fsm#274
+   removes the remaining second copy of large data files. File the webrun-vcs candidates as low-priority
+   tickets.
+2. **Adopt in part.** Keep the working folder for the log, the snapshots and `run.json`, and the
+   commit cadence. The working copy of a large data file that handlers write becomes a reference
+   to the run's object, on every store.
+   - This brings distinct content from two copies to one. The gain was not measured, since the
+     sweep's files share one content.
+   - It needs run layout 4: one format module, and readers for every layout.
+   - It overlaps statewalker-fsm#274, which does the same on the SQL store without a format change.
+   - File webrun-vcs tickets 2, 3 and 4 as the building blocks (an overlay FilesApi, `editTree`,
+     size-aware writes).
 3. **Adopt fully, later.** Git-only, with the entry in the commit, fanned-out trees and a pack per
    commit. This needs webrun-vcs tickets 1–4 and 6 first, a rewrite of the run layout, an
    alternatives change and new tests. Even with all of them it measured 6–7x the CPU and 66x the
