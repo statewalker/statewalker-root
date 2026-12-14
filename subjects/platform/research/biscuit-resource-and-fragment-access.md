@@ -323,7 +323,10 @@ evaluations and one `authorize`: about 2.7 ms, of which 2.6 ms is the two synchr
 **Limits.** `webrun-biscuit` defaults to 1000 facts, 100 iterations and 1 s
 (`DEFAULT_LIMITS`, `src/datalog.ts`). Its README notes that the reference's default time is 1 ms,
 too tight for a cold JavaScript engine, and that "a caller exposed to untrusted tokens should lower
-it deliberately". **(inference)** For the platform: the request's own facts are small and trusted,
+it deliberately". The reference (biscuit-rust 7.0.0) defaults to 1000 facts, 100 iterations, 1 ms
+and 1000 steps, and the specification recommends deserialization limits on token size and blocks
+([§9](#9-how-comparable-systems-do-it)); `webrun-biscuit` has neither steps nor deserialization
+limits. **(inference)** For the platform: the request's own facts are small and trusted,
 the token's blocks are untrusted; a per-request limit around 10 ms keeps a hostile token from
 costing more than a request, and batched listings need a fact limit sized to the batch (or the
 compiled approach, which needs none).
@@ -357,7 +360,145 @@ From the specification and the library ([§9](#9-how-comparable-systems-do-it) f
 
 ## 9. How comparable systems do it
 
-_(filled from primary sources: see below)_
+Only GitHub was reachable from this session, so the websites' own source repositories stand in for
+the sites (pinned below); the papers themselves are listed in [§12](#12-sources-not-reached).
+`SPEC` is <https://github.com/eclipse-biscuit/biscuit/blob/main/SPECIFICATIONS.md> (last changed
+`b6436d1`, 2026-12-08); `WEB` is <https://github.com/eclipse-biscuit/website/blob/main> (`c1d124f`,
+the source of biscuitsec.org and doc.biscuitsec.org).
+
+### Biscuit itself
+
+- **Semantics.** Datalog without negation, evaluated to a fixpoint (SPEC#semantics). "If any of the
+  checks fails, the entire verification fails"; `allow if` / `deny if` "can only be defined in the
+  authorizer", are "tested one by one, after all of the checks have succeeded. If one of them
+  succeeds, we stop there", and with none matching verification fails (SPEC#allowdeny-policies,
+  SPEC#authorizing). So deny-overrides is a matter of placing `deny if` first; default deny is built
+  in.
+- **Scopes.** "by default, a block's rules and checks can only apply on facts created in the
+  authority, in the current block or in the authorizer. Rules, checks and policies defined in the
+  authorizer can only apply on facts created in the authority or in the authorizer"; the worked
+  example shows a `right("file2", "read")` added in an attenuation block failing the authorizer's
+  check (SPEC#scopes). A derived fact's origin is the union of its inputs', and only facts whose
+  origin is a subset of the trusted origins match (SPEC#scope-annotations). `trusting previous` is
+  ignored in the authorizer; `trusting ed25519/<key>` selects blocks with an external signature by
+  that key.
+- **Third-party blocks.** Signed by a party that never holds the token; the request carries the
+  previous signature "to make sure that a third-party block can only be used for a specific biscuit
+  token"; Datalog v3.2+ (SPEC#appending-a-third-party-block). The motivating example is a group
+  service vouching `member("pink-floyd-fans")` so that "the verifying party does not need to contact
+  the group service at all" (WEB/content/blog/third-party-blocks-why-how-when-who.md). v3.2 and v3.3
+  each broke third-party compatibility to fix a security issue (WEB/content/blog/biscuit-3-3.md).
+- **Revocation.** A block's revocation id is its serialized signature, plus the other form of ECDSA
+  signatures since 2026-12-08 (SPEC#revocation-identifiers); "The biscuit spec _does not mandate_ how
+  to publish revocation ids" (WEB/content/docs/guides/revocation.md).
+- **Limits.** biscuit-rust 7.0.0's `RunLimits::default()` is `max_facts` 1000, `max_iterations` 100,
+  `max_time` 1 ms and, new in 7.0.0, `max_steps` 1000
+  (<https://github.com/eclipse-biscuit/biscuit-rust/blob/main/biscuit-auth/src/datalog/mod.rs>). The
+  spec now defines a deterministic **step limit** whose counter "is shared by everything the
+  authorizer evaluates over its lifetime … It is not reset between calls" (SPEC#step-limit), and
+  encourages deserialization limits on token size, block count and per-block contents
+  (SPEC#deserialization-limits). `webrun-biscuit` 0.3.1 has no step limit and no deserialization
+  limits **(inference from `RunLimits` in `src/datalog.ts`)**.
+- **Reuse.** biscuit-rust's advice: load an authorizer once, then "each time a token must be checked,
+  clone the authorizer and load the token" (doc comment on `Authorizer::new`,
+  `biscuit-auth/src/token/authorizer.rs`). Snapshots store an authorizer's state for audit,
+  debugging and resuming elsewhere (WEB/content/blog/snapshots.md). The official performance recipe:
+  the whole process "usually clocks in at around one millisecond", "signature verification is where
+  most of the time is spent", and regular expressions are "the worst offender"
+  (WEB/docs/src/recipes/authorization-performance.md). The measurements of [§7](#7-cost-caching-and-limits)
+  agree on verification.
+- **Patterns.** RBAC loads `role` and `user_roles` from the database and derives `right(…)`; "We
+  actually need to use both: a SQL query to load only the data we need … And we load them in
+  Datalog because we can encode more complex rules" (WEB/docs/src/recipes/role-based-access-control.md).
+  Path prefixes use `starts_with` (WEB/docs/src/reference/datalog.md). Service-to-service delegation
+  attenuates the token at each hop, so that "a service should not be able to query more trusted
+  services" (WEB/content/docs/guides/microservices.md); per-request attenuation narrows a long-lived
+  token to one operation and resource before each request
+  (WEB/docs/src/recipes/per-request-attenuation.md).
+- **No list filtering.** The docs have no pattern for filtering lists or generating SQL, and the
+  spec has no partial evaluation **(inference from their absence in SPEC and WEB)**. The closest is
+  "could be filtered by limiting it to facts related to the current ressource"
+  (WEB/docs/src/getting-started/authorization-policies.md). That gap is what [§6](#6-listings-search-and-derived-data)
+  fills by hand.
+
+### Zanzibar-style relations (SpiceDB, OpenFGA)
+
+Relations are stored as tuples and evaluated by a central service; Biscuit carries rights in the
+token and evaluates locally. What the relation systems add:
+
+- **Consistency.** The "new enemy" problem: "ACL checks must respect the order in which users modify
+  ACLs and object contents" (the paper's §2.2 as quoted in
+  <https://github.com/authzed/docs/blob/main/app/spicedb/concepts/zanzibar/page.mdx>); SpiceDB's
+  ZedTokens are "its version of Zookies"
+  (<https://github.com/authzed/docs/blob/main/app/spicedb/concepts/consistency/page.mdx>).
+  **(inference)** The platform meets the same problem when a path rule changes while a request runs
+  or a compiled predicate is cached: a cache keyed by the overlay's version is the local equivalent.
+- **Lists.** OpenFGA implements Zanzibar's Write, Read, Check, Expand and Watch, plus "ListObjects
+  and ListUsers — reverse queries that aren't in the Zanzibar paper"
+  (<https://github.com/openfga/openfga.dev/blob/main/docs-site/learn/zanzibar.mdx>). SpiceDB advises
+  `LookupResources` and a SQL `WHERE id = ANY(...)` when a user reaches few resources ("less than
+  10,000"), and otherwise paging the database with `CheckBulkPermissions` at one revision
+  (<https://github.com/authzed/docs/blob/main/app/spicedb/modeling/protecting-a-list-endpoint/page.mdx>).
+  OpenFGA lists search-then-check, a local index fed by `/changes`, and list-then-search, with
+  ListObjects limited to 3 s and 1000 results by default
+  (<https://github.com/openfga/openfga.dev/blob/main/docs-site/interacting/search-with-permissions.mdx>).
+
+### Cedar
+
+- **Model.** A request is principal, action, resource and context; "If any `forbid` policy evaluates
+  to `true`, then the final result is `Deny`. Else, if any `permit` policy evaluates to `true` …
+  `Allow`. Otherwise … `Deny`": default deny, forbid overrides permit, skip on error
+  (<https://github.com/cedar-policy/cedar-docs/blob/main/docs/collections/_auth/authorization.md>).
+  Hierarchies (folders in folders) use the transitive, reflexive `in`
+  (`docs/collections/_policies/syntax-operators.md#operator-in`).
+- **Lists.** RFC 0095 (type-aware partial evaluation, "Accepted: TBD") answers "List all resources
+  that a given principal can access" with residual policies such as `when { resource.owner ==
+  User::"Alice" }`, and "we can retrive the relevant resources by translating the residuals to a SQL
+  query" (<https://github.com/cedar-policy/rfcs/blob/main/text/0095-type-aware-partial-evaluation.md>).
+  Partial evaluation is an experimental feature of the `cedar-policy` crate.
+- **Analysis.** A symbolic compiler (`cedar-policy-symcc`) checks properties of policy sets, and a
+  Lean model proves the validator correct
+  (<https://github.com/cedar-policy/cedar/blob/main/README.md>,
+  `cedar-docs/docs/collections/_other/security.md`). **(inference)** Biscuit has nothing comparable;
+  for the platform, the small closed set of rules (`POLICY`, path rules) is what keeps them
+  reviewable.
+
+### OPA / Rego
+
+- "Rego was inspired by Datalog" (<https://github.com/open-policy-agent/opa/blob/main/docs/docs/policy-language.md>).
+- **Filtering by partial evaluation:** unknowns declared in the policy's metadata (`compile:
+  unknowns: [input.employees]`), and the Compile API returns the remaining conditions as SQL, UCAST
+  or Lucene filters (`docs/docs/filtering/index.md`). "The result of partial evaluation is _a new
+  policy_", and it "can be cached for subsequent evaluation runs"
+  (`docs/blog/2018-02-05-partial-evaluation-162750eaf422.md`); "Write Policy in OPA. Enforce Policy in
+  SQL." motivates it: per-request decisions work "when all of the context required for the decision
+  is carried in the request" (`docs/blog/2018-08-17-write-policy-in-opa-enforce-policy-in-sql-d9d24db93bf4.md`).
+- **(inference)** The "compile once, filter in code" approach of [§6](#6-listings-search-and-derived-data)
+  is a hand-written partial evaluation: the principal is known, the path is the unknown, and the
+  residual is a set of prefixes.
+
+### Object capabilities: the confused deputy and Macaroons
+
+The Biscuit spec cites Macaroons (Birgisson et al., "Macaroons: Cookies with Contextual Caveats for
+Decentralized Authorization in the Cloud", NDSS 2014, <https://ai.google/research/pubs/pub41892>)
+and says "As with Macaroons, an operation must comply with all checks in order to be allowed"
+(SPEC#semantics); its blog calls third-party blocks "third-party caveats… on steroids"
+(WEB/content/blog/third-party-blocks-why-how-when-who.md). The confused deputy (Hardy, "The Confused
+Deputy (or why capabilities might have been invented)", ACM SIGOPS Operating Systems Review 22(4),
+1988) is a program that holds authority for one purpose and is made to use it for another; the
+capability answer is that the request carries the authority it is exercised under. Neither paper was
+reached here ([§12](#12-sources-not-reached)): the definitions in this note are the commonly cited
+ones, not checked against the text.
+
+### What follows for the platform **(inference)**
+
+| Concern | Biscuit alone | What the others add | For the platform |
+|---|---|---|---|
+| A single decision | local, from the token and the authorizer's facts | central service (Zanzibar), local engine (Cedar, OPA) | Biscuit in the runtime, as today |
+| Delegation | attenuation, third-party blocks | Macaroons' caveats; none in Cedar or OPA | agents, peers, fragments across isolates |
+| Lists | nothing built in | lookup APIs (Zanzibar), partial evaluation to SQL (Cedar, OPA) | compiled prefixes; push into SQL where rows are filtered |
+| Precedence | first matching policy | forbid overrides permit (Cedar) | `deny if hidden` first |
+| Consistency | none: the facts are what the authorizer is given | zookies | key compiled rules by overlay version |
 
 ## 10. Options for #740
 
@@ -451,6 +592,25 @@ prefix. A resource-level rule is a path rule on that one path **(inference: no s
 store is needed, since the path is the resource's identity in the files model)**.
 
 ## 12. Sources not reached
+
+Every host outside GitHub was refused by this session's network policy (HTTP 403 from the proxy).
+The GitHub sources of the official docs were used instead, at these commits:
+eclipse-biscuit/biscuit `b0f8521`, biscuit-rust `fd2dfa6` (tag `biscuit-auth-7.0.0`), website
+`c1d124f`; open-policy-agent/opa `2a9196d`; cedar-policy/cedar-docs `a3682b6`, rfcs `7fe9dd4`;
+authzed/docs `afbfaae`; openfga/openfga.dev `acf6083`.
+
+Not reached:
+
+- **biscuitsec.org, doc.biscuitsec.org**: replaced by their source repository (eclipse-biscuit/website).
+- **The Zanzibar paper** (Pang et al., USENIX ATC 2019,
+  <https://www.usenix.org/conference/atc19/presentation/pang>): its tuple and userset-rewrite
+  definitions are not cited here; only the §2.2 quote as reproduced by the SpiceDB docs.
+- **The Cedar paper** (OOPSLA 2024, <https://arxiv.org/abs/2403.04651>): replaced by the Cedar docs
+  and RFCs.
+- **openpolicyagent.org, docs.cedarpolicy.com, authzed.com, openfga.dev**: replaced by their docs
+  repositories.
+- **Hardy 1988 (the confused deputy) and the Macaroons paper (NDSS 2014)**: not reached, and no
+  GitHub copy found.
 
 ## Appendix A: the benchmark
 
