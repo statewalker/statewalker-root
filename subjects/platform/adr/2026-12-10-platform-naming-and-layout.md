@@ -1,6 +1,6 @@
 # Platform naming and code layout
 
-**Status**: proposed, 2026-12-10; amended by [fragment-and-key-naming](2026-12-14-fragment-and-key-naming.md) (its rules 2 and 5 and its integration-fragment row: ids `org.statewalker.<name>`, packages `@statewalker/fragment.<name>`). To be decided on
+**Status**: proposed, 2026-12-10; amended by [fragment-and-key-naming](2026-12-14-fragment-and-key-naming.md) (ids `org.statewalker.<name>` and packages `@statewalker/fragment.<name>` replace `org.statewalker.fragment-<name>` and `fragment-<name>` in rules 2, 3 and 5, the integration-fragment row and the demo fragments' ids; files, explorer and s3 are core `system.*` fragments shipped with the platform, so §3's placement of `fragment-files`, `fragment-s3` and their views in `statewalker-fragment-files` no longer holds). To be decided on
 [Platform API review: decide package names and repository organization](https://github.com/statewalker/statewalker-root/issues/712),
 on the map [statewalker-root#699](https://github.com/statewalker/statewalker-root/issues/699). Built
 on [platform-package-naming](../research/platform-package-naming.md) (inventory, npm costs) and

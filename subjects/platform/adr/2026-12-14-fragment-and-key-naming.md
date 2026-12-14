@@ -100,6 +100,8 @@ The research's options ([fragment-naming](../research/fragment-naming.md) §7):
 - `apps/platform-model` is renamed in one pull request (#757): every `org.example.*` id, sidecar,
   key, settings key, test and the tool-name mapping (`toolName` in `src/cells/runtime-cell.ts`).
 - The module split (#759) names its fragment packages by the table in point 7.
-- A `statewalker-fragment-<name>` repository of an integration fragment
+- A `statewalker-fragment-<name>` repository of a non-core integration fragment
   ([platform-project-and-fragment-repositories](2026-11-19-platform-project-and-fragment-repositories.md))
-  keeps its repository name; only the id and the package change.
+  keeps its repository name; only the id and the package change. Files, explorer and s3 are core
+  and ship with the platform, so the planned `statewalker-fragment-files` repository holds at most
+  the non-core editors.
