@@ -68,3 +68,11 @@ working one, and every decision has to be reconciled twice.
   on #712 against the prototype's modules, not against the current 52 packages.
 - Earlier platform ADRs stay in force where the prototype agrees with them. Where it does not,
   they are amended as the tickets above reach them.
+
+## Amendment, 2026-12-14: how it lands
+
+Decided by the human on #747: "Land it as it is, then split module by module." The prototype
+moves onto statewalker-platform's `main` in its folder, as it is (its README no longer calling it throwaway), through a pull request and the
+merge gate, with CI running its checks on the four hosts. Each module then moves out into its own
+package (or fragment) in its own pull request, one at a time, the platform running green after
+each. Nothing is split while it lands.
