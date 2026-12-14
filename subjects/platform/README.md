@@ -65,6 +65,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [unified-do-platform](research/unified-do-platform.md): What already exists for a unified fragment platform on CellB, CellD and Workers?
 - [apps-to-port](research/apps-to-port.md): Which applications are candidates to port or adapt to the platform (HeyPuter/everything, extend-hq/ui, the storytold Craft apps)?
 - [fragment-naming](research/fragment-naming.md): How do Eclipse, Theia, IntelliJ, VS Code and Visual Studio name their plugins, and what follows for fragments?
+- [application-inventory](research/application-inventory.md): Which applications does the ecosystem have, and how do they move onto the platform?
 - [lunora](research/lunora.md): Can Lunora (anolilab/lunora) apps run on cellb, and can our fragments run inside Lunora, or Lunora apps as fragments?
 - [runtime-capabilities](research/runtime-capabilities.md): Which runtime capabilities does the fragment platform use, and which runtimes lack them?
 - [sealed-fragment-secrets](research/sealed-fragment-secrets.md): Can fragment secrets reach server halves on Node, wrangler and celld without being stored in clear?
