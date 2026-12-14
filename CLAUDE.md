@@ -74,16 +74,19 @@ repository-management tools now live in this repository's `tools/`). The private
 (per-feature workspaces), `packages.mjs` (what is unpublished, what is behind npm, dependency
 order).
 
-**Package names** follow `@statewalker/{domain}.{aspect}[.{modifier}]`: `{domain}` is a hyphenated
-slug (`ai-config`, never `ai.config`); `{aspect}` is required — `core` (React-free logic), `view`
-(rendering), `browser`/`node` (platform); `{modifier}` (`react`, `shadcn`, …) only with an aspect.
-A renderer is `{domain}.view.{react|shadcn}` beside `{domain}.core`. The `packages/` directory
-matches the unscoped name. Infrastructure libraries keep their family prefix (`webrun-*`, `vcs-*`,
-`httpeers-*`, `indexer-*`, `shared-*`). A fragment's own package mirrors its id:
-`@statewalker/system.<name>` for a core fragment (id `system.<name>`), `@statewalker/fragment.<name>`
-for another of ours (id `org.statewalker.<name>`); every key it declares is `<fragment id>/<local key>`,
-and its `api.ts` exports `ID`. The libraries it wraps follow the rule above
-([platform ADR](subjects/platform/adr/2026-12-14-fragment-and-key-naming.md)).
+**Package names** put the family first: `@statewalker/{family}.{domain}[.{aspect}]`. The platform's
+libraries are family `core` (`core.kernel`, `core.files`); `{domain}` is a hyphenated slug
+(`app-runtime`, never `app.runtime`); `{aspect}` is one segment from a fixed list: none (headless,
+React-free logic), `view` (renderer contracts without React), `view-react`/`view-shadcn` (renderers),
+`browser`/`node`/`workerd` (platform halves). The directory matches the unscoped name
+(`packages/core.kernel.node`). A fragment's own package mirrors its id: `@statewalker/system.<name>`
+for a core fragment (id `system.<name>`), `@statewalker/fragment.<name>` for another of ours (id
+`org.statewalker.<name>`); every key it declares is `<fragment id>/<local key>`, and its `api.ts`
+exports `ID`. Infrastructure libraries keep their family prefix (`webrun-*`, `vcs-*`, `httpeers-*`,
+`indexer-*`, `shared-*`). Published `{domain}.{aspect}[.{modifier}]` names (`settings.view.react`)
+keep theirs until their next release, and other projects keep that rule until they choose a family
+([platform ADRs](subjects/platform/adr/2026-12-14-fragment-and-key-naming.md),
+[library-package-families](subjects/platform/adr/2026-12-14-library-package-families.md)).
 
 ## StateWalker and SandClaw
 

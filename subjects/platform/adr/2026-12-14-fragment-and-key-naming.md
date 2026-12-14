@@ -9,7 +9,9 @@ to Q28), from the research [fragment-naming](../research/fragment-naming.md) (#7
 [platform-naming-and-layout](2026-12-10-platform-naming-and-layout.md). The platform's code base
 is `apps/platform-model` ([prototype-is-the-platform](2026-12-14-prototype-is-the-platform.md));
 the rename that applies this decision is
-[statewalker-root#757](https://github.com/statewalker/statewalker-root/issues/757).
+[statewalker-root#757](https://github.com/statewalker/statewalker-root/issues/757). Amended by
+[library-package-families](2026-12-14-library-package-families.md): the libraries a fragment
+wraps are named `@statewalker/core.{domain}[.{aspect}]`, not `{domain}.{aspect}`.
 
 ## Context
 
@@ -60,7 +62,8 @@ named non-core fragments `org.statewalker.fragment-<name>`.
    | `org.statewalker.<name>` | `@statewalker/fragment.<name>` | `fragments/org.statewalker.<name>` |
    | `org.statewalker.app.<name>` | private, unpublished | `apps/<name>` |
 
-   The `fragment.` prefix keeps fragment packages apart from the `{domain}.{aspect}` libraries in
+   The `fragment.` prefix keeps fragment packages apart from the libraries (`core.*`, by the later
+   [library-package-families](2026-12-14-library-package-families.md)) in
    npm's flat namespace. Third parties name their packages freely: the manifest carries the id, and
    a catalog checks the id's domain against the publisher once one exists (Q25).
 8. **Stored and addressed by the full key** (Q13, Q26): settings are stored in the profile and

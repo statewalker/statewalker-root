@@ -1,0 +1,70 @@
+# Library package names: family first, `{family}.{domain}[.{aspect}]`
+
+**Status**: accepted, 2026-12-14. Decided by the human on
+[statewalker-root#712](https://github.com/statewalker/statewalker-root/issues/712) during the
+module split ([statewalker-root#759](https://github.com/statewalker/statewalker-root/issues/759)).
+It amends [platform-naming-and-layout](2026-12-10-platform-naming-and-layout.md) (§2, the
+repository-wide rule and its aspects) and
+[fragment-and-key-naming](2026-12-14-fragment-and-key-naming.md) (rule 7, the libraries a fragment
+wraps), and replaces the "Package names" rule of the root `CLAUDE.md` for the platform's libraries.
+
+## Context
+
+The rule so far was `@statewalker/{domain}.{aspect}[.{modifier}]` (`kernel.core`,
+`settings.view.react`). Fragments were already named family first (`system.<name>`,
+`fragment.<name>`), and the infrastructure libraries by a family prefix (`webrun-*`, `shared-*`,
+`vcs-*`). The split of the prototype ([prototype-is-the-platform](2026-12-14-prototype-is-the-platform.md))
+creates the platform's libraries anew, none of them published yet, so their names cost nothing to
+choose now. The human first considered putting the aspect first (`core.kernel`, `view.react.settings`),
+which scatters a feature's packages across the list, then proposed a family first, the domain
+second and the aspect last, which keeps them together.
+
+## Decision
+
+1. **Grammar:** `@statewalker/{family}.{domain}[.{aspect}]`, at most three segments, each found by
+   its position:
+   - `{family}` says which set of packages it belongs to. The platform's libraries are `core`.
+   - `{domain}` is a hyphenated slug, as before (`app-runtime`, `runtime-storage`).
+   - `{aspect}` is one segment from a fixed list, its words joined by hyphens:
+
+     | Aspect | Holds | Example |
+     |---|---|---|
+     | (none) | headless logic: no React, runs in browsers, Node and Workers | `core.kernel` |
+     | `view` | what a renderer needs, still without React (view models, contracts); only when a domain has enough of it, else it stays in the plain package | `core.a2ui.view` |
+     | `view-react`, `view-shadcn` | a renderer | `core.a2ui.view-react`, `core.ui.view-shadcn` |
+     | `browser`, `node`, `workerd` | the platform-specific half | `core.kernel.node` |
+
+     A new aspect is added to this list by amending this decision.
+2. **`core` covers every library the platform ships,** the runtime (kernel, access, a2ui,
+   app-runtime, storage, vault) and the feature libraries alike (`core.files`, `core.settings`,
+   `core.workspace`), so the project has one grammar. A fragment package and the library it wraps
+   may share a domain: `system.l10n` is the fragment (manifest, contributions, its keys),
+   `core.l10n` the code without fragment wiring.
+3. **Families in npm's flat namespace:** `core.*` platform libraries, `system.*` core fragments,
+   `fragment.*` our other fragments (all three from statewalker-platform). The infrastructure
+   families keep their hyphenated prefixes (`webrun-*`, `shared-*`, `vcs-*`, `httpeers-*`,
+   `indexer-*`). Applications stay private (`apps/<name>`).
+4. **Folders:** the folder is the name without `@statewalker/`: `packages/core.kernel`,
+   `packages-react/core.ui.view-shadcn` (whether `packages-react/` stays a separate folder is left
+   to [statewalker-root#712](https://github.com/statewalker/statewalker-root/issues/712)).
+5. **Other projects** (statewalker-ai, sandclaw, statewalker-knowledge and the rest) keep the
+   `{domain}.{aspect}[.{modifier}]` rule until they next release a library, and then choose a
+   family of their own under this grammar, recorded by amending this decision.
+6. **Migration:**
+   - packages that are not published are named by this grammar from now on: `access.core` becomes
+     `core.access`, and the split continues with `core.kernel`;
+   - a published package keeps its name until its next real release, which publishes it under the
+     new name and deprecates the old one, both through CI (never `npm publish` by hand); the first
+     publish of a new name follows `docs/process/README.md` §4;
+   - packages the old line retires
+     ([statewalker-root#760](https://github.com/statewalker/statewalker-root/issues/760)) are
+     never renamed.
+
+## Consequences
+
+- A feature's packages sort together (`core.kernel`, `core.kernel.node`, `core.kernel.view-react`),
+  and the families group the npm listing by what each package is.
+- For a while the project holds two grammars: unpublished and new packages under this one,
+  published ones under the old one until their next release.
+- A package's kind is checked by position: no `core.*` package without an aspect, or with `view`,
+  may import React (a lint rule for later).
