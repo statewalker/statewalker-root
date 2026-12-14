@@ -15,7 +15,7 @@ are placed where concurrent edits do not collide:
 | Wayfinder maps, specs, their tickets | Issues here | Not files. Claimed with assignee + claim comment |
 | Bugs and other issues about one project | Issues in that project (`docs/agents/issue-tracker.md`) | Not files. Claimed the same way |
 | Progress, decisions in flight | Comments on the ticket | Append-only |
-| Handoff notes | `subjects/<s>/handoffs/YYYY-MM-DD.<note-name>.md` (`docs/handoffs/` for the process), one file each, linked from a ticket comment (`docs/process/handoffs.md`) | New files never conflict; a note is never edited after it merges. Notes of finished or replaced work move to the sibling `handoffs.archive/` |
+| Handoff notes | `subjects/<s>/handoffs/YYYY-MM-DD-HHMM.<note-name>.md` (`docs/handoffs/` for the process), one file each, linked from a ticket comment (`docs/process/handoffs.md`) | New files never conflict; a note is never edited after it merges. Notes of finished or replaced work move to the sibling `handoffs.archive/` |
 | Code | Pull requests in the project repositories | Never in this repository |
 | ADRs | `subjects/<s>/adr/YYYY-MM-DD-<slug>.md` for one subject, `docs/adr/` for the process or several subjects (`GLOSSARY-MAP.md`), one file each | New files never conflict |
 | Research | `subjects/<s>/research/<slug>.md` (`docs/research/` for the process or several subjects), one file each | New files never conflict |
@@ -131,7 +131,7 @@ dev-server ports.
    human is needed, and what is left filed as issues (`docs/agents/issue-tracker.md`,
    "Checkpoints"). **A handoff note only if the issues can't hold what is left**
    (`docs/process/handoffs.md`, "When to write a note"), in the ticket's subject,
-   `subjects/<s>/handoffs/YYYY-MM-DD.<note-name>.md` (`docs/handoffs/` for the process; not the
+   `subjects/<s>/handoffs/YYYY-MM-DD-HHMM.<note-name>.md` (`docs/handoffs/` for the process; not the
    `/handoff` skill's `$TMPDIR` file). It holds only what the next session needs to continue: what is left,
    what is running, what waits on the human, and the decisions and rules not recorded elsewhere. It
    links every PR and follow-up issue rather than retelling them. It is committed in this session's
