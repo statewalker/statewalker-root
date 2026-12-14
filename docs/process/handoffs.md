@@ -40,12 +40,11 @@ mislead.
 
 ## Writing a note
 
-1. **Name:** `YYYY-MM-DD.<note-name>.md`, with today's date in UTC, then a dot.
+1. **Name:** `YYYY-MM-DD-HHMM.<note-name>.md`: the UTC date and time it is written, then a dot,
+   so a folder lists its notes in writing order. Notes named before 2026-12-14 keep their names.
    - `<note-name>` is kebab-case: `<ticket number>-<topic>` for a handoff on a root ticket,
      `<project>-<number>-<topic>` for one on a project's issue, or the topic alone.
-   - A note written on a day when its ticket already has a note ends in its UTC time, `-HHMM`. The
-     day's first note keeps its plain name, so no merged note is ever renamed.
-   - Example: `2026-11-27.282-plan-webrun-vcs-parity-gaps-git-0710.md`.
+   - Example: `2026-11-27-0710.282-plan-webrun-vcs-parity-gaps-git.md`.
 2. **Start the file** with `# Handoff: <ticket title> (#<n>)`, then these reference lines, so a
    session can trace the note to the live plan:
 

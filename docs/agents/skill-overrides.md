@@ -41,7 +41,7 @@ type the command instead.
   instructed otherwise".
 - **Triage's `.out-of-scope/<concept>.md` files** live at this repository's root
   (`.out-of-scope/`).
-- **A handoff is a note in its subject's `handoffs/`**, `YYYY-MM-DD.<note-name>.md`, not the
+- **A handoff is a note in its subject's `handoffs/`**, `YYYY-MM-DD-HHMM.<note-name>.md`, not the
   `/handoff` skill's `$TMPDIR` file, which a cloud container loses. It is written once and committed
   in the session's root pull request, with its line in that folder's `README.md`. Then a one-line
   comment on the ticket links it. Closing a ticket, or replacing its note, archives the old notes

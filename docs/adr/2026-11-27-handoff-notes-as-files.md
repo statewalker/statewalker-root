@@ -31,6 +31,9 @@ the earlier rule sent handoffs to comments.
    - A note written on a day when its ticket already has a note ends in its UTC time, `-HHMM`. The
      day's first note keeps its plain name, so no merged note is ever renamed. Writing order is the
      index's (decision 3), not the directory listing's.
+   - **Amended 2026-12-14:** every new note's name starts with its UTC date and time,
+     `YYYY-MM-DD-HHMM.<note-name>.md`, so the directory listing is the writing order too. The
+     `-HHMM` suffix is no longer used, and notes named before keep their names.
 2. **A note is written once.** It is never edited after its pull request merges. A later note
    replaces it, and names the note it replaces. New files never conflict, so parallel sessions can
    add notes as they add ADRs. A note is a snapshot, not a status file.
