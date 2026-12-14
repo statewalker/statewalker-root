@@ -2,8 +2,10 @@
 
 **Status**: accepted, 2026-12-14. Decided by the human on the spike
 [statewalker-root#747](https://github.com/statewalker/statewalker-root/issues/747): "Everything
-should be aligned to the prototype: it implements a working platform, which should be evolved to a
-product." It concerns every plan of the map
+should be aligned to the prototype - it implements a working platform, which should be evolved to
+a product." Points 1 and 2 below are that decision. Points 3 to 6 are what the session that wrote
+this ADR proposes follows from it; each is confirmed or changed by the human in the grilling of
+its ticket. It concerns every plan of the map
 [statewalker-root#699](https://github.com/statewalker/statewalker-root/issues/699) and the spec
 [statewalker-root#732](https://github.com/statewalker/statewalker-root/issues/732). The model the
 prototype tests is [platform-model-spike](../research/platform-model-spike.md); what it built is
@@ -33,21 +35,22 @@ working one, and every decision has to be reconciled twice.
    or an existing package disagrees with what the prototype does, the document is amended to
    match the prototype. The prototype changes only by a deliberate step (a ticket, test-first),
    never to fit an older document.
-3. **The API review records, it does not redesign.** #703–#707, #709 and #712 are closed by
-   writing down what the prototype does, its gaps and the ADR amendments that follow. A question
+3. **Proposed: the API review records, it does not redesign.** #703–#707, #709 and #712 stay
+   grillings the human runs (`/grilling <ticket>`), now with the prototype as the answer to check:
+   what it does, its gaps and the ADR amendments that follow. A question
    the prototype has not answered (#706, natures and builders) is answered by building it into the
    prototype.
-4. **The decisions taken while building N1–N3 are the platform's**, pending their ADR amendments
-   (through #704 and #712):
+4. **Proposed: the decisions taken while building N1–N3 are the platform's**, to be confirmed
+   in their ADR amendments (through #704 and #712):
    - the authorizer runs in the app runtime, the edge checks only the signature and the expiry;
    - a command's token declares `access` (read, write, admin) and `expose` (agent, mcp);
    - a reader runs no view action;
    - a peer grant is the owner's token narrowed with `check if peer("…")`, revocation ids in the
      runtime's configuration.
-5. **The existing statewalker-platform packages are kept only where the prototype uses them.**
-   The others are candidates for retirement. Each is decided on its own; a published one goes to
+5. **Proposed: the existing statewalker-platform packages are kept only where the prototype uses
+   them.** The others are candidates for retirement, decided on #712. Each is decided on its own; a published one goes to
    the attic and is deprecated, never renamed or reused.
-6. **The layering and release rules still hold.** Code the prototype copied from a lower layer
+6. **The layering and release rules still hold** (they are the root's, not new here). Code the prototype copied from a lower layer
    (statewalker-shared's `shared-views`, with `AccessPolicy.canRun` and `ServeOptions.clientId`
    added) goes back upstream and is released before the platform depends on it. Package names
    follow the root `CLAUDE.md` rule when the prototype's modules become packages.
