@@ -13,5 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      # tools/adopt.mjs (and its test) lists workspace packages with pnpm.
+      - run: npm install -g pnpm@10
       - run: node tools/check-docs.mjs
       - run: node --test .claude/hooks/*.test.mjs tools/test/*.test.mjs
