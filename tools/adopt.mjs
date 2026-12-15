@@ -133,6 +133,9 @@ if (hasPublic) {
         updateInternalDependencies: "patch",
         privatePackages: { version: false, tag: false },
         ignore: [],
+        // With Biome (biome.json), changesets 3.1 would run Biome on the changelogs, which fails
+        // and versions nothing; statewalker-ci's conventions check requires this.
+        ...(fs.existsSync(at("biome.json")) ? { format: false } : {}),
       },
       null,
       2,

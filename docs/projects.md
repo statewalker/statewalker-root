@@ -13,7 +13,7 @@ both.
 
 ```
 L0  statewalker-shared · statewalker-db · webrun-wire · webrun-capabilities
-L1  webrun-files (→db) · statewalker-search (→db)
+L1  webrun-files (→db) · statewalker-search (→db) · webrun-views (→shared)
 L2  webrun-sites · webrun-sync · httpeers             (→files, wire)
 L3  webrun-vcs (→sync, httpeers) · statewalker-knowledge · cellb.dev (its private packages →knowledge, vcs)
     · statewalker-ai (→files, sites, wire; webrun-biscuit from httpeers)
@@ -36,6 +36,7 @@ The project table: each project's layer and what it holds. The "What it holds" c
 | L0 | webrun-wire | Request/Response and RPC over byte channels (streams, msgpack, WebRTC, libp2p, ws) |
 | L0 | webrun-capabilities | Capabilities and confinement: Biscuit tokens and Datalog (webrun-biscuit); light containers next |
 | L1 | webrun-files | FilesApi: node, browser, mem, S3, SQLite, HTTP, RPC, composite |
+| L1 | webrun-views | View objects served as A2UI surfaces (the statewalker A2UI profile), and their React renderer |
 | L1 | statewalker-search | Indexers: full-text, vector, ngram, chunker, DuckDB/PGlite/SQLite backends |
 | L2 | webrun-sites | Incremental build engine, module resolution and serving, site builder |
 | L2 | webrun-sync | Content store, transfer, merge, files sync |
@@ -59,6 +60,7 @@ The project table: each project's layer and what it holds. The "What it holds" c
 | Project | Libraries | Private | Private packages, by kind |
 |---|---|---|---|
 | statewalker-shared | 9 | 0 | |
+| webrun-views | 2 | 0 | |
 | statewalker-fsm | 6 | 3 | apps: `fsm-process-explorer`, `fsm-process-debugger`; `site` (fsm.statewalker.com); examples inside `packages/fsm/examples` |
 | statewalker-db | 9 | 3 | `apps/sqlite-search-demo`, `db-tests`, `tools/consumer-install` |
 | webrun-wire | 15 | 1 | `tools/consumer-install`; demo inside `packages/webrun-http-browser/demo` |
