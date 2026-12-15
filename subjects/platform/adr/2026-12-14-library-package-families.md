@@ -80,7 +80,7 @@ in [statewalker-fsm#393](https://github.com/statewalker/statewalker-fsm/issues/3
 is the first project after the platform to leave the old rule (§5): its libraries are family
 **`fsm`**, named by this grammar.
 
-- **Renamed before their first publish** (both at 0.0.0, never on npm), so nothing is deprecated:
+- **Renamed before their first publish** (all at 0.0.0, never on npm), so nothing is deprecated:
 
   | Was | Now | Folder |
   |---|---|---|
@@ -92,10 +92,15 @@ is the first project after the platform to leave the old rule (§5): its librari
   `fsm-validator`) until their own next real release, as §6 says; that release publishes them
   under `fsm.*` names and deprecates the old ones. `@statewalker/fsm`, the runtime, is frozen
   for now (statewalker-root#687), so it is not renamed with this change.
-- **The two other unpublished packages**, `@statewalker/fsm-process.lsp` and
-  `@statewalker/fsm-process.dap`, would move into the family too, but `lsp` and `dap` are not
-  aspects in §1. Proposed: make each its own domain, `@statewalker/fsm.process-lsp` and
-  `@statewalker/fsm.process-dap` (the aspect list stays as it is). The human decides on
-  statewalker-fsm#393; until then they keep their names.
+- **The two other unpublished packages** are renamed with them, each its own domain since `lsp`
+  and `dap` are not aspects in §1 (the human's decision on statewalker-fsm#393, option 1; the
+  aspect list stays as it is):
+
+  | Was | Now | Folder |
+  |---|---|---|
+  | `@statewalker/fsm-process.lsp` | `@statewalker/fsm.process-lsp` | `packages/fsm.process-lsp` |
+  | `@statewalker/fsm-process.dap` | `@statewalker/fsm.process-dap` | `packages/fsm.process-dap` |
+
+  Their bins keep their names (`fsm-process-lsp`, `fsm-process-dap`).
 - **Applications stay private** and keep their folder names (`apps/fsm-process-explorer`,
   `apps/fsm-process-debugger`, `apps/fsm-process-vscode`).
