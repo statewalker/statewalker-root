@@ -57,6 +57,7 @@ Decisions that span several of this subject's projects. Name each file `adr/YYYY
 - [2026-12-14 prototype-is-the-platform](adr/2026-12-14-prototype-is-the-platform.md): the platform-model prototype (#747) is the platform's code base and evolves into the product; plans, specs and ADRs align to it (the API review's grillings check it, unused packages proposed for retirement).
 - [2026-12-14 fragment-and-key-naming](adr/2026-12-14-fragment-and-key-naming.md): reverse-domain ids (`system.<name>` core incl. files, explorer, workbench, l10n, s3; `org.statewalker.<name>`; apps `org.statewalker.app.<name>`), every key `<fragment id>/<local key>`, `api.ts` exports `ID`, packages `@statewalker/system.<name>` / `@statewalker/fragment.<name>`, tool names `.`→`_` `/`→`__`, sidecars `<host>.l10n[-<locale>]` (#756).
 - [2026-12-14 library-package-families](adr/2026-12-14-library-package-families.md): library packages are `@statewalker/{family}.{domain}[.{aspect}]`, the platform's family `core` (`core.kernel`, `core.a2ui.view-react`), aspects none/`view`/`view-react`/`view-shadcn`/`browser`/`node`/`workerd`; published names move at their next release (#712).
+- [2026-12-15 fsm-process-engine-as-fragment](adr/2026-12-15-fsm-process-engine-as-fragment.md): the FSM process engine is the fragment `org.statewalker.fsm-process`, one engine per app runtime in its fragment instance, each explorer and debugger panel a view type opened per principal, roles by access level, engine requests kept apart from the platform's ask-user (#645).
 
 ## Research
 
