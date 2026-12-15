@@ -5,7 +5,8 @@
 2026-12-15) against the platform model of `apps/platform-model`
 ([prototype-is-the-platform](2026-12-14-prototype-is-the-platform.md)). Amended 2026-12-15 by the
 human's answer to Q1 on #645: the fragment's permanent repository is
-`statewalker-platform-fragments`, which holds several fragments (point 1).
+`statewalker-platform-fragments`, which holds several fragments (point 1); and by the answer to
+Q2: statewalker-fsm's explorer and debugger apps become one application (Consequences).
 
 ## Context
 
@@ -75,7 +76,8 @@ objects shared by a workspace's connections and sent as A2UI surfaces, Biscuit c
   types call them instead of copying `explorer/explorer.ts`.
 - The fragment swaps its stand-in engine for the real one (#785) once `fsm-process.core` is published
   (#669).
-- statewalker-fsm's explorer and debugger apps become one or two applications on the platform
-  (Q2 on #645, decided with #762), migrated with the others (#763).
+- statewalker-fsm's explorer and debugger apps become one application on the platform,
+  `org.statewalker.app.processes` (the human's answer to Q2 on #645, 2026-12-15; the grouping of
+  #762), migrated with the others (#763, ticket #792).
 - The platform gives a fragment its caller as a principal (`RuntimeApi.principal()`: user and
   level), first built in statewalker/statewalker-platform#201.
