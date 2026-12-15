@@ -3,6 +3,10 @@
     "url": "https://github.com/statewalker/statewalker-shared.git",
     "description": "Foundation: adapters, baseclass, commands, ids, logger, registry, slots"
   },
+  "webrun-views": {
+    "url": "https://github.com/statewalker/webrun-views.git",
+    "description": "View objects served as A2UI surfaces (the statewalker A2UI profile), and their React renderer"
+  },
   "statewalker-fsm": {
     "url": "https://github.com/statewalker/statewalker-fsm.git",
     "description": "Hierarchical state machines, validator, charts, viewer"
