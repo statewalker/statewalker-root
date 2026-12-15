@@ -75,7 +75,7 @@ repository-management tools now live in this repository's `tools/`). The private
 order).
 
 **Package names** put the family first: `@statewalker/{family}.{domain}[.{aspect}]`. The platform's
-libraries are family `core` (`core.kernel`, `core.files`); `{domain}` is a hyphenated slug
+libraries are family `core` (`core.kernel`, `core.files`), statewalker-fsm's `fsm` (`fsm.process`); `{domain}` is a hyphenated slug
 (`app-runtime`, never `app.runtime`); `{aspect}` is one segment from a fixed list: none (headless,
 React-free logic), `view` (renderer contracts without React), `view-react`/`view-shadcn` (renderers),
 `browser`/`node`/`workerd` (platform halves). The directory matches the unscoped name
