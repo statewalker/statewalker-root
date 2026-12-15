@@ -40,12 +40,14 @@ objects shared by a workspace's connections and sent as A2UI surfaces, Biscuit c
    user. Hiding them from other principals' connections is the platform's identity work (#740).
 5. **Roles by level.** The runtime half gives the server half an `Actor` and the caller's level;
    the server half's `AccessPolicy` maps `read` → `run.read`; `write` → also `process.start`,
-   `run.answer`, `run.cancel` of one's own runs; `admin` → every act.
+   `run.answer` as the request's addressee, and `run.cancel` of one's own runs; `admin` → every
+   act. Narrower rules (per process, path rules) come with #740.
 6. **Requests stay the engine's.** Engine requests are durable form data, answered on the run's
    state views, opened as workbench views and announced by a `Workbench` notification. The
    platform's `ask-user` and dialogs (statewalker/statewalker-platform#149) stay for ephemeral
    questions; an agent state asks a person through an engine request.
-7. **Tests on the platform's hosts.** The server half runs the engine's conformance scenarios on
+7. **Agents and tests.** Agent adapters reach statewalker-ai through a host binding the fragment
+   declares, built once the real engine is in (#785, then #789). The server half runs the engine's conformance scenarios on
    workerd and CellB (Node, Bun, browser); celld's place in #642 is taken by these hosts.
 
 ## Considered options
@@ -58,8 +60,9 @@ objects shared by a workspace's connections and sent as A2UI surfaces, Biscuit c
   porting the projection proves costly.
 - **One object per run first** (#770's design). Deferred: the platform has no fragment-owned
   objects besides the instance; the human chose one engine per tenant for the apps (#768).
-- **The fragment in statewalker-fsm.** Not chosen: statewalker-fsm would depend on
-  statewalker-platform (see #645, Q1).
+- **The fragment in statewalker-fsm.** Open: the fragment's permanent repository is the human's
+  question Q1 on #645 (with #712); recommended against, since statewalker-fsm would depend on
+  statewalker-platform.
 
 ## Consequences
 
@@ -67,7 +70,7 @@ objects shared by a workspace's connections and sent as A2UI surfaces, Biscuit c
   types call them instead of copying `explorer/explorer.ts`.
 - The fragment swaps its stand-in engine for the real one (#785) once `fsm-process.core` is published
   (#669).
-- statewalker-fsm's explorer and debugger apps become an application on the platform with the
-  other applications (#762, #763).
+- statewalker-fsm's explorer and debugger apps become one or two applications on the platform
+  (Q2 on #645, decided with #762), migrated with the others (#763).
 - The platform gives a fragment its caller as a principal (`RuntimeApi.principal()`: user and
   level), first built in statewalker/statewalker-platform#201.
