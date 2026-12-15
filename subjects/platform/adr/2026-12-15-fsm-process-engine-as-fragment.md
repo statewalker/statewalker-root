@@ -3,9 +3,9 @@
 **Status**: accepted, 2026-12-15, reversible. Spec [#782](https://github.com/statewalker/statewalker-root/issues/782). Settled on
 [statewalker-root#645](https://github.com/statewalker/statewalker-root/issues/645) (comment of
 2026-12-15) against the platform model of `apps/platform-model`
-([prototype-is-the-platform](2026-12-14-prototype-is-the-platform.md)). The fragment's permanent
-repository is still the human's question there, with
-[#712](https://github.com/statewalker/statewalker-root/issues/712).
+([prototype-is-the-platform](2026-12-14-prototype-is-the-platform.md)). Amended 2026-12-15 by the
+human's answer to Q1 on #645: the fragment's permanent repository is
+`statewalker-platform-fragments`, which holds several fragments (point 1).
 
 ## Context
 
@@ -25,7 +25,9 @@ objects shared by a workspace's connections and sent as A2UI surfaces, Biscuit c
 1. **Id and package.** `org.statewalker.fsm-process`, `@statewalker/fragment.fsm-process`
    ([fragment-and-key-naming](2026-12-14-fragment-and-key-naming.md)). Built first in
    `apps/platform-model/fragments/org.statewalker.fsm-process`, beside the other non-core
-   fragments, until the platform packages a fragment repository needs are published (#644).
+   fragments, until the platform packages a fragment repository needs are published (#644). It
+   then moves to **`statewalker-platform-fragments`**, a repository of several fragments, this one
+   among them (decided by the human, #645 Q1; the move is #791).
 2. **One engine per app runtime.** The fragment instance hosts the engine and its run directory,
    the shape of the engine's `EngineObject` with the app runtime as its tenant. One object per run
    (`RunObject`) waits until the platform lets a fragment own objects beyond its instance.
@@ -60,9 +62,12 @@ objects shared by a workspace's connections and sent as A2UI surfaces, Biscuit c
   porting the projection proves costly.
 - **One object per run first** (#770's design). Deferred: the platform has no fragment-owned
   objects besides the instance; the human chose one engine per tenant for the apps (#768).
-- **The fragment in statewalker-fsm.** Open: the fragment's permanent repository is the human's
-  question Q1 on #645 (with #712); recommended against, since statewalker-fsm would depend on
+- **The fragment in statewalker-fsm.** Rejected (#645 Q1): statewalker-fsm would depend on
   statewalker-platform.
+- **One repository per fragment** (`statewalker-fragment-fsm-process`, as
+  [platform-project-and-fragment-repositories](2026-11-19-platform-project-and-fragment-repositories.md)
+  point 4 has it). Rejected by the human (#645 Q1): several fragments share
+  `statewalker-platform-fragments`.
 
 ## Consequences
 
