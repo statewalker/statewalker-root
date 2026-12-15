@@ -71,3 +71,31 @@ aspect last, which keeps them together.
   published ones under the old one until their next release.
 - A package's kind is checked by position: no `core.*` package without an aspect, or with `view`,
   may import React (a lint rule for later).
+
+## Amendment, 2026-12-15: statewalker-fsm chooses the family `fsm`
+
+Decided by the human on
+[statewalker-fsm#363](https://github.com/statewalker/statewalker-fsm/issues/363) (option 1), worked
+in [statewalker-fsm#393](https://github.com/statewalker/statewalker-fsm/issues/393). statewalker-fsm
+is the first project after the platform to leave the old rule (§5): its libraries are family
+**`fsm`**, named by this grammar.
+
+- **Renamed before their first publish** (both at 0.0.0, never on npm), so nothing is deprecated:
+
+  | Was | Now | Folder |
+  |---|---|---|
+  | `@statewalker/fsm-process.core` | `@statewalker/fsm.process` | `packages/fsm.process` |
+  | `@statewalker/fsm-process.view.react` | `@statewalker/fsm.process.view-shadcn` | `packages/fsm.process.view-shadcn` |
+
+  Domain `process`; the views take aspect `view-shadcn`, since they render on shadcn/ui.
+- **The published packages keep their names** (`@statewalker/fsm`, `fsm-viewer`, `fsm-charts`,
+  `fsm-validator`) until their own next real release, as §6 says; that release publishes them
+  under `fsm.*` names and deprecates the old ones. `@statewalker/fsm`, the runtime, is frozen
+  for now (statewalker-root#687), so it is not renamed with this change.
+- **The two other unpublished packages**, `@statewalker/fsm-process.lsp` and
+  `@statewalker/fsm-process.dap`, would move into the family too, but `lsp` and `dap` are not
+  aspects in §1. Proposed: make each its own domain, `@statewalker/fsm.process-lsp` and
+  `@statewalker/fsm.process-dap` (the aspect list stays as it is). The human decides on
+  statewalker-fsm#393; until then they keep their names.
+- **Applications stay private** and keep their folder names (`apps/fsm-process-explorer`,
+  `apps/fsm-process-debugger`, `apps/fsm-process-vscode`).
