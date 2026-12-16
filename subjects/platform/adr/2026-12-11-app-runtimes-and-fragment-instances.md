@@ -162,3 +162,11 @@ applications are demos.
   profile, upgrading a fragment that several active app runtimes use, the cost of many sleeping
   app runtimes per host, and a browser-only CellB that holds the app runtime and its instances in
   the tab (map #715, "Not yet specified").
+
+## Amendment, 2026-12-16: access in the porcelain
+
+Point 6 is refined by [access-in-the-porcelain](2026-12-16-access-in-the-porcelain.md) (#704):
+path rules live in the runtime configuration (rules for the whole runtime, and `rules` on each
+project declaration), not in `.project/access.json`; the envelope is
+`{ appRuntime, principal, teams, role }`; a hidden path answers 404. User-name tokens signed by the
+host's key are interim until public-key principals land (statewalker-platform#242).
