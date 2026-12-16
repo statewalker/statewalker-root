@@ -44,14 +44,15 @@ reply filtering and consent in the prototype.
    4. as a safety net, URIs named in a call, replies and view frames are filtered by the caller's
       rules (`run`, `tool`, `readContent`, `writeContent`).
 
-   The Workspace, Project and Resource handles carry no identity (porcelain-layer R5.2): the guard
+   The Workspace, Project and Resource handles carry no identity (porcelain-layer decision 13): the guard
    is chosen from `CommandScope.caller`.
 4. **Hidden means absent.** A hidden path does not exist for that principal: it is missing from
    listings, search, indexes and derived views (`resource+<view>://…` is checked as its
    resource's URI), and reading it answers **404**, never 403. Copying a folder copies only the
    entries the caller sees. Moving or removing a folder that holds an entry the caller may not
    write (hidden or read-only) is refused with **403**, since it would touch what they cannot see
-   or change. Writing a read-only path is refused with 403.
+   or change; a move across projects still copies before it is refused (statewalker-platform#249).
+   Writing a read-only path is refused with 403.
 5. **Identity.** Today a principal is a user name (and teams) in a Biscuit token signed by the
    host's key, and login is a development endpoint. This is interim: public-key principals, the
    profile key as the implicit identity on a local single-user CellB, and a real login remain the
@@ -88,5 +89,5 @@ reply filtering and consent in the prototype.
   `ctx.access.check` before answering; the runtime's reply filter catches what one forgets but is
   not the contract.
 - Follow-ups: statewalker-platform#242 (real identity); statewalker-platform#248 (the view hub's
-  access policy); statewalker-platform#241 (a non-canonical
+  access policy); statewalker-platform#249 (a cross-project move copies before refusing); statewalker-platform#241 (a non-canonical
   URI routed before its path is normalised, found by #237's gate).
