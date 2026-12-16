@@ -118,7 +118,7 @@ other fragments may contribute (menus in a UI fragment, data sources in a server
 _Avoid_: hook, slot (a slot is the runtime mechanism behind it).
 
 **Extension**: one fragment's contribution to an extension point.
-_Avoid_: contribution (fine in prose), plug-in.
+_Avoid_: plug-in.
 _Since 2026-12-16 ([porcelain-layer](subjects/platform/adr/2026-12-16-porcelain-layer.md))_: the
 platform's code base has no extension points; fragments make **contributions** with `provide()`.
 
@@ -233,8 +233,8 @@ _Avoid_: container (one possible implementation), playground.
 
 **Kernel**: the minimal part of the platform that loads fragments, routes extensions to the
 extension points' owners, runs the lifecycle and places fragments on hosts; it declares no
-extension points of its own. In the platform's code base, the library `core.kernel` (the
-porcelain, its registry and the fragment format).
+extension points of its own. Since 2026-12-16, in the platform's code base, the library
+`core.kernel` (the porcelain, its registry of contributions and the fragment format).
 _Avoid_: platform (the whole), core (alone, ambiguous).
 
 **Core fragment**: a fragment that ships with the platform as system code, under the reserved
