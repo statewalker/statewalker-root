@@ -65,3 +65,7 @@ The packages in statewalker-kernel and statewalker-shell-react, and the vaults b
 - statewalker-platform's `fragments/` holds these eleven fragments. Their packages come from statewalker-kernel, statewalker-shell-react, statewalker-ai, sandclaw, statewalker-shared (`shared-commands`, `shared-slots`) and httpeers (`webrun-biscuit`).
 - Syncing a profile across devices is not designed yet.
 - The lifecycle ([Fragment lifecycle](https://github.com/statewalker/statewalker-root/issues/151)) must keep extension references valid while fragments are enabled, disabled and removed.
+
+## Amendment, 2026-12-16: no hard-wired core fragments
+
+Decided on #703 ([porcelain-layer](2026-12-16-porcelain-layer.md)): the workspace's services replace the `system.*` core fragments this ADR lists. Settings and the vault are adapters the app runtime provides at the workspace level. l10n is the ordinary fragment `system.l10n`. Commands run with `CommandScope`. Access is the authorizer in the app runtime (`core.access`). Appearance is a setting with a command in `system.workbench`. `client.core`'s hard-wired core fragments go. The kernel is the library `core.kernel`.

@@ -56,3 +56,7 @@ The kernel's existing loader (`backbone.core`) already isolates failures per mod
 - **Upgrade flow.** `system.fragments` owns the consent screen, the cascade confirmation, the upgrade flow and "remove with data".
 - **New registry.** The kernel needs a content-addressed archive store per host.
 - **CellB parity.** CellB must apply `renamed_classes` and `deleted_classes` (cellb.dev#182) before fragments may rely on them.
+
+## Amendment, 2026-12-16: the fragment format and activation
+
+Decided on #703 ([porcelain-layer](2026-12-16-porcelain-layer.md)): a fragment is `defineFragment({ id, settings, requires, server, contributes, client })`. There is no `init(ctx) → cleanup`. Removal goes through the registry's source (`removeSource`), order comes from `requires`, and a client half is `{ source, components }` with `activate(renderer)`. The app runtime contributes every fragment eagerly when it assembles; only fragment instances (Durable Objects) are lazy, waking on their first `f.server` call.

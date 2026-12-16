@@ -57,3 +57,7 @@ The harness already loads Agent Plugins directories (`subjects/ai-harness/resear
 - Which core fragments ship, and which extension points each one declares, is the next decision: [Which core fragments ship with the empty platform?](https://github.com/statewalker/statewalker-root/issues/150).
 - **Conflict with [fragments-with-wrangler-server-halves](2026-11-17-fragments-with-wrangler-server-halves.md), resolved** in [kernel-and-core-fragments](2026-11-20-kernel-and-core-fragments.md): extension references are a third legitimate channel between fragments, wired by the kernel and scoped to the owner of the extension point.
 - The lifecycle (states, version resolution, upgrades, removal) is decided in [Fragment lifecycle](https://github.com/statewalker/statewalker-root/issues/151).
+
+## Amendment, 2026-12-16: contributions instead of extension points
+
+Decided on #703 ([porcelain-layer](2026-12-16-porcelain-layer.md)): in the platform's code base (`core.kernel`), a fragment contributes with `provide(token, { level, mime, extensions, priority, view, create })` inside `defineFragment`'s `contributes`, matched by level, then MIME or extension, then priority. There are no extension points declared per level and no manifest schema for them. Where this ADR describes extension points, read contributions to the kernel's registry.

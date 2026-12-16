@@ -118,7 +118,40 @@ other fragments may contribute (menus in a UI fragment, data sources in a server
 _Avoid_: hook, slot (a slot is the runtime mechanism behind it).
 
 **Extension**: one fragment's contribution to an extension point.
-_Avoid_: contribution (fine in prose), plug-in.
+_Avoid_: plug-in.
+_Since 2026-12-16 ([porcelain-layer](subjects/platform/adr/2026-12-16-porcelain-layer.md))_: the
+platform's code base has no extension points; fragments make **contributions** with `provide()`.
+
+**Contribution**: what a fragment registers with the kernel's registry from its `contributes`: a
+provider (`provide(token, …)`), a command or a view type; removed together with the fragment.
+
+**Porcelain**: the programming surface fragments and views use, the library `core.kernel`:
+the workspace, its projects and resources, their adapters, the tokens and the fragment format.
+Everything but storage sits above it.
+_Avoid_: workspace API (ambiguous).
+
+**Workspace (platform)**: the root of the porcelain, one per app runtime, addressed
+`workspace://<user>/<name>`: its projects, its resources and the adapters provided at its level.
+Not the root's process meaning (a local folder of worktrees, above).
+
+**Project (platform)**: a named root of resources in a workspace, declared by the runtime
+configuration (`name`, `title`, `mountPoint`, options), addressed `project://<name>`; its `name`
+never changes.
+
+**Resource**: a thing addressed by URI in a project, `resource://<mountPoint>/<path>`, with a MIME
+type; what it can do is the adapters provided for it.
+_Avoid_: file (one kind of resource).
+
+**Resource view**: a derived representation of a resource, an address with parameters
+(`resource+<view>://…?params`), opened by the provider that declares the view.
+_Avoid_: view adapter.
+
+**Adapter token**: a typed string key (`adapterToken`) under which an adapter is looked up on a
+workspace, project or resource handle; the lookup walks up to the parent.
+_Avoid_: adapter class, key class.
+
+**Provider**: a contribution that creates an adapter for a token at one level, with an optional
+MIME or extension condition and a priority; its `create` may decline.
 
 **Platform**: the core and the shell that load, run and manage fragments; empty without them.
 _Avoid_: kernel (one of its packages today), framework.
@@ -200,11 +233,13 @@ _Avoid_: container (one possible implementation), playground.
 
 **Kernel**: the minimal part of the platform that loads fragments, routes extensions to the
 extension points' owners, runs the lifecycle and places fragments on hosts; it declares no
-extension points of its own.
+extension points of its own. Since 2026-12-16, in the platform's code base, the library
+`core.kernel` (the porcelain, its registry of contributions and the fragment format).
 _Avoid_: platform (the whole), core (alone, ambiguous).
 
 **Core fragment**: a fragment that ships with the platform as system code, under the reserved
-`system.` id prefix; it cannot be uninstalled.
+`system.` id prefix; it cannot be uninstalled. Since 2026-12-16 the workspace's services (settings,
+vault) are adapters the app runtime provides, not core fragments.
 _Avoid_: built-in plugin, system plugin.
 
 **Profile**: the user's own stored state on one host, shared by all their app runtimes there:
