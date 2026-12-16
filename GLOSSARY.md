@@ -143,8 +143,21 @@ type; what it can do is the adapters provided for it.
 _Avoid_: file (one kind of resource).
 
 **Resource view**: a derived representation of a resource, an address with parameters
-(`resource+<view>://…?params`), opened by the provider that declares the view.
+(`resource+<view>://…?params`), opened by the provider that declares the view. It is found
+synchronously, opened asynchronously, and gives a rendition
+([resource-views](subjects/platform/adr/2026-12-16-resource-views.md)).
 _Avoid_: view adapter.
+
+**Rendition**: what a resource view gives, `{ mime, body }`, where the body is a string, bytes or
+JSON. It is cloneable, so it crosses the app runtime's boundary unchanged. It is never a stream or
+an in-process object; those are adapters.
+
+**View context**: what a view's `open(params, context)` gets for opening the other views of the
+same resource it is made from (a chain, such as ast → minified). It is resolved by priority at each
+link, and a cycle is an error.
+
+**Well-known view**: a view name the platform lists (`text`, `html`, `thumb`, `meta`, `ast`), which
+several fragments may provide, chosen by priority. Any other view is named `<fragment id>.<name>`.
 
 **Adapter token**: a typed string key (`adapterToken`) under which an adapter is looked up on a
 workspace, project or resource handle; the lookup walks up to the parent.
