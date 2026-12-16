@@ -7,7 +7,8 @@
 [resource-views](../research/resource-views.md). The prototype is in the platform's code base,
 [statewalker/statewalker-platform#239](https://github.com/statewalker/statewalker-platform/pull/239),
 and its findings are in `apps/platform-model/NOTES.md` §37. This ADR amends
-[porcelain-layer](2026-12-16-porcelain-layer.md), decision 5.
+[porcelain-layer](2026-12-16-porcelain-layer.md), decisions 5 (views), 7 (`provide()`) and 8
+(`requires`).
 
 ## Context
 
@@ -71,7 +72,7 @@ The prototype answered them with two examples, run through a real app runtime:
 
 ## Consequences
 
-- ADR porcelain-layer's decision 5 is amended (its "Amendment, 2026-12-16: resource views").
+- ADR porcelain-layer's decisions 5, 7 and 8 are amended (its "Amendment, 2026-12-16: resource views").
 - The glossary gains **Rendition**, **View context** and **Well-known view**, and its **Resource
   view** entry links here.
 - Built already by statewalker/statewalker-platform#239:

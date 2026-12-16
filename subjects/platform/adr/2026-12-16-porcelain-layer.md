@@ -1,6 +1,6 @@
 # The porcelain layer: Workspace, Project and Resource in `core.kernel`
 
-**Status**: accepted, 2026-12-16; amended by [resource-views](2026-12-16-resource-views.md) (decision 5: the view contract, names, chains, caching, contributions and editors that pick views). Decided by the human in the grilling of
+**Status**: accepted, 2026-12-16; amended by [resource-views](2026-12-16-resource-views.md) (decision 5: the view contract, names, chains, caching and editors that pick views; decision 7: `provide()` gains `cache` and `needs`, and `provideView`; decision 8: `requires` may name a view token). Decided by the human in the grilling of
 [statewalker-root#703](https://github.com/statewalker/statewalker-root/issues/703), part of the map
 [#699](https://github.com/statewalker/statewalker-root/issues/699). Rounds 1–3 (2026-12-10) and
 rounds 4–5 (2026-12-16) are recorded on the ticket. Following
@@ -97,7 +97,7 @@ records it as the decision.
 ## Amendment, 2026-12-16: resource views
 
 Decided by the human on [#705](https://github.com/statewalker/statewalker-root/issues/705) (round
-1), recorded in [resource-views](2026-12-16-resource-views.md). Decision 5 stands: a view is an
+1), recorded in [resource-views](2026-12-16-resource-views.md). It amends decisions 5, 7 and 8. Decision 5 stands: a view is an
 address with parameters, and there are no view adapters. The view itself is now specified:
 - **Contract:** found synchronously, opened asynchronously with `open(params, context)`, returning
   a cloneable `Rendition`, with no streams.
@@ -105,6 +105,6 @@ address with parameters, and there are no view adapters. The view itself is now 
 - **Chains:** views build on other views only through the view context, and a cycle is an error.
 - **Caching:** opt-in (`cache: true`), keyed by (provider, view, params, resource version, registry
   revision).
-- **Contributions:** `provide()` gains `cache` and `needs`, and a `provideView` helper is added;
-  `requires` may name a view token.
+- **Contributions** (decisions 7 and 8): `provide()` gains `cache` and `needs`, and a `provideView`
+  helper is added; a fragment's `requires` may name a view token.
 - **Editors:** they declare the views they need, and a view URI opens read-only in the workbench.
