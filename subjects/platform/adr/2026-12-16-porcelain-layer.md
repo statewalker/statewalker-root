@@ -1,6 +1,6 @@
 # The porcelain layer: Workspace, Project and Resource in `core.kernel`
 
-**Status**: accepted, 2026-12-16. Decided by the human in the grilling of
+**Status**: accepted, 2026-12-16; amended by [resource-views](2026-12-16-resource-views.md) (decision 5: the view contract, names, chains, caching, contributions and editors that pick views). Decided by the human in the grilling of
 [statewalker-root#703](https://github.com/statewalker/statewalker-root/issues/703), part of the map
 [#699](https://github.com/statewalker/statewalker-root/issues/699). Rounds 1–3 (2026-12-10) and
 rounds 4–5 (2026-12-16) are recorded on the ticket. Following
@@ -93,3 +93,18 @@ records it as the decision.
 - #704 (identity and rights), #705 (typed views), #706 (natures, builders, indexes) and #712
   (package names) continue from this; #712 records `core.kernel` as the porcelain's package.
 - Gap tickets: the CI import rule (decision 14, statewalker/statewalker-platform#234) and a tasks service (decision 12, statewalker/statewalker-platform#235).
+
+## Amendment, 2026-12-16: resource views
+
+Decided by the human on [#705](https://github.com/statewalker/statewalker-root/issues/705) (round
+1), recorded in [resource-views](2026-12-16-resource-views.md). Decision 5 stands: a view is an
+address with parameters, and there are no view adapters. The view itself is now specified:
+- **Contract:** found synchronously, opened asynchronously with `open(params, context)`, returning
+  a cloneable `Rendition`, with no streams.
+- **Names:** well-known view names are bare; any other view is `<fragment id>.<name>`.
+- **Chains:** views build on other views only through the view context, and a cycle is an error.
+- **Caching:** opt-in (`cache: true`), keyed by (provider, view, params, resource version, registry
+  revision).
+- **Contributions:** `provide()` gains `cache` and `needs`, and a `provideView` helper is added;
+  `requires` may name a view token.
+- **Editors:** they declare the views they need, and a view URI opens read-only in the workbench.
