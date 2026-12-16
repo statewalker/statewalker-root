@@ -42,6 +42,7 @@ None yet. Write the first one as `adr/YYYY-MM-DD-<slug>.md` and list it here (`d
 One cited note per question, `research/<slug>.md`, linked from the ticket that asked it.
 
 - [git-jgit-feature-coverage](research/git-jgit-feature-coverage.md): What do native git and JGit do, and how much of it does webrun-vcs cover?
+- [enroute-and-webrun-vcs](research/enroute-and-webrun-vcs.md): How could webrun-vcs work with Enroute (git on object storage), and what could it borrow from it?
 - [gitbutler-on-webrun-vcs](research/gitbutler-on-webrun-vcs.md): Which GitButler features could be built on webrun-vcs and FilesApis, what each lacks, and where it belongs?
 - [webrun-vcs-agent-cost-and-throughput](research/webrun-vcs-agent-cost-and-throughput.md): What did two weeks of agent work on webrun-vcs produce, and what did it cost?
 
