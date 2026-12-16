@@ -57,7 +57,8 @@ The triage of #413 was checked against `main` of each project:
    alternates, and imports no `node:*`.
 6. **cellb already mounts FilesApis into containers over MessagePorts.** `ContainerSpec.mounts`
    takes `{ path, id, readOnly }`, and `HostMounts`/`serveHostFiles` (`packages/containers/src/files/`)
-   serve each mounted `FilesApi` on a `MessagePort`.
+   serve each mounted `FilesApi` on a `MessagePort`. The replies go through a `SharedArrayBuffer`
+   the guest waits on, so this bridge works between threads of one process, not across a socket.
 
 ## Decision
 
@@ -109,9 +110,11 @@ The triage of #413 was checked against `main` of each project:
   }
   ```
 
-  `config`'s fields are `ContainerSpec`'s (`entrypoint`, `workdir`, `env`, `packages`), so cellb
-  maps an image onto `ctx.container` field for field. `entrypoint`, `cmd`, `env` and `workdir` map
-  onto OCI's `Entrypoint`, `Cmd`, `Env` (`K=V` strings) and `WorkingDir`. A reader refuses an
+  `entrypoint`, `workdir`, `env` and `packages` are `ContainerSpec`'s fields. `ContainerSpec` has
+  no `cmd`: cellb starts `entrypoint` followed by `cmd`, as Docker does, so an image starts the
+  same command on every runtime. `mountPath` is where cellb mounts the image (section 7), not a
+  `ContainerSpec` field. `entrypoint`, `cmd`, `env` and `workdir` map onto OCI's `Entrypoint`,
+  `Cmd`, `Env` (`K=V` strings) and `WorkingDir`. A reader refuses an
   unknown `schemaVersion`.
 - **The OCI export** turns an image into an
   [OCI image layout](https://github.com/opencontainers/image-spec/blob/main/image-layout.md)
@@ -142,11 +145,14 @@ The triage of #413 was checked against `main` of each project:
 #428 is adopted as decided: inputs, their hash, preparation on Lifo through the egress gateway,
 the per-workspace cache, the read-only mount. This ADR adds only what the commit records:
 
-- The **commit message body** is the canonical inputs record, the exact bytes #428 hashes
-  (command, input file blob ids, base image commit, engine and its version). Hashing the body gives
-  the ref's `<inputs-hash>`, so anyone can check a layer's name against its record.
-- **Trailers**, which `git interpret-trailers` parses: `Layer-Inputs: sha256-<hex>`,
-  `Layer-Engine: <engine>@<version>` and `Layer-Base: <image commit id>`.
+- The **commit message** is a subject line, then the canonical inputs record (the exact bytes
+  #428 hashes: command, input file blob ids, base image commit, engine and its version) as its
+  own paragraph, then the trailer block. The hash covers **the inputs record only**, never the
+  subject or the trailers, so hashing that paragraph gives the ref's `<inputs-hash>` and anyone can
+  check a layer's name against its record.
+- **Trailers**, the message's last paragraph, which `git interpret-trailers` parses:
+  `Layer-Inputs: sha256-<hex>`, `Layer-Engine: <engine>@<version>` and
+  `Layer-Base: <image commit id>`.
 - A build is **reproduced** by running the recorded inputs again and comparing tree ids. A
   different tree id is reported. It does not fail the build: tools such as `npm install` are not
   always deterministic.
@@ -179,10 +185,13 @@ SHA-256, never a whole layer held in memory.
   whiteout rules, the names exactly as OCI writes them.
 - **Migration:** `cow` keeps reading the old `.wh..opq` as an opaque marker, so writable layers
   written before the change keep their meaning. It no longer writes it.
-- **Rollback:** an older `cow` reading a new layer treats `.wh.<dir>` as a whiteout (its
-  per-path check already does). It hides `.wh..wh..opq` from listings but does not treat it as
-  opaque. So a directory recreated over a removed one shows the old base files again, the only
-  change in meaning.
+- **Rollback:** an older `cow` reading a layer written by the new one changes meaning in two
+  ways. It checks only a path's own `.wh.<name>` and opaque markers on its ancestors, never
+  whiteouts on ancestors. So after a new `cow` removes base `/dir` (writing `/.wh.dir`), the old one
+  reports `/dir` absent but reads the base's `/dir/x` again. And it hides `.wh..wh..opq` from
+  listings without treating it as opaque, so a directory recreated over a removed one shows the
+  old base files again. A rollback therefore needs the writable layers written since the change
+  rewritten (each `.wh.<dir>` replaced by the old `<dir>/.wh..opq`), or discarded.
 
 #### webrun-vcs (L3): tree layers, the manifest, composition
 
@@ -200,12 +209,16 @@ SHA-256, never a whole layer held in memory.
 #### cellb.dev (L3): mounting and the OCI export
 
 - **Builds:** `ctx.container` mounts an image read-only. The composed FilesApi is served through
-  `HostMounts` on a MessagePort at the manifest's `mountPath`, and `config` fills the
-  `ContainerSpec`. Works on the Wasmer and Lifo engines. The OCI export to an image layout, and a
-  push to a registry over `fetch`.
-- The files protocol relies on `MessagePort` semantics only. It works with structured cloning and
-  without transfer lists (transfers are an optimization), so the Node adapter that carries a
-  MessagePort over a socket serves it unchanged.
+  `HostMounts` at the manifest's `mountPath`, and `config` fills the `ContainerSpec` (`cmd`
+  appended to `entrypoint`). Works on the Wasmer and Lifo engines. The OCI export to an image
+  layout, and a push to a registry over `fetch`.
+- **Two protocols, two boundaries.** Today's bridge (`files/bridge.ts`) answers a blocked guest
+  through a `SharedArrayBuffer` and `Atomics.notify`, so it works only between threads of one
+  process: shared memory cannot cross a socket. The bridge's host side therefore stays in the
+  guest's process. Where the image's FilesApi lives in another process, that host side reaches it
+  through an asynchronous FilesApi RPC on a `MessagePort` (webrun-files-rpc), which carries only
+  structured-cloneable messages and so crosses the Node adapter that carries a MessagePort over a
+  socket.
 - **Storage format:** OCI image layouts. They are derived data, rebuilt from the git objects at
   any time. **Compatibility boundary:** the OCI image spec and the distribution API.
 - **Migration:** none. **Rollback:** delete the exported layouts; nothing else depends on them.
@@ -261,7 +274,8 @@ Depends on 1, and absorbs webrun-vcs#852 (the POSIX members) and #277's case 2.
 - [ ] The writable tree view gains `chmod`, `symlink`, `lstat` and `readlink`. After the same
   edits, `commit()` gives the tree id native `git add -A && git write-tree` gives.
 - [ ] Writing a layer from a FilesApi gives a root commit and `refs/layers/sha256-<hex>`. The
-  message body hashes to `<hex>`. Native `git interpret-trailers --parse` lists the three
+  inputs-record paragraph of the message (not the subject or trailers) hashes to `<hex>`. Native
+  `git interpret-trailers --parse` lists the three
   trailers. `git fsck --strict` passes.
 - [ ] Writing an image gives a commit whose parents are the layer commits in order and whose tree
   holds `image.json`. Native `git gc --prune=now` keeps every layer reachable from
@@ -281,7 +295,10 @@ Depends on 2.
 - [ ] `ctx.container` starts from an image commit: the composed FilesApi is mounted read-only at
   `mountPath` on the Wasmer and Lifo engines, and `config` fills the `ContainerSpec`. A write from
   the guest fails with `EROFS`.
-- [ ] The files protocol works with structured cloning alone (a test with no transfer lists).
+- [ ] An image whose FilesApi is served from another process mounts and reads correctly: a test
+  across a real process boundary, with the MessagePort carried over a socket by the Node adapter
+  and the shared-memory bridge kept inside the guest's process.
+- [ ] An image's `cmd` is appended to its `entrypoint` on Wasmer and Lifo, as Docker runs it.
 - [ ] The OCI export writes an image layout on a FilesApi. Each layer tar lists exactly the
   entries of native `git ls-tree -r` of its tree, whiteouts included. Two exports of one image
   give the same digests.
