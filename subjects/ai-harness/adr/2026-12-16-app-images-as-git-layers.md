@@ -1,6 +1,7 @@
 # App images: layers as git commits, composed as read-only FilesApis
 
-**Status**: proposed, 2026-12-16. To be decided on
+**Status**: accepted, 2026-12-16, by the human with the recommended answers to the four open
+questions. Decided on
 [App images: layers as git trees, composed as read-only FilesApis](https://github.com/statewalker/statewalker-root/issues/413)
 (statewalker-root#413). It takes the seven options its triage recommends, with the corrections in
 "What the code says" below.
@@ -249,7 +250,7 @@ SHA-256, never a whole layer held in memory.
 
 ## Ticket drafts
 
-Not filed until the human accepts this ADR. Each goes to its project's tracker, lowest layer first.
+Filed on 2026-12-16, after the human accepted this ADR, as sub-issues of statewalker-root#413 labelled with their project, lowest layer first: [#815](https://github.com/statewalker/statewalker-root/issues/815), [#816](https://github.com/statewalker/statewalker-root/issues/816), [#817](https://github.com/statewalker/statewalker-root/issues/817) and [#818](https://github.com/statewalker/statewalker-root/issues/818).
 Every ticket: test-first (`/tdd`), Web APIs only (no `node:*` outside a `*-node` package), and a
 threat-table row in the project's `docs/security.md` for each security property touched.
 
@@ -323,16 +324,16 @@ Depends on 3, and on #428.
 - [ ] The deployment's gc, with workspace refs as roots, keeps every object a workspace layer
   borrows.
 
-## Open questions for the human
+## Answers to the open questions
 
-1. **Object format of the deployment's store.** SHA-1 works with GitHub and every git host.
-   SHA-256 makes pinning by commit id a stronger integrity check, but few hosts accept it.
-   Recommended: SHA-1 for v1, since images are pinned and published only by admins.
-2. **Where an image is mounted in the guest.** At `/`, replacing the engine's root files, or under
-   a path beside the engine's packages. Recommended: `mountPath` in `image.json`, default `/app`,
-   because Wasmer and Lifo get their root files from their packages.
-3. **Home of the image code in webrun-vcs.** A new package `@statewalker/vcs-images` (it depends on
-   webrun-files-composite, which vcs-core does not) or a module of vcs-core. Recommended: the new
-   package.
-4. **Metadata git cannot hold** (empty directories, owners, setuid): accept the loss, as the
-   Consequences say, or record it in `image.json`. Recommended: accept it for v1.
+The human took the recommended answer to each, on 2026-12-16.
+
+1. **Object format of the deployment's store:** SHA-1 for v1. It works with GitHub and every git
+   host, and images are pinned and published only by admins. The webrun-vcs code still works on
+   SHA-256 repositories.
+2. **Where an image is mounted in the guest:** at `mountPath` in `image.json`, default `/app`.
+   Wasmer and Lifo get their root files from their packages.
+3. **Home of the image code in webrun-vcs:** a new package, `@statewalker/vcs-images`. It depends
+   on webrun-files-composite, which vcs-core does not.
+4. **Metadata git cannot hold** (empty directories, owners, setuid): lost in v1, as the
+   Consequences say.
