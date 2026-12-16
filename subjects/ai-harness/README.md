@@ -37,6 +37,7 @@ Each project keeps its own `CLAUDE.md`, `GLOSSARY.md`, `docs/adr/` and issue tra
 Decisions that span several of this subject's projects. Name each file `adr/YYYY-MM-DD-<slug>.md`, and append its line here, newest last.
 
 - [2026-11-16 harness-in-statewalker-ai](adr/2026-11-16-harness-in-statewalker-ai.md): the AI harness replaces statewalker-ai's agent stack; statewalker-ai drops to L3; Biscuit moves to its own L0 project.
+- [2026-12-16 app-images-as-git-layers](adr/2026-12-16-app-images-as-git-layers.md) (proposed): an app image is git commits: one per layer (`refs/layers/<inputs-hash>`, OCI whiteouts), an image commit with `image.json`, exported to OCI; one object store per deployment; split across webrun-files, webrun-vcs, cellb.dev and statewalker-ai.
 
 ## Research
 
