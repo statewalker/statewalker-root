@@ -16,9 +16,10 @@ Research for [statewalker-root#607](https://github.com/statewalker/statewalker-r
 - [`gitbutler-on-webrun-vcs.md`](gitbutler-on-webrun-vcs.md) and
   [`docs/projects.md`](../../../docs/projects.md) of this repository.
 
-**How it was built.** All three repositories were read as text from local clones. No Enroute
-binary was run: [§ Interoperability test](#interoperability-test) says what blocked it. Every prediction below comes from reading
-code, and says so. webrun-sync, httpeers and cellb.dev were not read. What this note says about
+**How it was built.** All three repositories were read as text from local clones. The research
+session could not run the Enroute binary. Its predictions came from reading code. The same day, the
+`Enroute oracle` workflow of statewalker/webrun-vcs#951 ran them against the real Enroute 0.4.2,
+and every one held ([§ Interoperability test](#interoperability-test)). webrun-sync, httpeers and cellb.dev were not read. What this note says about
 them comes from `docs/projects.md` and from webrun-vcs's own use of httpeers, and is marked where
 it matters.
 
@@ -29,10 +30,11 @@ it matters.
   v0 push) and a gRPC API. Policy comes from four signed HTTP hooks. Storage is immutable
   "layers" in an object store plus a replicated log per repository that holds refs and the layer
   manifest.
-- **As a remote (direction 1), it should work from Node and from a server.** webrun-vcs asks for
+- **As a remote (direction 1), it works from Node and from a server (confirmed live).** webrun-vcs asks for
   protocol v2 by default and falls back to v0. It sends only capabilities the server advertises,
   speaks `object-format`, and its index-pack accepts the delta orders Enroute sends. Predicted
-  refusals: `deepen-since`/`deepen-not` (`--shallow-since`, `--shallow-exclude`) and signed pushes.
+  refusals: `deepen-since`/`deepen-not` (`--shallow-since`, `--shallow-exclude`; Enroute answers
+  them with a bare HTTP 500) and signed pushes.
   SHA-256 works only on a repository created as SHA-256, and `enroute dev` cannot create one.
 - **From a browser, it does not work cross-origin.** Enroute sends no CORS headers and answers
   `OPTIONS` with 405. Every smart-HTTP request from webrun-vcs needs a preflight. A same-origin
@@ -127,7 +129,7 @@ v2 is chosen by the `Git-Protocol: version=2` header
   "History"). Enroute does not check wants against refs, so a by-id want should be served
   (ER: [`docs/internals/serving.md` L86–L93](https://github.com/enroute-sh/enroute/blob/b21941e/docs/internals/serving.md#L86-L93)).
 
-**Predicted result, by feature** (from the code; the live test confirms or corrects it):
+**Predicted result, by feature** (from the code). The live run confirmed every row it covered. [§ Interoperability test](#interoperability-test) has the observed results:
 
 | Feature | Node / server | Browser, cross-origin | Why |
 |---|---|---|---|
@@ -153,7 +155,10 @@ anywhere in the source). webrun-vcs already documents the case: `gzipRequests: f
 proxy that does not allow `Content-Encoding`
 (VCS: [`packages/vcs-transport/src/operations/fetch.ts`](https://github.com/statewalker/webrun-vcs/blob/6958238/packages/vcs-transport/src/operations/fetch.ts)).
 A browser therefore needs Enroute behind the page's own origin, or a proxy that answers the
-preflight. The proxy can be a plain Fetch-API handler, which fits the WinterTC rule.
+preflight. The proxy can be a plain Fetch-API handler, which fits the WinterTC rule. webrun-vcs
+now ships one: `createGitHttpPassThrough` in `@statewalker/vcs-transport`
+(statewalker/webrun-vcs#950). It runs server-side, because a Service Worker's own requests are
+still subject to CORS.
 
 **Verdict.** Enroute is a good second server oracle beside Gitea
 (VCS: [`packages/vcs-testing-gitea/`](https://github.com/statewalker/webrun-vcs/tree/6958238/packages/vcs-testing-gitea)).
@@ -367,58 +372,55 @@ One company maintains it, and it sells a hosted version.
 
 A duplicate check found no webrun-vcs issue that mentions Enroute, a second server oracle or a
 log-structured backend (GitHub search, 2026-12-16). Each issue belongs in its own project's
-tracker. They are drafted here and filed from statewalker-root#607, which links them.
+tracker. They were filed from statewalker-root#607, which links them.
 
-| Title | Repository | Depends on |
+| Title | Issue | Depends on |
 |---|---|---|
-| Enroute oracle: smart-HTTP interop tests against `enroute dev` (v2 and v0 fetch, push, shallow, filters, promisor, SHA-256, expected refusals) | statewalker/webrun-vcs | none |
-| ADR + spike: log-structured backend (packs as write-once layers, ref/manifest log on `createExclusive`, compaction with delayed sweep) | statewalker/webrun-vcs | none |
-| `createExclusive` conformance across two instances over one bucket (S3, R2, MinIO) | statewalker/webrun-files | only if the kit lacks it |
-| Durable Object sequencer for the webrun-vcs log-structured backend (refs + manifest in DO storage, packs in R2) | statewalker/cellb.dev | the webrun-vcs ADR |
-| Receive-pack: per-command facts (`ref`, `old`, `new`, `force`, `actor`) for Biscuit policy in `meshGitHandler` | statewalker/webrun-vcs | none |
-| Browser access to a smart-HTTP server without CORS: document the same-origin proxy, and a Fetch-API pass-through helper if the interop test shows the need | statewalker/webrun-vcs | the interop test |
+| Enroute oracle: smart-HTTP interop tests against `enroute dev` (v2 and v0 fetch, push, shallow, filters, promisor, SHA-256, expected refusals) | statewalker/webrun-vcs#946 (done: #951) | none |
+| ADR + spike: log-structured backend (packs as write-once layers, ref/manifest log on `createExclusive`, compaction with delayed sweep) | statewalker/webrun-vcs#947 | the human's decision |
+| `createExclusive` conformance across two instances over one bucket (S3, R2, MinIO) | statewalker/webrun-files#74 (done: #77) | none |
+| Durable Object sequencer for the webrun-vcs log-structured backend (refs + manifest in DO storage, packs in R2) | statewalker/cellb.dev#472 | statewalker/webrun-vcs#947 |
+| Receive-pack: per-command facts (`ref`, `old`, `new`, `force`, `actor`) for Biscuit policy in `meshGitHandler` | statewalker/webrun-vcs#948 | a user that needs protected branches |
+| Browser access to a smart-HTTP server without CORS: document the same-origin proxy, and a Fetch-API pass-through helper | statewalker/webrun-vcs#949 (done: #950) | none |
 
 ## Interoperability test
 
-**Not run in this session.** What was tried, 2026-12-16:
+**Run live on 2026-12-16** by the `Enroute oracle` workflow of statewalker/webrun-vcs#951
+([run](https://github.com/statewalker/webrun-vcs/actions/runs/49734152712), head `d9b44e6`). The workflow used Enroute v0.4.2
+(`enroute-0.4.2-x86_64-unknown-linux-gnu.tar.gz`, checked against the release's `SHA256SUMS`) on
+GitHub's `ubuntu-latest`, with native git 2.56.1. The client was webrun-vcs's `vcs-transport`
+from Node. Every result was checked with fresh native clones and `git fsck --strict`, both on
+Enroute's side and on an export of what our client fetched. The full table is on
+[statewalker-root#607](https://github.com/statewalker/statewalker-root/issues/607#issuecomment-7761540219).
 
-1. `enroute.sh/install` resolves releases on GitHub. The v0.4.2 assets were downloaded directly
-   (`releases/download/v0.4.2/SHA256SUMS` and `enroute-0.4.2-x86_64-unknown-linux-gnu.tar.gz`).
-   The archive matched `SHA256SUMS`, and the binary is a dynamically linked x86-64 ELF.
-   So the network and the disk did not block the test.
-2. Running that binary (`enroute --version`, `enroute dev --help`) was refused by the cloud
-   session's permission policy, which does not let an agent execute a third-party binary it
-   downloaded. A build from source (`cargo`, with Rust 1.100.0 pinned in
-   [`rust-toolchain.toml`](https://github.com/enroute-sh/enroute/blob/b21941e/rust-toolchain.toml))
-   would run the same program, so it was not tried as a way around the refusal.
+| Feature (§1) | Observed | Held |
+|---|---|---|
+| Clone and fetch, v2 and v0 | Work: a clone of 19 objects, then an incremental fetch of 6, matching native `rev-list --objects` | yes |
+| Push, new repository (SHA-1): thin, `--atomic`, delete, `-o` | Works. `create_on_push` made the repository. Advertised: `report-status side-band-64k atomic push-options object-format=sha1` | yes |
+| Signed push (`--signed`) | Refused client-side before sending: `the receiving end does not support --signed push` | yes |
+| `depth`, deepen, unshallow | Work | yes |
+| `--shallow-since`, `--shallow-exclude` | Refused with **HTTP 500** on the upload-pack POST, not an `ERR` packet. No hang; neither repository changed | yes (a bare 500) |
+| `filter=blob:none`, promisor lazy fetch | Works. A fetch by id brought the one missing blob | yes |
+| SHA-256 repository | Works after `serve` with `[ledger] allow_sha256 = true` and `repo create --object-format sha256`: our push, a native clone with `fsck --strict`, and our fetch over v2 and v0 | yes |
+| SHA-1 push into a SHA-256 repository | Refused before sending: `the receiving end does not support this repository's hash algorithm` | yes |
+| Browser preflight (`OPTIONS` on `info/refs`, `git-upload-pack`, `git-receive-pack`) | 405 each, with no `Access-Control-*` header | yes |
 
-So every row of the table in §1 is still a prediction. The first follow-up issue above turns the
-test into a webrun-vcs test package, run by a session or by CI where executing Enroute is
-allowed. Its steps, taken from Enroute's docs and its `dev` command:
+Not run: credentials (`enroute dev` has no hooks, as predicted), `tree:0`, sparse or combined
+filters, and the gRPC API. The workflow pins the release and runs on webrun-vcs's CI, so it
+catches a regression on either side.
 
-- `enroute dev --dir <scratch>/.enroute/dev` serves git on `http://127.0.0.1:8080`, the API on
-  `:50051`, and runs no hooks, so every request may read and push and credentials are ignored
-  (ER: [`docs/quickstart.md`](https://github.com/enroute-sh/enroute/blob/b21941e/docs/quickstart.md)).
-  A repository's URL is `http://127.0.0.1:8080/<key>.git`. A first push creates it as SHA-1.
-- SHA-256 needs `enroute --config file:///<abs>/enroute.toml serve` with
-  `[ledger] allow_sha256 = true`, then `enroute repo create <key> --object-format sha256`.
-- On the webrun-vcs side, copy `packages/vcs-testing-gitea/tests/git-oracle.test.ts`: `fetch` and
-  `push` from `@statewalker/vcs-transport` with the URL above, then check with a native
-  `git clone` and `git fsck --strict`. The container's git is 2.43, older than the 2.50 that
-  Enroute requires for thin-pack fetches, so checks should use fresh clones, not native fetches.
-- The CORS prediction is checked with an `OPTIONS` request carrying `Origin` and
-  `Access-Control-Request-Headers: git-protocol,content-type`: 405 and no `Access-Control-*`
-  header are expected.
+The research session itself could not run the binary: the cloud session's permission policy
+refused to execute a downloaded third-party program. That is why the run moved to CI.
 
 ## Unsure points
 
-- No Enroute binary was run for this note ([§ Interoperability test](#interoperability-test)).
-  Every "works" in §1 is a prediction from the code.
-- `enroute dev` cannot set `ledger.allow_sha256`
+- The live run did not cover credentials (hooks), `tree:0`, sparse or combined filters, or the
+  gRPC API ([§ Interoperability test](#interoperability-test)). Those rows of §1 are still
+  predictions from the code.
+- Settled by the live run: `enroute dev` cannot set `ledger.allow_sha256`
   (ER: [`src/cli/dev.rs` L257–L283](https://github.com/enroute-sh/enroute/blob/b21941e/src/cli/dev.rs#L257-L283)),
-  so a SHA-256 test needs `enroute serve` with a config file. That config was written from the
-  example file and the dev generator, not run.
-- Whether a promisor's by-id fetch of a single blob succeeds was inferred from "wants are not
-  checked against hidden refs". It was not traced through Enroute's fetch planner.
+  but `enroute serve` with dev's generated configuration plus `allow_sha256` starts and serves a
+  SHA-256 repository. A promisor's by-id fetch of a single blob succeeds. `enroute dev
+  --port-base N` gives free ports for tests.
 - webrun-sync, httpeers and cellb.dev were not read. The parts of §3 and §5 that land there are
   proposals to check against their code.
