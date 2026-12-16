@@ -366,8 +366,8 @@ One company maintains it, and it sells a hosted version.
 ## Follow-up issues
 
 A duplicate check found no webrun-vcs issue that mentions Enroute, a second server oracle or a
-log-structured backend (GitHub search, 2026-12-16). Each issue is filed in its own project's
-tracker and linked from statewalker-root#607.
+log-structured backend (GitHub search, 2026-12-16). Each issue belongs in its own project's
+tracker. They are drafted here and filed from statewalker-root#607, which links them.
 
 | Title | Repository | Depends on |
 |---|---|---|
@@ -392,7 +392,7 @@ tracker and linked from statewalker-root#607.
    [`rust-toolchain.toml`](https://github.com/enroute-sh/enroute/blob/b21941e/rust-toolchain.toml))
    would run the same program, so it was not tried as a way around the refusal.
 
-So every row of the table in §1 is still a prediction. The first follow-up issue below turns the
+So every row of the table in §1 is still a prediction. The first follow-up issue above turns the
 test into a webrun-vcs test package, run by a session or by CI where executing Enroute is
 allowed. Its steps, taken from Enroute's docs and its `dev` command:
 
