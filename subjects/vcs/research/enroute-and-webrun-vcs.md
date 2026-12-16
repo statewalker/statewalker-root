@@ -18,8 +18,9 @@ Research for [statewalker-root#607](https://github.com/statewalker/statewalker-r
 
 **How it was built.** All three repositories were read as text from local clones. The research
 session could not run the Enroute binary. Its predictions came from reading code. The same day, the
-`Enroute oracle` workflow of statewalker/webrun-vcs#951 ran them against the real Enroute 0.4.2,
-and every one held ([§ Interoperability test](#interoperability-test)). webrun-sync, httpeers and cellb.dev were not read. What this note says about
+`Enroute oracle` workflow of statewalker/webrun-vcs#951 ran most of them against the real Enroute
+0.4.2, and every one it ran held. The rest stay predictions
+([§ Interoperability test](#interoperability-test)). webrun-sync, httpeers and cellb.dev were not read. What this note says about
 them comes from `docs/projects.md` and from webrun-vcs's own use of httpeers, and is marked where
 it matters.
 
