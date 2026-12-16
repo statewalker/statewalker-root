@@ -101,6 +101,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [platform-functional-description](research/platform-functional-description.md): What the platform does, consolidated from spec v1.1 and the #747 prototype: each rule marked built, to fix (T1–T16), next (N0–N3, now built) or deferred, with acceptance criteria and open questions (#747)
 - [biscuit-resource-and-fragment-access](research/biscuit-resource-and-fragment-access.md): How can Biscuit tokens and their Datalog filter access to resources (files, databases, secrets, network) and calls between fragments, in `apps/platform-model`? Facts per resource, where checks run, carrying the caller, filtering listings, cost; options for #740 and #704 (#766)
 - [fsm-runs-in-git-history-only](research/fsm-runs-in-git-history-only.md): Can an FSM run keep its files only in git history (a FilesApi writing straight to git objects, a commit per step, no working folder)? Design, cost measured against main with four prototypes, webrun-vcs gaps, and a recommendation (#780)
+- [large-run-repositories-in-bounded-memory](research/large-run-repositories-in-bounded-memory.md): How can FSM run repositories grow large without being loaded into memory (128 MB Durable Objects)? Where webrun-vcs streams and the FSM's bundle paths do not, options (streamed bundles, LFS beside the pack, a memory profile, repack, fetch instead of copy), and the pros and cons of a spill buffer (statewalker-fsm#410–#415, webrun-vcs#952–#954)
 
 ## Other knowledge
 
