@@ -254,10 +254,25 @@ _Avoid_: account, owner (a role, below), subject.
 
 **Access list**: an app runtime's list of principals with their role: owner (changes access,
 installs and removes fragments and features, removes the app runtime), editor (reads, writes, runs
-commands) or viewer (reads). Finer path rules (read, write, hidden) sit in its overlay and in a
-project's `.project/access.json`, and are enforced in the storage layer of the app runtime that
-holds the data.
+commands) or viewer (reads), stored as the levels admin, write and read. A principal may be a user
+or a team. Finer path rules narrow these roles.
 _Avoid_: ACL (fine in prose), permissions.
+
+**Path rule**: a rule in an app runtime's configuration that makes a resource URI (and everything
+under it), or a glob of URIs, hidden, read-only or writable for a user, a team or a role. Rules
+for the whole runtime sit beside the access list; a project's own sit on its declaration, relative
+to its root. A hidden path does not exist for that principal: it is missing from listings and
+derived views, and reading it answers 404. Enforced by the app runtime, never the client.
+_Avoid_: ACL entry, permission, filter.
+
+**Envelope**: what the app runtime attaches to each call to a fragment instance:
+`{ appRuntime, principal, teams, role }`, telling the instance who the call is for. Cloneable,
+never a token; absent principal means the runtime's own work.
+_Avoid_: context (the instance's `ServerContext` holds the envelope), session.
+
+**Consent**: an app runtime's decision about one fragment: allow, ask or block. Set by the owner,
+stored in that runtime only; block refuses the fragment's install and removes it if installed.
+_Avoid_: permission, trust.
 
 **Vault**: the encrypted part of a profile that holds secrets, unlocked by the user.
 _Avoid_: keychain, keystore, secret store.
