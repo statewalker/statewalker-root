@@ -108,3 +108,23 @@ The research's options ([fragment-naming](../research/fragment-naming.md) §7):
   keeps its repository name; only the id and the package change. Files, explorer and s3 are core
   and ship with the platform, so the planned `statewalker-fragment-files` repository holds at most
   the non-core editors.
+
+## Amendment, 2026-12-17: a fragment package's layout, and the old line's clashing names
+
+Worked in the module split ([#759](https://github.com/statewalker/statewalker-root/issues/759), S10),
+which applies point 7 to every fragment of `apps/platform-model`:
+
+- **Layout.** A fragment package is `fragments/<id>/` in statewalker-platform: `src/` holds its
+  `index.ts` (the fragment), `api.ts` (its contract) and the rest of its code, and its `assets/`
+  and a sidecar's `messages.json`; a client half in React goes to `client/` (the repository's
+  `check-no-react` keeps `src/` free of JSX), named from the fragment as `client.source:
+  "../client/client.tsx"`. It exports `.` (the fragment) and `./api`; a client half that other code
+  loads also `./client`. A sidecar exports `.` only. Every package is private until its first
+  release is decided (#644).
+- **Clashing names.** The old line's private `@statewalker/system.l10n` and
+  `@statewalker/system.workbench` (folders `fragments/system.l10n`, `fragments/system.workbench`)
+  held the names point 7 gives the platform model's fragments of those ids. They were never
+  published, so they are renamed `@statewalker/system-legacy.l10n` and
+  `@statewalker/system-legacy.workbench` (and their folders), as the old `kernel.core` became
+  `kernel-legacy.core`; their fragment ids are unchanged. They go with the old applications
+  ([#760](https://github.com/statewalker/statewalker-root/issues/760)).

@@ -238,6 +238,31 @@ S10's fragments import only `kernel.core`, `a2ui.core`, storage types and each o
 application definitions and their tests: the app is then an ordinary `apps/<name>` on the shared
 shell **(inference)**.
 
+### 2.4 The names the split took (#759)
+
+The "(choose)" names above predate the naming ADRs
+([library-package-families](../adr/2026-12-14-library-package-families.md),
+[fragment-and-key-naming](../adr/2026-12-14-fragment-and-key-naming.md)). The split applied them:
+
+| Step | Packages |
+|---|---|
+| S1 | `@statewalker/core.access` |
+| S2 | `@statewalker/core.kernel` |
+| S4 | `@statewalker/core.a2ui` |
+| S5 | `@statewalker/core.vault`, `@statewalker/core.runtime-storage` |
+| S6 | `@statewalker/core.app-runtime` (the cells, the RPC lists, the view hub) |
+| S7 | `@statewalker/core.edge` (the edge and MCP), `@statewalker/core.edge-peers` |
+| S8 | `@statewalker/core.host.node` (in process), `core.host.workerd` (`runtimeWorker`, `fragmentWorker`, the Cloudflare configuration), `core.host.browser` (OPFS and picked folders) |
+| S9 | `@statewalker/core.storage-s3` (the `s3` files backend, registered on import) |
+| S10 | before the fragments: ui.view.shadcn's `PointMenu`, `@statewalker/core.code-editor.browser`; then every fragment as `fragments/<id>`: `@statewalker/system.{l10n,workbench,files,explorer,s3}`, `@statewalker/fragment.{markdown,image,pdf,javascript,fsm-process,portable-text}`, each sidecar its own package (layout: the ADR's amendment of 2026-12-17) |
+| S11 | `@statewalker/core.workbench.view-shadcn` (the page); its copies of webrun-views-react's `Button` and `TextField` replaced by the library's (webrun-views-react 0.5.0) |
+| S12 | `@statewalker/core.app-shell.node` (`appBuilder`, the WebSocket bridge, file-backed storages) |
+
+What stays in `apps/platform-model`: the application definitions (`apps/`), its entries
+(`src/hosts/entry-*.ts`, `web/main.tsx`, `web/index.html`, `web/styles.css`, `web/cellb-host.ts`, and `web/files-app-data.ts`, which
+moves apps/files' browser data at start), its build's paths and runner (`scripts/`), and its tests,
+which run the platform over its catalog. Its `package.json` lists only what that code uses.
+
 ## 3. Retirement candidates (for #760)
 
 Rules applied: published packages go to `packages-attic/` and are deprecated on npm through CI,
