@@ -3,7 +3,7 @@
 **Status**: accepted, 2026-12-17. Decided by the human in the grilling of
 [statewalker-root#706](https://github.com/statewalker/statewalker-root/issues/706), part of the map
 [#699](https://github.com/statewalker/statewalker-root/issues/699). The rounds (Q1–Q21) are recorded
-on the ticket. It amends [porcelain-layer](2026-12-16-porcelain-layer.md) decisions 2 and 4,
+on the ticket (the human's direction answering Q1–Q3, rounds 1–2, rounds 3–4). It amends [porcelain-layer](2026-12-16-porcelain-layer.md) decisions 2 and 4,
 [app-runtimes-and-fragment-instances](2026-12-11-app-runtimes-and-fragment-instances.md) (project
 settings), [commands-tasks-and-jobs](2026-11-23-commands-tasks-and-jobs.md) and
 [platform-project-and-fragment-repositories](2026-11-19-platform-project-and-fragment-repositories.md)
@@ -30,8 +30,7 @@ its history in a hidden repository and checkpoints before each agent run.
 **Applications.**
 1. An **application is a predefined configuration of fragments**. Each executable application is a
    folder `apps/<name>/` holding its definition, its run and deploy scripts and its own end-to-end
-   tests, and no fragment code (statewalker-platform#338). Branding is data of the application
-   (name, accent, theme), rendered by the page; SandClaw's branding comes later.
+   tests, and no fragment code (statewalker-platform#338). SandClaw's branding comes later.
 
 **Projects.**
 2. **One composite file system.** The workspace sees one file system, the mounts composed and
