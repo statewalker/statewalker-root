@@ -132,8 +132,8 @@ contract was split between the two (`ClientContext` in `core.a2ui` extended the 
 `RuntimeLink`). Decision 1's list becomes ten packages:
 
 - `core.kernel`: the porcelain and the fragment format (`.`), the view-object types (`./views`),
-  how a fragment describes its views (`./a2ui`: the A2UI message builders, the shared `Editor`
-  view, `draftText`), and the contract of a fragment's client half (`./client`);
+  how a fragment describes its views (`./a2ui`: the A2UI message builders and the shared `Editor`
+  view), and the contract of a fragment's client half, with `draftText` (`./client`);
 - `core.a2ui` is no longer a package. It was private and never published, and
   `tests/retired.test.ts` keeps its name unused.
 
