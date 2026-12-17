@@ -110,6 +110,8 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [resource-views](research/resource-views.md): How do resources expose typed views of their file (a TS file as text, AST, JavaScript, minified JS, Markdown; a PNG as a smaller JPEG and metadata)? Sync/async and streams, chains, caching and invalidation, contributions, editors that pick views: what the prototype (statewalker/statewalker-platform#239) showed and the recommended answers (#705)
 - [platform-review](research/platform-review.md): What does each core package and fragment do, which belong in a minimal core, and what is the one structure and description they follow?
 - [platform-module-design](research/platform-module-design.md): For each statewalker-platform package, fragment and app: can it be removed or merged, how is it simplified, what if it is deleted? The deletion test, depth and seams, three designs of the most questioned interfaces, and the transformations chosen (#851)
+- [core-package-merge](research/core-package-merge.md): Should the environment-neutral `core.*` packages (kernel, access, app-runtime, edge) merge into one, with only the browser, node and workerd halves apart? Dependency graph, a measured bundle hazard, tests, releases, consumers, four options; recommended: keep four now, a fragment SDK and a runtime when #644 publishes (#854)
+- [fragment-ui-delivery](research/fragment-ui-delivery.md): How does a fragment's UI reach the screen (view types, client halves, the view hub, A2UI frames, the page's registry), what does the platform take from webrun-views and webrun-views-react, and what is `packages-react/` now? Diagrams, consolidation points (#854)
 
 ## Other knowledge
 
