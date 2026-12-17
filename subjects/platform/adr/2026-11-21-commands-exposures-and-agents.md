@@ -41,3 +41,12 @@ The AI harness already defines tools as one OpenAPI 3.1 document each, with an `
 
 - `system.agents` is plumbing: it mounts tools, streams session events, shows pending approvals and agents' questions from any view (a notification plus a dialog), and offers mode switching. The chat UI is a separate fragment, so agents and approvals work without it.
 - The `.well-known/openapi.json` of [route-table-and-discovery](2026-11-21-route-table-and-discovery.md) is now the full catalogue, not only the HTTP contract. A peer's index and catalogue still show only what the caller may see.
+
+## Amendment, 2026-12-17: paths under an app runtime
+
+The `/fragments/{id}/…` paths and their `.well-known` documents are replaced by
+[runtime-urls-discovery-and-peers](2026-12-17-runtime-urls-discovery-and-peers.md) (#834): HTTP-exposed
+commands at `/runtimes/<user>/<name>/commands/<command id>` (or a declared
+`/runtimes/<user>/<name>/http/<fragment id>/<path>`), MCP at `/runtimes/<user>/<name>/mcp`, discovery at
+`/runtimes/<user>/<name>/.well-known/openapi.json` and `/.well-known/host.json`, and peers under
+`/peers/<peerId>/runtimes/…`.
