@@ -69,3 +69,7 @@ Nothing connected the three, and the word "job" meant something different in eac
 - Spec statewalker-root#215 gains a "Tasks and jobs" section. Its build tickets come from `/to-tickets`: the shared-tasks move, the statewalker-ai switch (which ends with the human deprecating `ai-tasks`), `system.tasks`, the `task` exposure with the extended `CommandContext`, and `host-jobs.node`.
 - JobManager leaves statewalker-sandbox as part of its dissolution.
 - statewalker-ai's glossary must drop the queue sense of "Executor" and use "Processor" for it.
+
+## Amendment, 2026-12-17: projects, natures, builders and history
+
+Superseded in part by [projects-natures-builders-and-history](2026-12-17-projects-natures-builders-and-history.md) (#706) and the cleanup (#760, R8/R9): `system.tasks` and `host-jobs.node` are deleted from statewalker-platform. Builders run in their fragment instances for now; long-running jobs management is expected to return, and builders then move their runs onto it.

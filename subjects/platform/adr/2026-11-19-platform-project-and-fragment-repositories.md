@@ -51,3 +51,7 @@ A fragment's client half depends on the platform's client API. Fragments must th
 - When the spec is built, the repository is renamed (an organisation admin's action). `repos.json`, the `CLAUDE.md` project table and `docs/projects.md` follow. statewalker-shell-react leaves L6, and the layers above L4 are recomputed: the fragment repositories and sandclaw land above the platform.
 - Steps 3.2 and 3.3 of `docs/refactoring/README.md` are superseded.
 - Each new fragment repository joins the ecosystem's CI baseline and merge gate like any project.
+
+## Amendment, 2026-12-17: projects, natures, builders and history
+
+Amended by [projects-natures-builders-and-history](2026-12-17-projects-natures-builders-and-history.md) (#706): `workspace-vcs.core` is deleted; history is a `git` fragment in statewalker-platform on webrun-vcs, working on the project's own `.git`, with agent checkpoints in a hidden repository in the fragment instance's storage.

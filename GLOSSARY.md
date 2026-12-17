@@ -134,9 +134,26 @@ _Avoid_: workspace API (ambiguous).
 `workspace://<user>/<name>`: its projects, its resources and the adapters provided at its level.
 Not the root's process meaning (a local folder of worktrees, above).
 
-**Project (platform)**: a named root of resources in a workspace, declared by the runtime
-configuration (`name`, `title`, `mountPoint`, options), addressed `project://<name>`; its `name`
-never changes.
+**Project (platform)**: a named root of resources in a workspace: a folder holding
+`.project/manifest.json` anywhere in the workspace's composite file system, or one declared by the
+runtime configuration (`name`, `title`, `mountPoint`, options); addressed `project://<name>`; its
+`name` never changes. Projects do not nest
+([projects-natures-builders-and-history](subjects/platform/adr/2026-12-17-projects-natures-builders-and-history.md)).
+
+**Project manifest**: `.project/manifest.json`, a project's configuration a person writes: name,
+natures, the fragments it asks for, builders and their output folder, project-scope settings. Never
+access, never derived state.
+
+**Nature**: what kind of project a project is (a web app, a wiki, an Astro site…), contributed by a
+fragment as a detector by convention and turned on or off by the manifest; it decides which
+behaviour, fragments and builders apply.
+
+**Builder**: a fragment's incremental build for a nature (a bundle, client modules, a site),
+triggered by the project's change stream, its state in the fragment instance, its output in the
+manifest's output folder.
+
+**Checkpoint**: a snapshot of a project taken before an agent runs, kept in a hidden repository in
+the git fragment's instance storage, never in the user's `.git`.
 
 **Resource**: a thing addressed by URI in a project, `resource://<mountPoint>/<path>`, with a MIME
 type; what it can do is the adapters provided for it.

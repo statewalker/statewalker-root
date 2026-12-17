@@ -108,3 +108,7 @@ address with parameters, and there are no view adapters. The view itself is now 
 - **Contributions** (decisions 7 and 8): `provide()` gains `cache` and `needs`, and a `provideView`
   helper is added; a fragment's `requires` may name a view token.
 - **Editors:** they declare the views they need, and a view URI opens read-only in the workbench.
+
+## Amendment, 2026-12-17: projects, natures, builders and history
+
+Amended by [projects-natures-builders-and-history](2026-12-17-projects-natures-builders-and-history.md) (#706). Decision 2: natures, builders, search and history return, as fragments: natures detected through the registry, builders on webrun-builder, a search fragment and a `git` fragment. Decision 4: a project is a folder with `.project/manifest.json` in the one composite file system; declared projects stay for storages that cannot hold `.project/`, and the declaration wins. Decision 12: the project scope of settings is the manifest's `settings`.
