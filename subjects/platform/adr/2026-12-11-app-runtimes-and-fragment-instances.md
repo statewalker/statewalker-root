@@ -179,3 +179,7 @@ The open question of point 7 is decided by
 commands, the forwarded fetch, `.well-known/openapi.json`), `/.well-known/host.json` per host, and a
 runtime exposed to peers as a whole under `/peers/<peerId>/runtimes/…` through a `system.peers`
 fragment.
+
+## Amendment, 2026-12-17: projects, natures, builders and history
+
+Amended by [projects-natures-builders-and-history](2026-12-17-projects-natures-builders-and-history.md) (#706): project settings are the `settings` of `.project/manifest.json`, not `.project/settings.json`; `.project/` holds only configuration a person writes, never derived state or access.
