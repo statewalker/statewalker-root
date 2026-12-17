@@ -40,3 +40,12 @@ A Durable Object's data may be written by only one runtime at a time (cellb `doc
   - [#199](https://github.com/statewalker/cellb.dev/issues/199): import with a single-writer hand-over.
 - **Fixed addresses.** The `.well-known` addresses become part of the platform's public contract between peers.
 - **Sync.** Sharing one fragment's data across devices without a peer or URL home waits for profile sync, which is not designed yet.
+
+## Amendment, 2026-12-17: paths under an app runtime
+
+The `/fragments/{id}/…` paths and their `.well-known` documents are replaced by
+[runtime-urls-discovery-and-peers](2026-12-17-runtime-urls-discovery-and-peers.md) (#834): HTTP-exposed
+commands at `/runtimes/<user>/<name>/commands/<command id>` (or a declared
+`/runtimes/<user>/<name>/http/<fragment id>/<path>`), MCP at `/runtimes/<user>/<name>/mcp`, discovery at
+`/runtimes/<user>/<name>/.well-known/openapi.json` and `/.well-known/host.json`, and peers under
+`/peers/<peerId>/runtimes/…`.

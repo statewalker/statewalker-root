@@ -170,3 +170,12 @@ path rules live in the runtime configuration (rules for the whole runtime, and `
 project declaration), not in `.project/access.json`; the envelope is
 `{ appRuntime, principal, teams, role }`; a hidden path answers 404. User-name tokens signed by the
 host's key are interim until public-key principals land (statewalker-platform#242).
+
+## Amendment, 2026-12-17: runtime URLs, discovery and peers
+
+The open question of point 7 is decided by
+[runtime-urls-discovery-and-peers](2026-12-17-runtime-urls-discovery-and-peers.md) (#834): one prefix
+`/runtimes/<user>/<name>/` for everything an app runtime offers (api, content, attach, ws, mcp, HTTP
+commands, the forwarded fetch, `.well-known/openapi.json`), `/.well-known/host.json` per host, and a
+runtime exposed to peers as a whole under `/peers/<peerId>/runtimes/…` through a `system.peers`
+fragment.
