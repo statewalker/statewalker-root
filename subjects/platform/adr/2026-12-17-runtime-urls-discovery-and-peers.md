@@ -13,8 +13,8 @@ and [route-table-and-discovery](2026-11-21-route-table-and-discovery.md) point 3
 On statewalker-platform `main` (`packages/core.edge`, `packages/core.edge-peers`) an app runtime is
 reached through several unrelated routes: `POST /api/runtime/<method>` with the runtime's name in the
 body, `GET|PUT /api/runtime/content?name=…`, `POST /api/runtime/attach`, `/ws/{runtime,events,storage}/<name>`,
-`POST /mcp/<user>/<name>`, the forwarded fetch to server halves at
-`/runtimes/<user>/<name>/fragments/<id>/<path>` (#813), and `/peers/<peerId>/<path>` across HTTPeers.
+`POST /mcp/<user>/<name>`, and `/peers/<peerId>/<path>` across HTTPeers. The forwarded fetch to
+server halves at `/runtimes/<user>/<name>/fragments/<id>/<path>` is decided (#813) but not built.
 Commands may declare `expose: ["http"]`, but nothing serves it, and there is no `.well-known`
 discovery. The earlier ADRs put both under `/fragments/{id}/`, a route the app-runtime ADR withdrew.
 
@@ -32,7 +32,7 @@ discovery. The earlier ADRs put both under `/fragments/{id}/`, a route the app-r
    | `mcp` | the runtime's `mcp`-exposed commands as one MCP server (was `/mcp/<user>/<name>`) |
    | `commands/<command id>` | HTTP-exposed commands (point 2) |
    | `http/<fragment id>/<path>` | HTTP-exposed commands that declare their own route (point 2) |
-   | `fragments/<fragment id>/<path>` | the forwarded fetch to a server half (#813, unchanged) |
+   | `fragments/<fragment id>/<path>` | the forwarded fetch to a server half (as decided in #813) |
    | `.well-known/openapi.json` | discovery for this runtime (point 3) |
 
    The old routes stay as aliases for one release, then go. Tokens, the authorizer and path rules
@@ -53,11 +53,12 @@ discovery. The earlier ADRs put both under `/fragments/{id}/`, a route the app-r
    The former `/fragments/{id}/.well-known/openapi.json` and `/fragments/.well-known/index.json`
    are folded into these two documents.
 4. **Peers.** An app runtime is exposed across HTTPeers as a whole, at
-   `/peers/<peerId>/runtimes/<user>/<name>/…`, with exactly the routes of point 1, under the peer
+   `/peers/<peerId>/runtimes/<user>/<name>/…`, with the HTTP routes of point 1 (the WebSockets do not
+   cross peers, as today: only HTTP data crosses), under the peer
    grants already decided (the owner's token narrowed with `check if peer("…")`, revocation ids in
    the runtime's configuration). Exposure is opt-in: `core.edge-peers` becomes the library of a
    `system.peers` fragment, and installing it is what makes a runtime reachable by peers. This
-   removes `core.edge-peers` from the core list of [minimal-core](2026-12-17-minimal-core.md).
+   ends `core.edge-peers`' interim exception in [minimal-core](2026-12-17-minimal-core.md).
 
 ## Considered options
 
