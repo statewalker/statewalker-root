@@ -1,0 +1,89 @@
+# The minimal core: what every application needs and no fragment can provide
+
+**Status**: accepted, 2026-12-17. Asked by the human on
+[statewalker-root#836](https://github.com/statewalker/statewalker-root/issues/836) ("the core part
+of the platform should be minimal - all others parts should be defined as fragments"); the
+boundary below is the review's answer,
+[platform-review](../research/platform-review.md), read at statewalker-platform `890c4f2`.
+Two points are left to the human (Open, below). It amends
+[fragment-and-key-naming](2026-12-14-fragment-and-key-naming.md) (a fragment package's entries)
+and applies [porcelain-layer](2026-12-16-porcelain-layer.md) decision 11 (the runtime-provided
+adapters stay in the app runtime).
+
+## Context
+
+After the split of `apps/platform-model` (#759) the platform has 15 `core.*` packages. Some are
+what every application runs; others carry one fragment's code (S3 storage, the code editor), the
+page's code (the vault's crypto), tooling (the app build) or an optional transport (HTTPeers). The
+`core` family name ([library-package-families](2026-12-14-library-package-families.md)) says
+which project ships a library, not whether every application needs it, so the name alone does
+not keep the core small.
+
+## Decision
+
+1. **The core is a fixed list**, each package justified by "every application needs it and no
+   fragment can provide it":
+   - `core.kernel`: the porcelain and the fragment format;
+   - `core.access`: the rights enforced on every call;
+   - `core.a2ui`: how a fragment describes its views and its client half;
+   - `core.app-runtime`: the cells, RPC, the view hub, the runtime-provided adapters (settings,
+     vault store, access, page files), the kv store and the files-backend registry;
+   - `core.edge`: the HTTP and MCP entry;
+   - `core.host.node`, `core.host.workerd`, `core.host.browser`: one host seam per runtime;
+   - `core.page.browser`: the page's runtime without React (boot, transports, page storages,
+     the vault agent and its crypto);
+   - `core.workbench.view-shadcn`: the page's renderer (dock, chrome, dialogs) on
+     webrun-views-react;
+   - `ui.view.shadcn` (`core.ui.view-shadcn` at its next release): the shadcn/ui kit.
+
+   A package joins the list only by amending this decision.
+2. **Everything else is a fragment, or an entry of the fragment that owns it.** A library used by
+   one fragment, or by fragments that already depend on its owner, is an entry of the owner's
+   package, not a `core.*` package: S3 storage is `@statewalker/system.s3/backend`, the code
+   editor `@statewalker/system.files/code-editor`. A storage backend is registered by the
+   application's host entries (as `node` and `opfs` are), never by a host package.
+3. **A core package never depends on a fragment** (`system.*`, `fragment.*`), and never names a
+   fragment's keys, titles, icons or menu items: fragments contribute them. A fragment's views
+   are drawn by its own client half, registered into the page's webrun-views-react registry
+   (one React tree), not by the page and not by a `createRoot` of its own.
+4. **The renderer uses shadcn/ui** through `ui.view.shadcn` for every component shadcn provides
+   (menu bar, toasts, dialogs, tabs, selects, checkboxes); a hand-made one is a defect.
+5. **One structure and one description**, checked by an architecture test at the repository's
+   root (`tests/architecture.test.ts`): the layouts of a core package and of a fragment, the
+   `package.json` fields and scripts, each export's source and build entry, the README template
+   (Provides, Requires, Use, Test), the core list and decision 3, the key shapes of
+   [fragment-and-key-naming](2026-12-14-fragment-and-key-naming.md) for every kind of key. Rules
+   not yet met are listed in the test as exceptions that may only shrink. The layouts and the
+   template are in the review, §3.2 to §3.4.
+
+## Open (Waiting on human on #836)
+
+- **Tooling's family.** `core.app-shell.node` is build and dev tooling, not part of the core.
+  Recommended: a `devkit` family (`@statewalker/devkit.app-shell.node`), amending
+  library-package-families §2.
+- **`core.edge-peers`.** An optional transport, not core. Where it goes follows #834 (peer
+  exposure under an app runtime). Recommended: a library a `system.peers` fragment depends on.
+
+## Considered options
+
+- **Keep the `core.*` family as the core:** rejected; it covers feature libraries by
+  library-package-families §2, so it cannot say what every application needs.
+- **One `core.*` library per fragment** (`core.storage-s3` beside `system.s3`): the families ADR
+  allows it (`core.l10n` beside `system.l10n`), but it doubles the packages for no second user;
+  kept only for a library with users outside its fragment's dependants.
+- **Move settings and the vault store into fragments:** rejected; porcelain-layer decision 11
+  makes them adapters the app runtime provides. The vault's UI and crypto leave the runtime with
+  the page.
+
+## Consequences
+
+- `core.storage-s3`, `core.code-editor.browser`, `core.vault` and `core.runtime-storage` go;
+  `core.page.browser` is new; the explorer's, files' and settings' views move into their
+  fragments' `client/`. The order is the review's §5.
+- The internal demo migrations (#763) build on the narrowed page and the fragment client halves.
+
+## Amendment to fragment-and-key-naming, 2026-12-17
+
+A fragment package may export library entries beside `.`, `./api` and `./client`, each named for
+what it offers (`./backend`, `./code-editor`), when that code belongs to the fragment and other
+packages load it.

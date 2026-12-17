@@ -128,3 +128,9 @@ which applies point 7 to every fragment of `apps/platform-model`:
   `@statewalker/system-legacy.workbench` (and their folders), as the old `kernel.core` became
   `kernel-legacy.core`; their fragment ids are unchanged. They go with the old applications
   ([#760](https://github.com/statewalker/statewalker-root/issues/760)).
+
+## Amendment, 2026-12-17: library entries of a fragment package
+
+By [minimal-core](2026-12-17-minimal-core.md) (#836): a fragment package may export library entries
+beside `.`, `./api` and `./client` (`system.s3/backend`, `system.files/code-editor`) for code that
+belongs to the fragment and that other packages load, instead of a separate `core.*` package.
