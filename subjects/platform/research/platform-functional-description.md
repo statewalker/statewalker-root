@@ -246,7 +246,7 @@ them with the fragment, and the owner reads them (`registry.items(Point)`).
   with version ranges), the `resolved` section, the JSON Schema with `formatVersion` and its
   migrations, version resolution.
 
-### 4.4 Lifecycle [built, fix T4]
+### 4.4 Lifecycle [built]
 
 `runtime-cell.ts` `create`, `install`, `remove`, `#assemble`, `#commit`.
 
@@ -261,9 +261,11 @@ them with the fragment, and the owner reads them (`registry.items(Point)`).
 3. **On every wake**, the runtime assembles from the stored configuration. Contribution code runs
    in microseconds, and instances are not touched.
 
-- **Removal keeps the instance's data** (ADR `2026-11-20-fragment-lifecycle` §4). **[fix T4]**
-  "Remove with data" is missing: `remove(id, { deleteData: true })` deletes the instance's storage
-  after a confirmation (a dialog, or the argument).
+- **Removal keeps the instance's data** (ADR `2026-11-20-fragment-lifecycle` §4). **[built T4,
+  statewalker/statewalker-platform#282]** `remove(id, { deleteData: true })` purges the instances
+  of what was named (the fragment, or a feature's own includes), never a fragment that leaves only
+  as no longer required; it also deletes the data of a fragment removed earlier. The confirmation
+  is the caller's: no Fragments view asks yet (#831, N4c).
 - **[deferred]** v1.1 §2.1–2.2: content-addressed artifacts, integrity digests, signatures, and the
   `active`/`deprecated`/`revoked` status. They matter once fragment code comes from outside the
   host's bundle (§19). Today the catalog is the Worker's bundle, so its integrity is the
@@ -714,7 +716,7 @@ Ordered by what the next steps need. T1–T3 come before N1.
 | **T1** ✅ | One edge: remove the public `/api/profile/*` and `/api/fragment/*` routes. Give each DO class an explicit typed RPC interface instead of `Cell.call` reflection. Merge the page's storage socket and the vault unsealing into one page-services connection. | `src/hosts/worker.ts`, `src/cells/*`, `src/storage/page-files.ts`, `web/platform.ts` | the page and the scenario work through §5.4's entry points only; a test shows `dump` is unreachable over HTTP |
 | **T2** ✅ | Client halves stop calling adapters: add the resource content endpoint (streamed `GET`/`PUT`), and remove `call(uri, adapter, method)` and `open(viewUri)` from the public surface | `runtime-cell.ts`, `fragments/{pdf,explorer,markdown}/client.ts` | upload, download and the PDF viewer work by URL; no base64 over JSON |
 | **T3** ✅ | Finish and commit the vault work: S3 secrets via `Vault.put`, `vault:` references in mounts, `Vault.fill` before opening a storage, `VAULT_LOCKED` when no page can unseal | `fragments/s3/commands.ts`, `fragments/files/adapters.ts`, `runtime-cell.ts` | a test: no secret in `profile.dump()` or the runtime's kv; scenario step 15 passes |
-| T4 | `remove(id, { deleteData })` deletes the instance's storage after a confirmation | `runtime-cell.ts`, `fragment-cell.ts` | data kept by default; deleted on request (test) |
+| T4 | `remove(id, { deleteData })` deletes the instance's storage after a confirmation | `runtime-cell.ts`, `fragment-cell.ts` | **built** (statewalker/statewalker-platform#282): data kept by default; deleted on request (test) |
 | T5 | `PlatformError` with codes, kept across RPC, the JSON API and notifications | `src/model/`, files backends, explorer | the explorer and tests branch on codes |
 | T6 | Live client halves: the `workbench` object carries the module list, and the page loads and unregisters on change | `runtime-cell.ts` `clientModules`, `web/app.tsx` | installing pdf without a reload opens a PDF in the viewer |
 | T7 | Branding: resolved application branding (+ profile overrides) on the `workbench` object, applied by the page | `apps/*.ts`, `fragments/workbench/`, `web/` | title, favicon and accent change per application |
