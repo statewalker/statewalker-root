@@ -159,9 +159,11 @@ Each is one commit of one statewalker-platform pull request, red then green, reb
 4. `core.edge`: `mcp` internal.
 5. `docs/modules.md` updated to the result.
 
+Done in statewalker/statewalker-platform#311.
+
 **Follow-ups** (filed in statewalker-platform):
 
-- picked folders and OPFS prefixes named per application;
-- socket admission once, in `core.app-runtime`;
-- the page as an object rather than globals, with the explorer through its `ClientContext`;
-- the edge's routes in one table.
+- picked folders and OPFS prefixes named per application (statewalker/statewalker-platform#307);
+- socket admission once, in `core.app-runtime` (#308);
+- the page as an object rather than globals, with the explorer through its `ClientContext` (#309);
+- the edge's routes in one table (#310).
