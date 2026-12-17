@@ -104,9 +104,11 @@ packages load it.
 
 Worked in statewalker/statewalker-platform#284 (steps 6 to 8 of the review):
 
-- **The renderer may name one fragment, `system.workbench`**, whose own surfaces it draws (the
-  chrome, the settings dialog). Decision 3 holds for every other fragment, and the architecture
-  test lists this one exception by name (`RENDERS`).
+- **The page may name one fragment, `system.workbench`**, whose own surfaces it draws (the
+  chrome, the settings dialog) and whose notifications report its page items: the renderer and
+  `core.page.browser`. Decision 3 holds for every other fragment, and the architecture test lists
+  this one exception by name (`RENDERS`) and checks that no core package's code names another
+  fragment's key (a menu item says itself that it is `destructive`).
 - **Client halves bring their views to the page:** core.a2ui's client contract gains
   `component()` (a component of the page's renderer, React for the platform's page),
   `surface()` (a surface's title, icon and zone: `main`, `side`, `aside`, `settings`, and the
