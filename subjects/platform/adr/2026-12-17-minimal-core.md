@@ -99,3 +99,22 @@ not keep the core small.
 A fragment package may export library entries beside `.`, `./api` and `./client`, each named for
 what it offers (`./backend`, `./code-editor`), when that code belongs to the fragment and other
 packages load it.
+
+## Amendment, 2026-12-17: the renderer draws the workbench; client halves bring the rest
+
+Worked in statewalker/statewalker-platform#284 (steps 6 to 8 of the review):
+
+- **The renderer may name one fragment, `system.workbench`**, whose own surfaces it draws (the
+  chrome, the settings dialog). Decision 3 holds for every other fragment, and the architecture
+  test lists this one exception by name (`RENDERS`).
+- **Client halves bring their views to the page:** core.a2ui's client contract gains
+  `component()` (a component of the page's renderer, React for the platform's page),
+  `surface()` (a surface's title, icon and zone: `main`, `side`, `aside`, `settings`, and the
+  home view), `pageItems()` (menu items only a page runs) and `start()`. The explorer's views
+  are its client half's; the page names no other fragment's views, keys or items.
+- **The page's runtime is `core.page.browser`** (transports, page storages, page actions, the
+  vault's client half, its `./vault` entry needing WebCrypto only); the vault's protocol types
+  are the kernel's.
+- **An application's page options** carry what the page used to assume: `onCreate` (a new
+  runtime's first data), `homeProject` and `brand`; its storage backends beyond the hosts' own
+  are its `src/hosts/backends.ts`.

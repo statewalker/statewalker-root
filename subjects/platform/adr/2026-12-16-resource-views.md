@@ -85,3 +85,10 @@ The prototype answered them with two examples, run through a real app runtime:
 - On the browser host, a page codec gives image thumbnails, since jpeg-js needs `Buffer` there
   ([statewalker-platform#247](https://github.com/statewalker/statewalker-platform/issues/247)).
 - #707 (moving the files fragments and views onto the porcelain) continues from this.
+
+## Amendment, 2026-12-17: `editor` is a well-known view name
+
+By statewalker/statewalker-platform#284 (statewalker/statewalker-root#836, step 9), the kernel
+checks decision 2 at assembly: a view a fragment provides is well-known or `<fragment id>.<name>`.
+The well-known names are `text`, `html`, `thumb`, `meta`, `ast` and **`editor`**, the view every
+editing fragment gives (core.a2ui's `Editor`), which decision 2's list left out.
