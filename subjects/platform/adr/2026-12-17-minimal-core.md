@@ -65,13 +65,14 @@ not keep the core small.
    not yet met are listed in the test as exceptions that may only shrink. The layouts and the
    template are in the review, §3.2 to §3.4.
 
-## Open (Waiting on human on #836)
+## Open points, decided 2026-12-17
 
-- **Tooling's family.** `core.app-shell.node` is build and dev tooling, not part of the core.
-  Recommended: a `devkit` family (`@statewalker/devkit.app-shell.node`), amending
-  library-package-families §2 (the human's decision); until then it is a listed exception.
-- **`core.edge-peers`.** An optional transport, not core. Where it goes follows #834 (peer
-  exposure under an app runtime). Recommended: a library a `system.peers` fragment depends on.
+The human on #836: "yes to devkit and edge-peers".
+- **Tooling's family:** `devkit`. `core.app-shell.node` is `@statewalker/devkit.app-shell.node`
+  (library-package-families, amendment of 2026-12-17; statewalker/statewalker-platform#293).
+- **`core.edge-peers`:** not core. Once #834 decides peer exposure under an app runtime, it
+  becomes the library a `system.peers` fragment depends on; until then it stays as it is, the
+  architecture test's one remaining exception.
 
 ## Considered options
 

@@ -104,3 +104,13 @@ is the first project after the platform to leave the old rule (§5): its librari
   Their bins keep their names (`fsm-process-lsp`, `fsm-process-dap`).
 - **Applications stay private** and keep their folder names (`apps/fsm-process-explorer`,
   `apps/fsm-process-debugger`, `apps/fsm-process-vscode`).
+
+## Amendment, 2026-12-17: the `devkit` family for tooling
+
+Decided by the human on [statewalker-root#836](https://github.com/statewalker/statewalker-root/issues/836)
+("yes to devkit"), from [minimal-core](2026-12-17-minimal-core.md)'s open point. §2 no longer
+holds for tooling: **`devkit`** is the family of the platform's build and development tooling,
+which no application loads at run time (`@statewalker/devkit.app-shell.node`, renamed from the
+unpublished `core.app-shell.node` by statewalker/statewalker-platform#293). `core` stays the
+family of every library the platform ships for applications to load; the core itself is the
+subset minimal-core lists.
