@@ -6,9 +6,11 @@ of the platform should be minimal - all others parts should be defined as fragme
 boundary below is the review's answer,
 [platform-review](../research/platform-review.md), read at statewalker-platform `890c4f2`.
 Two points are left to the human (Open, below). It amends
-[fragment-and-key-naming](2026-12-14-fragment-and-key-naming.md) (a fragment package's entries)
-and applies [porcelain-layer](2026-12-16-porcelain-layer.md) decision 11 (the runtime-provided
-adapters stay in the app runtime).
+[fragment-and-key-naming](2026-12-14-fragment-and-key-naming.md) (a fragment package's entries),
+narrows how [library-package-families](2026-12-14-library-package-families.md) §2 is used without
+changing it (the core is a subset of the `core` family, decision 1), and applies
+[porcelain-layer](2026-12-16-porcelain-layer.md) decision 11 (the runtime-provided adapters stay in
+the app runtime).
 
 ## Context
 
@@ -21,7 +23,9 @@ not keep the core small.
 
 ## Decision
 
-1. **The core is a fixed list**, each package justified by "every application needs it and no
+1. **The core is a fixed list, a subset of the `core` family.** The family still names every
+   library the platform ships (library-package-families §2); the core is the part of it every
+   application loads. Each package on the list is justified by "every application needs it and no
    fragment can provide it":
    - `core.kernel`: the porcelain and the fragment format;
    - `core.access`: the rights enforced on every call;
@@ -37,11 +41,16 @@ not keep the core small.
    - `ui.view.shadcn` (`core.ui.view-shadcn` at its next release): the shadcn/ui kit.
 
    A package joins the list only by amending this decision.
-2. **Everything else is a fragment, or an entry of the fragment that owns it.** A library used by
-   one fragment, or by fragments that already depend on its owner, is an entry of the owner's
-   package, not a `core.*` package: S3 storage is `@statewalker/system.s3/backend`, the code
-   editor `@statewalker/system.files/code-editor`. A storage backend is registered by the
-   application's host entries (as `node` and `opfs` are), never by a host package.
+2. **Everything else is a fragment, an entry of the fragment that owns it, or a declared feature
+   library.** A library used by one fragment, or by fragments that already depend on its owner,
+   is an entry of the owner's package, not a `core.*` package: S3 storage is
+   `@statewalker/system.s3/backend`, the code editor `@statewalker/system.files/code-editor`. A
+   `core.*` library outside the core list (a feature library, `core.l10n` beside `system.l10n` in
+   library-package-families §2) exists only when it has users beyond one fragment and that
+   fragment's dependants, and the architecture test lists it as a feature library with that
+   reason. A storage backend is enabled by the application's host entries importing it (as they
+   import `core.host.node/backends` and `core.host.browser/backends`); a host package never
+   imports a backend of another runtime or of a fragment (no S3 in a host).
 3. **A core package never depends on a fragment** (`system.*`, `fragment.*`), and never names a
    fragment's keys, titles, icons or menu items: fragments contribute them. A fragment's views
    are drawn by its own client half, registered into the page's webrun-views-react registry
@@ -51,7 +60,7 @@ not keep the core small.
 5. **One structure and one description**, checked by an architecture test at the repository's
    root (`tests/architecture.test.ts`): the layouts of a core package and of a fragment, the
    `package.json` fields and scripts, each export's source and build entry, the README template
-   (Provides, Requires, Use, Test), the core list and decision 3, the key shapes of
+   (Provides, Requires, Use, Test), the core list, the declared feature libraries and decision 3, the key shapes of
    [fragment-and-key-naming](2026-12-14-fragment-and-key-naming.md) for every kind of key. Rules
    not yet met are listed in the test as exceptions that may only shrink. The layouts and the
    template are in the review, §3.2 to §3.4.
@@ -60,7 +69,7 @@ not keep the core small.
 
 - **Tooling's family.** `core.app-shell.node` is build and dev tooling, not part of the core.
   Recommended: a `devkit` family (`@statewalker/devkit.app-shell.node`), amending
-  library-package-families §2.
+  library-package-families §2 (the human's decision); until then it is a listed exception.
 - **`core.edge-peers`.** An optional transport, not core. Where it goes follows #834 (peer
   exposure under an app runtime). Recommended: a library a `system.peers` fragment depends on.
 
@@ -68,9 +77,12 @@ not keep the core small.
 
 - **Keep the `core.*` family as the core:** rejected; it covers feature libraries by
   library-package-families §2, so it cannot say what every application needs.
+- **Make `core.*` exactly the core list** (feature libraries in another family): would amend
+  library-package-families §2, a decision of the human's; not taken here.
 - **One `core.*` library per fragment** (`core.storage-s3` beside `system.s3`): the families ADR
   allows it (`core.l10n` beside `system.l10n`), but it doubles the packages for no second user;
-  kept only for a library with users outside its fragment's dependants.
+  kept only as a declared feature library with users outside its fragment's dependants
+  (decision 2).
 - **Move settings and the vault store into fragments:** rejected; porcelain-layer decision 11
   makes them adapters the app runtime provides. The vault's UI and crypto leave the runtime with
   the page.

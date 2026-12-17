@@ -22,7 +22,8 @@ a grep of its importers in `packages/`, `packages-react/`, `fragments/` and `app
   `src/`, `tests/`, `tsconfig.json`, `tsdown.config.ts`, `vitest.config.ts`; the `package.json`
   fields, the eight scripts, the `exports` conditions and the configs are the same byte for byte
   but for a handful of deviations (§3). What is not uniform is the **description**: every README
-  but three is a title and a copy of the `package.json` description, with no sections.
+  but `ui.view.shadcn`'s has no sections, most are a title and a copy of the `package.json`
+  description.
 - **The core is too wide.** Of the 15 `core.*` packages, 9 are what every application needs and
   no fragment can provide. The others carry one fragment's code (`core.storage-s3`,
   `core.code-editor.browser`), the page's code (`core.vault`, half of `core.runtime-storage`),
@@ -52,7 +53,7 @@ a grep of its importers in `packages/`, `packages-react/`, `fragments/` and `app
 | `core.access` | Biscuit tokens, the authorizer, path rules, redaction | **yes** | `PathMode`, `ROLE_LEVEL` dead; `RANK` twice inside (`index.ts:151`, `paths.ts:66`); `Level` (read/write/admin) is the kernel's `CommandAccess` under another name, while the kernel's `Level` means workspace/project/resource | logic in `index.ts` (elsewhere a barrel); no boundaries test |
 | `core.a2ui` | the A2UI builders fragments write views with, the `editor` view, the client-half contract | **yes** (the fragments' view-authoring surface) | `CATALOG`, `card`, `treeRow` dead (`TreeRow` is never registered by the page); the five re-exported A2UI types are declared in the kernel; the editor view object is written three times by fragments (§2) | no behaviour tests |
 | `core.app-runtime` | the cells (runtime, fragment instance, profile), RPC, the view hub, the runtime-provided adapters (settings, vault store, access, page files) | **yes** | 15 exports no one outside uses (`FORMAT_VERSION`, `RuntimeExport`, `dropTables`, `METHODS`…); `Subscriber`, a test client, ships in the main entry; it re-exports the kernel's `View`/`ViewRef` and six fragments import them from here, so they depend on the runtime for a kernel type; `runtime-views.ts:27-41` rewrites ids for one renderer | doc comments cite paths that no longer exist (`env.ts:3`, `rpc.ts:4`, `fragment-cell.ts:3`, `profile-cell.ts:10`); the runtime cell is tested only from the app |
-| `core.runtime-storage` | the kv store, the files-backend registry (`sqlite` built in), page storages served over FilesRpc, vault requests on the same channel | **partly** | kv and the backend registry are the app runtime's internals; page files are the page's; `PAGE_BACKENDS`, `encode`, `decode` dead; a private base64 (`page-files.ts:35`); re-exports `Kv` and `FilesSpec`, imported from both homes | `sideEffects: false` though importing it registers `sqlite` |
+| `core.runtime-storage` | the kv store, the files-backend registry (`sqlite` built in), page storages served over FilesRpc, vault requests on the same channel | **partly** | kv and the backend registry are the app runtime's internals; page files are the page's; `PAGE_BACKENDS`, `encode`, `decode` dead; a private base64 (`page-files.ts:37-40`); re-exports `Kv` and `FilesSpec`, imported from both homes | `sideEffects: false` though importing it registers `sqlite` |
 | `core.vault` | the page's vault crypto (WebCrypto), and the vault agent | **no**: only the page runs it | `b64` duplicates the kernel's base64 without its chunking | empty `dependencies`; no crypto test |
 | `core.storage-s3` | registers the `s3` files backend; a DOMParser shim | **no**: storage, the s3 fragment's | `describeS3Error`, `installDomParser` dead as exports; imported for its side effect by `core.host.node` (`local-host.ts:12`) and `core.host.workerd` (`worker.ts:20`, `fragment-worker.ts:14`), so every host carries S3; `system.s3` imports only a type it could take from itself | no boundaries test |
 | `core.edge` | the HTTP edge: login, token check, public API, content route, WebSockets, MCP | **yes** | `mcp` export internal; `apps/platform-model` declares it without importing it; its configuration (`AUTH_*`, `DEBUG_API`) is typed in `core.app-runtime`'s `Env` | MCP untested here |
@@ -92,7 +93,7 @@ Contract tests: about twelve near-copies (`tests/contract.test.ts`, `files.test.
 ### 1.3 `apps/platform-model`
 
 It holds its application (catalog, `files` and `notes` data), three host entries, the page's
-entry, a 615-line stylesheet, the runner (`scripts/run.ts`, 1208 lines) and 29 tests. Findings:
+entry, a 615-line stylesheet, the runner (`scripts/run.ts`, 1208 lines) and 28 tests. Findings:
 
 - **CSS that belongs to modules:** the code editor's palette (`web/styles.css:180`), the Markdown
   preview (`:214`), Portable Text (`:334-592`), the DockView theme (`:115`); and an `@source`
@@ -119,7 +120,7 @@ describes the legacy app shell.
 
 | Concern | Copies | Keep |
 |---|---|---|
-| base64 | `core.kernel/src/base64.ts`, `core.runtime-storage/src/page-files.ts:35`, `core.vault/src/vault-client.ts:8`, `core.workbench.view-shadcn/src/page-actions.ts:15` | the kernel's (chunked) |
+| base64 | `core.kernel/src/base64.ts`, `core.runtime-storage/src/page-files.ts:37-40`, `core.vault/src/vault-client.ts:8`, `core.workbench.view-shadcn/src/page-actions.ts:15` | the kernel's (chunked) |
 | A2UI types | `core.kernel/src/a2ui.ts`, re-exported by `core.a2ui` | `core.a2ui` |
 | `Kv`, `FilesSpec`, `S3Connection` | declared in the kernel, re-exported by `core.runtime-storage` / `core.storage-s3`, imported from both | one home each (`S3Connection` with the s3 fragment) |
 | rights levels | `core.access` `Level`/`Access`; `core.kernel` `CommandAccess`/`ResourceAccess` | the kernel's types (`CommandAccess`, `ResourceAccess`), which `core.access` imports; the kernel stays free of Biscuit **(inference)** |
@@ -167,7 +168,9 @@ Everything else moves out:
 | `core.edge-peers` | an optional transport; where it goes depends on #834 (peer exposure, Waiting on human) |
 
 Rules that hold the boundary (checked by the architecture test): a core package never depends on
-a fragment (`system.*`, `fragment.*`); the set of core packages is a fixed list; React only in
+a fragment (`system.*`, `fragment.*`); the core is a fixed list, a subset of the `core` family; any
+other `core.*` package is a declared feature library with users beyond one fragment and its
+dependants (none today); a host package imports only its own runtime's backends; React only in
 `view-react`/`view-shadcn` packages and fragments' `client/`.
 
 ### 3.2 The layout of a core package
