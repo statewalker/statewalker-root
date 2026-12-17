@@ -121,3 +121,20 @@ Worked in statewalker/statewalker-platform#284 (steps 6 to 8 of the review):
 - **An application's page options** carry what the page used to assume: `onCreate` (a new
   runtime's first data), `homeProject` and `brand`; its storage backends beyond the hosts' own
   are its `src/hosts/backends.ts`.
+
+## Amendment, 2026-12-17: `core.a2ui` is part of `core.kernel`
+
+From the module design analysis of statewalker-root#851
+([platform-module-design](../research/platform-module-design.md) §1 and §3): the package boundary
+between `core.a2ui` and `core.kernel` failed the deletion test. Every user of `core.a2ui` already
+depended on the kernel, `core.a2ui` depended on nothing else of the platform, and the client half's
+contract was split between the two (`ClientContext` in `core.a2ui` extended the kernel's
+`RuntimeLink`). Decision 1's list becomes ten packages:
+
+- `core.kernel`: the porcelain and the fragment format (`.`), the view-object types (`./views`),
+  how a fragment describes its views (`./a2ui`: the A2UI message builders, the shared `Editor`
+  view, `draftText`), and the contract of a fragment's client half (`./client`);
+- `core.a2ui` is no longer a package. It was private and never published, and
+  `tests/retired.test.ts` keeps its name unused.
+
+The earlier amendment's "core.a2ui's client contract" is now `core.kernel/client`.
