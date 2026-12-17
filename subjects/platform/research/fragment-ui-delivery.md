@@ -316,7 +316,7 @@ failure message and compact borderless buttons; 0.3.0 exported `SurfaceCtx`).
 
 | Package | Published | What | Used by |
 |---|---|---|---|
-| `@statewalker/core.workbench.view-shadcn` | no (private 0.0.0) | The page: `startPage`, the registry, DockView, the workbench chrome, the settings and vault dialogs; `runOn` and `useModel` | `apps/template`, `apps/platform-model` (`web/main.tsx`); 6 client halves (chat, fsm-process, notes, peershare, sandbox, wiki), for `runOn` and `useModel` only |
+| `@statewalker/core.workbench.view-shadcn` | no (private 0.0.0) | The page: `startPage`, the registry, DockView, the workbench chrome, the settings and vault dialogs; `runOn` and `useModel` | `apps/template`, `apps/platform-model` (`web/main.tsx`); 7 client halves: chat, fsm-process, notes, peershare, sandbox and wiki for `runOn` and `useModel` only; `system.explorer` also for `dragProps`, `useCoarse`, `useContextMenu`, `useDrop`, `useNarrow`, `useT` |
 | `@statewalker/ui.view.shadcn` | yes, 0.1.5 (to be `core.ui.view-shadcn` at its next release) | shadcn/ui kit: 26 components (alert-dialog … tooltip, `Icon`, `PointMenu`), `cn`, `./styles` | the page; 8 client halves; the applications' `styles.css`; statewalker-fsm's `fsm.process.view-shadcn`; statewalker-shell-react (to be archived, #245) |
 
 **Then** (git history of `packages-react/*/package.json`):
@@ -344,10 +344,13 @@ a folder-based one.
 ## 8. What could be consolidated
 
 1. **`runOn` and `useModel` belong upstream.** They are three lines each over `ClientStub`
-   (`core.workbench.view-shadcn/src/workbench.tsx`). Six client halves depend on the page package
-   for them alone. In webrun-views-react (or `core.kernel/client`, if typed without React), client
-   halves would depend on the renderer only through `ComponentProps` and the kit. That is a
-   webrun-views release, then a platform change.
+   (`core.workbench.view-shadcn/src/workbench.tsx`). Six client halves (chat, fsm-process, notes,
+   peershare, sandbox, wiki) depend on the page package for them alone. In webrun-views-react (or
+   `core.kernel/client`, if typed without React), those six would depend on the renderer only
+   through `ComponentProps` and the kit. That is a webrun-views release, then a platform change.
+   The seventh, `system.explorer`, also takes the page's interaction hooks (`dragProps`,
+   `useCoarse`, `useContextMenu`, `useDrop`, `useNarrow`, `useT`), so it keeps depending on the
+   page package unless those move too; its page coupling is statewalker/statewalker-platform#309's.
 2. **Two shadcn kits.** webrun-views-react carries its own primitives (`src/ui/`, 12 files) for
    the basic types, while the platform's page and client halves use `ui.view.shadcn` (26
    components). Both are styled by the same shadcn tokens, so they look alike, but a fix lands

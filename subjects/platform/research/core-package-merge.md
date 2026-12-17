@@ -29,7 +29,8 @@ note, and its deletion test is reused here.
   `ui.view.shadcn`), so the "environment-specific packages outside the core" are already separate.
   The question is really whether to merge these four.
 - **For fragments, one core package already exists.** It is `core.kernel`: 166 of the 169 core
-  imports in fragments' `src/` go to it, and all 22 `api.ts` files import only from it. The other
+  imports in fragments' `src/` go to it, and of the 24 `api.ts` files, 21 import from it and 3 import no
+  core package; none imports another. The other
   three packages are imported by hosts, applications and tests, plus three lines in three fragments.
 - **A merge gains little.** Nothing outside statewalker-platform imports any `core.*` package:
   they are all `private`, at version 0.0.0, and unpublished. The Worker already contains all four in
@@ -116,7 +117,8 @@ rules `core-deps` and `core-imports`). They do not check which *entry* of a pack
 | `@statewalker/core.app-runtime` | 1: `system.s3/src/backend.ts`, `registerFilesBackend` |
 | `@statewalker/core.edge-peers` | 1: `system.peers/src/host.ts` (a feature library) |
 
-**`api.ts` files.** All 22 import from `@statewalker/core.kernel` only: `commandToken`,
+**`api.ts` files.** Of the 24, 21 import from `@statewalker/core.kernel` and 3 (`org.statewalker.pdf`,
+`.planner`, `.portable-text`) import no core package; none imports another core package. They take `commandToken`,
 `adapterToken`, `viewToken` and types (`JsonSchema`, `Rendition`, `FilesSpec`). Besides the kernel
 they import `@statewalker/webrun-files` (types), other fragments' `/api`, and their own files. The
 rule "an `api.ts` takes only tokens and types from `core.kernel`" is a convention. The architecture
@@ -124,7 +126,8 @@ test checks only that `api.ts` exports `ID` and is the `./api` entry (rule `api`
 imports.
 
 **Fragments' client halves (`fragments/*/client`)** import `core.kernel/client` (10),
-`ui.view.shadcn` (8), `core.workbench.view-shadcn` (7: only `runOn` and `useModel`),
+`ui.view.shadcn` (8), `core.workbench.view-shadcn` (7 client halves: six for `runOn` and `useModel`
+only; `system.explorer` also for `dragProps`, `useCoarse`, `useContextMenu`, `useDrop`, `useNarrow`, `useT`),
 `core.page.browser` (3) and `core.host.browser` (2). The last two are all in `system.explorer`,
 filed as statewalker/statewalker-platform#309.
 
