@@ -352,10 +352,23 @@ _Avoid_: lock, claim (the act of taking one).
 and progress; a command's handler can be one.
 _Avoid_: executor (in the AI harness, where session code runs), worker, handler.
 
-**Job**: one attempt to process a task under a lease, with its durable progress log.
-_Avoid_: run, task.
+**Job**: long work a command starts that outlives the page: a Workflow instance started through the
+platform, with its starter, progress, log and cancel, listed in the app runtime's job index
+([jobs-as-workflows](subjects/platform/adr/2026-12-18-jobs-as-workflows.md)). Until 2026-12-18 it
+meant one attempt to process a task under a lease.
+_Avoid_: task, run (an FSM process's), workflow (the code a job runs).
 
-**Script**: a program a fragment ships for a host to run as an operating-system process, as a job.
+**Workflow**: Cloudflare's durable program model: a `WorkflowEntrypoint` whose `run(event, step)` is
+made of workflow steps; one run of it is a workflow instance. Every host runs it with workerd's
+engine, which stores each completed step's result and replays `run()` to resume.
+_Avoid_: FSM process, pipeline.
+
+**Workflow step**: one durable unit of a workflow (`step.do`, `step.sleep`, `step.waitForEvent`);
+its result is stored once it completes. It runs at least once, so it must be safe to run twice.
+_Avoid_: task, step (alone: an FSM run's).
+
+**Script**: a program a fragment ships for a host to run as an operating-system process. No host
+runs scripts since `host-jobs.node` was deleted; a later runner would serve a workflow step.
 _Avoid_: task.
 
 **FSM process**: a process of the FSM process engine built on `@statewalker/fsm`: a chart of
