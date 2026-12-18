@@ -91,3 +91,13 @@ reply filtering and consent in the prototype.
 - Follow-ups: statewalker-platform#242 (real identity); statewalker-platform#248 (the view hub's
   access policy); statewalker-platform#249 (a cross-project move copies before refusing); statewalker-platform#241 (a non-canonical
   URI routed before its path is normalised, found by #237's gate).
+
+## Amendment, 2026-12-18: agents
+
+Built with the git fragment ([#858](https://github.com/statewalker/statewalker-root/issues/858), statewalker/statewalker-platform#344). An agent acts for a user and never gets more than that user:
+- **Mark:** `asAgent(token, name)` narrows a token with `agent(<name>)` in a later Biscuit block. The mark only narrows, and no block removes it. `Envelope.agent` and `Principal.agent` carry it.
+- **Rules for agents:** a path rule with `agent: true` applies to agents only, and never lifts an agent above its user.
+- **Fragment defaults:** `Fragment.rules` are default rules, applied after the user's rules and the rules for agents, and they only narrow. An owner's rule for the same audience sets a default aside only where it names the defaulted path or something under it. A broader rule, or one whose last segment is only a wildcard, leaves the default in place.
+- **No administration:** an agent's token is refused every admin runtime method (rules, sharing, consent, installs).
+- **Secrets:** only the owner, never their agent, may name a vault secret in a command's arguments.
+- **In-process calls:** a call made inside the runtime as a caller must pass the same checks as the runtime's entry: level, the URIs its arguments name, and the reply's redaction. This is decided but only partly built: today the assistant's turn makes these checks itself, and `withCaller` does not yet (statewalker/statewalker-platform#345). Until it does, any other in-process caller makes them itself.
