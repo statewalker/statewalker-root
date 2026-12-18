@@ -79,6 +79,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [unified-do-platform](research/unified-do-platform.md): What already exists for a unified fragment platform on CellB, CellD and Workers?
 - [apps-to-port](research/apps-to-port.md): Which applications are candidates to port or adapt to the platform (HeyPuter/everything, extend-hq/ui, the storytold Craft apps)?
 - [fragment-naming](research/fragment-naming.md): How do Eclipse, Theia, IntelliJ, VS Code and Visual Studio name their plugins, and what follows for fragments?
+- [plugin-platforms-compared](research/plugin-platforms-compared.md): How are VS Code, Eclipse, Theia, IntelliJ and others built (units, isolation, RPC, UI, unloading, agents), and how do their patterns map to the platform?
 - [application-inventory](research/application-inventory.md): Which applications does the ecosystem have, and how do they move onto the platform?
 - [platform-package-inventory](research/platform-package-inventory.md): Which statewalker-platform packages does apps/platform-model replace, and how does it split?
 - [lunora](research/lunora.md): Can Lunora (anolilab/lunora) apps run on cellb, and can our fragments run inside Lunora, or Lunora apps as fragments?
