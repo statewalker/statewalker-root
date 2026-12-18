@@ -240,6 +240,16 @@ _Avoid_: runtime (the software, not the place), target.
 catalog components.
 _Avoid_: generated UI (fine in prose), spec.
 
+**Declarative view type**: a view type written as plain data over a copy of a view object's
+values: which keys subscribers write and which only the app writes, how it loads from its params,
+its components, actions and autosave (`@statewalker/webrun-views/declarative`). Used for objects
+reloaded from a resource, such as an editor; `defineViewType` stays for objects with their own
+logic. Defined in webrun-views' GLOSSARY.md.
+
+**Schema form**: the inputs generated from a JSON Schema object's properties (`formFromSchema` in
+webrun-views), bound under a data path, with the conversions of each value to and from its input.
+The schema says what to ask, not how the surrounding surface looks; FSM process asks use it.
+
 **Catalog component**: a component a fragment defines once, with typed props and events, that
 surfaces may name; privileged code, reviewed like any fragment code.
 _Avoid_: widget.
