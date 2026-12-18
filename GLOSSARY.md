@@ -94,26 +94,34 @@ the tokens it `requires` from other fragments, an optional server half (methods 
 fragment instance, its own Durable Object), an optional client half (UI components), and what it
 `contributes` to the app runtime (`provide` of tokens, `command` handlers). Fragments meet only
 through tokens the app runtime resolves; only the runtime calls a fragment's server methods. It
-has its own identity, version and lifecycle, and is installed, enabled, disabled and removed as a
-whole.
+has its own identity and version, and is installed, upgraded and removed as a whole (and can be
+blocked per app runtime). The enable and disable states of the
+[fragment-lifecycle](subjects/platform/adr/2026-11-20-fragment-lifecycle.md) ADR are not in the
+code yet.
 Eclipse calls this a plug-in; an Eclipse "fragment" (a partial bundle attached to a host) is a
 different thing.
 _Avoid_: plug-in, module (informal synonyms at most; never as names in code or docs).
 
-**Server half**: the part of a fragment that runs as Workers and Durable Objects, declared as a
-`wrangler.jsonc` project. A fragment has no other kind of server code.
+**Server half**: the `server` methods of a fragment's definition, run in its fragment instance
+(one Durable Object per app runtime and fragment, with its own SQLite storage). Only the app
+runtime calls them, from the fragment's contributions. A fragment has no other kind of server code.
 
 **Agent half**: the agent plugins a fragment carries, if any; they come and go with the fragment.
+Not in the code on statewalker-platform main (2026-12-18): a fragment reaches agents through its
+commands' `agent`/`mcp` exposures instead.
 
 **Agent plugin**: a package of skills, tools and agent definitions for AI harnesses, in the Agent
 Plugins format. A different thing from a fragment: a fragment may carry agent plugins, but is not
 one.
 
-**Client half**: the part of a fragment that contributes to the shell: commands, menus, views,
-components, settings, messages, themes.
+**Client half**: the `client` of a fragment's definition: its UI components (a source module and
+the component names it exports), loaded by the shell. Commands, providers and view types come
+from `contributes`, not from the client half.
 
 **Aspect**: one application-wide dimension that every fragment may fill: server, client, agent.
-Each aspect has its own configuration file per fragment.
+The per-aspect configuration files of the
+[fragment-manifest](subjects/platform/adr/2026-11-18-fragment-manifest-and-extension-points.md) ADR
+are gone: a fragment is one `defineFragment` object.
 _Avoid_: layer (a project's place in the dependency order), half (the part of one fragment in one
 aspect).
 
