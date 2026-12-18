@@ -359,8 +359,9 @@ meant one attempt to process a task under a lease.
 _Avoid_: task, run (an FSM process's), workflow (the code a job runs).
 
 **Workflow**: Cloudflare's durable program model: a `WorkflowEntrypoint` whose `run(event, step)` is
-made of workflow steps; one run of it is a workflow instance. Every host runs it with workerd's
-engine, which stores each completed step's result and replays `run()` to resume.
+made of workflow steps; one run of it is a workflow instance. workerd and CellB run it with workerd's
+engine, Cloudflare with its own; each stores every completed step's result and replays `run()` to
+resume.
 _Avoid_: FSM process, pipeline.
 
 **Workflow step**: one durable unit of a workflow (`step.do`, `step.sleep`, `step.waitForEvent`);

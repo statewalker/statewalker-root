@@ -1,4 +1,4 @@
-# Jobs are Cloudflare Workflows, run by workerd's engine on every host
+# Jobs are Cloudflare Workflows, run by workerd's engine on every host we run
 
 **Status**: accepted, 2026-12-18. Decided with the human on
 [statewalker-root#843](https://github.com/statewalker/statewalker-root/issues/843) (Q1–Q18, recorded
@@ -37,7 +37,9 @@ DBOS) cannot run in a browser tab; Cloudflare Queues cannot be consumed by a Dur
    API is `create`, `get`, `status`, `pause`, `resume`, `terminate`, `restart` and `sendEvent`. A
    command starts a job and answers with its id at once. Nothing in a job's code is
    platform-specific, so a job could run on Cloudflare's own Workflows.
-2. **One engine on every host: workerd's `workflows.js`.**
+2. **One engine on every host we run: workerd's `workflows.js`.** On Cloudflare itself, the same
+   job code runs on Cloudflare's own Workflows (a closed engine); the Cloudflare host only declares
+   the binding.
    - workerd runs it natively; the platform's workerd host configures the engine
      (`--experimental`, the engine service, its namespaces and storage).
    - CellB vendors the same file unchanged, in place of CellD's engine, and adds what it lacks to
