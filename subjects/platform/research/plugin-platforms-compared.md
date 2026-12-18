@@ -17,8 +17,8 @@ Remote UI is the one that binds host-rendered controls to a view model living in
 process. AI agents act through the same seams: commands and declared tools with JSON schemas, and
 more and more through MCP (VS Code `languageModelTools` and MCP providers, IntelliJ's MCP server and
 `mcpToolset`, Theia AI tool functions). The last section maps these patterns to the StateWalker
-Platform's fragments, commands, capabilities, app runtimes, view objects, jobs and hosts; that
-mapping is the author's reading and must be checked against the platform's code.
+Platform's fragments, tokens, commands, app runtimes, view objects, jobs and hosts, checked against
+the platform's code.
 
 Notation: each claim cites a source key in brackets, for example [vsc-host]; the keys resolve to
 URLs in "Sources" at the end. All sources were read on 2026-12-18.
@@ -395,20 +395,21 @@ URLs in "Sources" at the end. All sources were read on 2026-12-18.
 
 ## 7. Mapping to the StateWalker Platform
 
-**Status of this section:** the author's reading of the platform's vocabulary (`GLOSSARY.md`,
-section "Platform") and decisions (`subjects/platform/README.md`, "Decisions"), not of its code. Each
-row must be checked against the platform's code before it is published.
+**Status of this section:** checked against statewalker-platform at 8a2ab81 on 2026-12-18
+(`packages/core.kernel/src/fragment.ts` and `tokens.ts`, `packages/core.app-runtime/src/fragment-cell.ts`
+and `runtime-cell.ts`), the glossary and the platform's ADRs. Where an ADR is decided but not yet in
+code, the row says so.
 
-| Established pattern | Where it appears | StateWalker Platform equivalent (author's reading) | Notes |
+| Established pattern | Where it appears | StateWalker Platform equivalent | Notes |
 |---|---|---|---|
-| Unit of extension with a manifest | VS Code extension `package.json`; Eclipse/IntelliJ `plugin.xml`; Office manifest | **Fragment**: manifest with id, keys namespaced `<fragment id>/<local key>`, bindings; client, server and agent halves | Closest to an Eclipse plug-in; the glossary says Eclipse calls this a plug-in |
+| Unit of extension with a manifest | VS Code extension `package.json`; Eclipse/IntelliJ `plugin.xml`; Office manifest | **Fragment**: one fragment definition (`defineFragment`: id, version, settings, `requires`, `server`, `contributes`), no manifest files; keys namespaced `<fragment id>/<local key>`; client, server and agent halves | Closest to an Eclipse plug-in; the glossary says Eclipse calls this a plug-in |
 | Reverse-domain ids | Eclipse plug-in ids; VS Code `publisher.name` | `system.<name>`, `org.statewalker.<name>` | Same idea as Eclipse |
 | Contribution points / extension points | VS Code `contributes`; Eclipse extension points; IntelliJ EPs; Theia ContributionProvider | Contributions registered with `provide(token, …)`, commands and view types; the current code base has no extension points | Nearer to JupyterLab tokens and Theia's DI than to Eclipse's schema-typed points |
 | Lazy activation | VS Code activation events; Eclipse executable extensions; IntelliJ on-demand services | Eager contributions, lazy instances; fragment instances become active when a client attaches, an alarm fires or an agent calls | Check which events activate an instance |
-| Commands run by humans and tools | VS Code commands + `languageModelTools`; IntelliJ actions + `mcpToolset`; Theia commands + Command agent | **Commands**: one model declared in OpenAPI, callable on a bus or by RPC, with opt-in `agent`, `http`, `mcp` exposures; humans and agents call the same thing | The platform makes the bridge the default rather than a second API |
+| Commands run by humans and tools | VS Code commands + `languageModelTools`; IntelliJ actions + `mcpToolset`; Theia commands + Command agent | **Commands**: typed command tokens with a JSON Schema input and opt-in `agent`, `mcp`, `http` exposures; the app runtime publishes them as an OpenAPI document, MCP tools and HTTP routes; humans and agents call the same thing | The platform makes the bridge the default rather than a second API |
 | Service registry / DI | Eclipse OSGi services and e4 contexts; IntelliJ services; Theia InversifyJS; JupyterLab tokens; VS MEF | Kernel registry of contributions (tokens) | — |
-| Cross-plugin calls by RPC with handles | Theia `Ext`/`Main` proxies; VS brokered services; IntelliJ `@Rpc` | **Capabilities**: Durable Object RPC stubs fragments hand each other | Durable Objects give per-instance state and addressing that the IDE hosts lack |
-| Extension host / plugin process | VS Code extension hosts; Theia plugin host; VS out-of-process; Grafana subprocess | **Fragment instance**: one or more Durable Objects per (app runtime, fragment) | Isolation per fragment instance, not one shared host; check the actual isolation guarantees per host |
+| Cross-plugin calls by RPC with handles | Theia `Ext`/`Main` proxies; VS brokered services; IntelliJ `@Rpc` | **Tokens resolved by the app runtime**: a fragment `requires` tokens another fragment `provide`s; the runtime wires them, and only the runtime calls a fragment instance's `server` methods (Durable Object RPC). Fragments do not hand each other stubs (the earlier "fragment DO called by other fragments" model was dropped) | The runtime is the one broker, like Theia's `Main` side; each fragment instance keeps its own state and address |
+| Extension host / plugin process | VS Code extension hosts; Theia plugin host; VS out-of-process; Grafana subprocess | **Fragment instance**: one Durable Object per (app runtime, fragment), hosting the fragment's `server` methods | Isolation per fragment instance, not one shared host; check the actual isolation guarantees per host |
 | Application assembled from plugins | Eclipse RCP; Theia build-time extensions; Backstage app wiring | **App runtime**: one DO per workspace composing fragment instances; applications are configurations of fragments | Like an RCP product, but resolved per workspace at runtime |
 | Workspace / projects / resources | Eclipse resources plug-in; IntelliJ projects/modules | Workspace, projects (`.project/manifest.json`), resources at `resource://<mountPoint>/<path>` | Natures and builders echo Eclipse's project natures and builders by name and role |
 | File system abstraction | Eclipse EFS URIs; VS Code `workspace.fs` virtual file systems | Storage adapters (mounts) | — |
@@ -417,7 +418,7 @@ row must be checked against the platform's code before it is published.
 | View model in the plugin, controls in the host | Visual Studio Remote UI (DataContract proxy, async commands) | **View objects** whose state several UIs share through A2UI, rendered with shadcn/ui + React | The closest precedent; VS warns about races in two-way binding [vs-remoteui] |
 | Client/server placement | VS Code `extensionKind`; IntelliJ Split Mode modules; Theia `browser`/`node` folders | Client half and server half (`wrangler.jsonc`) declared from the start | Not retrofitted, unlike the IDEs |
 | Language and debug protocols | LSP, DAP | `fsm.process-lsp`, `fsm.process-dap` packages exist (family `fsm`) | Check how far they follow LSP/DAP |
-| Long-running background work | VS Code tasks; IntelliJ coroutine scopes; none durable | **Jobs** as Cloudflare Workflow instances, on workerd, CellB and Cloudflare | None of the platforms studied has durable jobs in the plugin model |
+| Long-running background work | VS Code tasks; IntelliJ coroutine scopes; none durable | **Jobs** as Cloudflare Workflow instances, on workerd, CellB and Cloudflare: decided (ADR 2026-12-18 jobs-as-workflows), not yet in code | None of the platforms studied has durable jobs in the plugin model |
 | Where code runs | VS Code local/remote/web; Theia browser/Electron; Office everywhere | **Isomorphic hosts**: CellB in the browser and Node, workerd, Cloudflare, peer meshes | Wider than any studied platform; also a larger test matrix |
 | Dynamic install/unload | IntelliJ dynamic plugins; VS Code restart extensions; OSGi update | Fragment lifecycle: consented installs, upgrade by graceful restart, data kept on removal | Check how a DO-backed fragment unloads in each host |
 | Agent tools and MCP | VS Code tools + MCP providers; IntelliJ MCP server; Theia AI | `mcp` exposure of commands; agent halves; `ask-user` (humans as tools) | — |
@@ -451,7 +452,7 @@ row must be checked against the platform's code before it is published.
 - **One command model for people, HTTP, MCP and agents,** where VS Code and IntelliJ add a second
   tool API beside commands and actions.
 - **Client/server split from day one,** where VS Code, Theia and IntelliJ added it later.
-- **Durable jobs** as Workflows; none of the studied plugin models has them.
+- **Durable jobs** as Workflows (decided, being built); none of the studied plugin models has them.
 - **Shared view state across UIs** (A2UI), which only Visual Studio's Remote UI approaches, and only
   for one IDE window.
 
