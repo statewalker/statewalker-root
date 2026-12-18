@@ -88,10 +88,14 @@ An **Example** (above) shown on a site is a runnable package, not a page cell.
 
 ## Platform
 
-**Fragment**: the unit of extension and of distribution of the platform: a manifest plus at least
-one of a server half, a client half or an agent half. It has its own identity, version and
-lifecycle, and is installed, enabled, disabled and removed as a whole; each of its halves
-activates on its own.
+**Fragment**: the unit of extension and of distribution of the platform: one
+`defineFragment({ id, version, … })` object, with no manifest files. It declares its settings,
+the tokens it `requires` from other fragments, an optional server half (methods run in the
+fragment instance, its own Durable Object), an optional client half (UI components), and what it
+`contributes` to the app runtime (`provide` of tokens, `command` handlers). Fragments meet only
+through tokens the app runtime resolves; only the runtime calls a fragment's server methods. It
+has its own identity, version and lifecycle, and is installed, enabled, disabled and removed as a
+whole.
 Eclipse calls this a plug-in; an Eclipse "fragment" (a partial bundle attached to a host) is a
 different thing.
 _Avoid_: plug-in, module (informal synonyms at most; never as names in code or docs).
