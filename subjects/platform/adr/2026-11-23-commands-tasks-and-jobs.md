@@ -1,6 +1,6 @@
 # Commands and tasks stay two models with one execution context; the queue moves to L0
 
-**Status**: accepted, 2026-11-23. Decided in
+**Status**: accepted, 2026-11-23; decisions 3–6 superseded on 2026-12-18 by [jobs-as-workflows](2026-12-18-jobs-as-workflows.md). Decided in
 [Should commands, the task queue and JobManager share one platform model?](https://github.com/statewalker/statewalker-root/issues/204),
 on the map [statewalker-root#112](https://github.com/statewalker/statewalker-root/issues/112).
 It amends [commands-exposures-and-agents](2026-11-21-commands-exposures-and-agents.md) (a fourth exposure, `task`) and [kernel-and-core-fragments](2026-11-20-kernel-and-core-fragments.md) (a twelfth core fragment, `system.tasks`).
@@ -73,3 +73,7 @@ Nothing connected the three, and the word "job" meant something different in eac
 ## Amendment, 2026-12-17: projects, natures, builders and history
 
 Superseded in part by [projects-natures-builders-and-history](2026-12-17-projects-natures-builders-and-history.md) (#706) and the cleanup (#760, R8/R9): `system.tasks` and `host-jobs.node` are deleted from statewalker-platform. Builders run in their fragment instances for now; long-running jobs management is expected to return, and builders then move their runs onto it.
+
+## Amendment, 2026-12-18: jobs are Workflows
+
+Superseded by [jobs-as-workflows](2026-12-18-jobs-as-workflows.md) (#843): long work is a Cloudflare Workflow instance started through the platform, run by workerd's engine on every host. The `task` exposure, `system.tasks` and `host-jobs.node` do not come back; decisions 1 (one execution context for commands), 2 (`shared-tasks` at L0) and 7 (the harness's own queue) stand.
