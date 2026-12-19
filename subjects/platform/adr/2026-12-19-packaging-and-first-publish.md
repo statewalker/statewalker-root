@@ -21,7 +21,7 @@ publish and where fragments live (#245, #631, #632, #633, #791).
 npm adds a trusted publisher only to a package that exists, so every new package name costs a
 first version published by hand with 2FA, a trusted publisher, and a deprecation if it is renamed
 later (`docs/process/README.md` §4). Before the decisions below, the repository had 10 core
-packages, `devkit.app-shell.node`, 36 fragments and 26 l10n sidecars: about 71 names. A name
+packages, `core.edge-peers`, `devkit.app-shell.node`, 36 fragments and 26 l10n sidecars: about 74 names. A name
 changed before the first publish costs nothing.
 
 ## Decision
@@ -90,7 +90,7 @@ changed before the first publish costs nothing.
   **everything in `core.kernel`** (D): see core-package-merge §8. C follows the seam between what
   fragments are written against and what runs them, and saves two publishes.
 - **Publish only an SDK** (`core.kernel` and `devkit.app-shell.node`): cannot run an application or
-  an e2e host. **Publish everything** (about 71 names): about 50 of them have no outside consumer,
+  an e2e host. **Publish everything** (about 74 names): about 50 of them have no outside consumer,
   and each would cost a deprecation if renamed.
 - **One npm package per sidecar**: doubles the first publishes for packages that always ship with
   their host.
