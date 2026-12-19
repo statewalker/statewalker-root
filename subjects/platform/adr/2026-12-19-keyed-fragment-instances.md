@@ -23,13 +23,17 @@ a fragment to own objects beyond its instance.
 ## Decision
 
 1. **Keyed instances of the fragment's own class** (Q1). A fragment may reach further instances of
-   itself, named `<app runtime>/<fragment id>/<key>`, in the same `FRAGMENT` namespace as its main
+   itself, named `<app runtime>/<fragment id>:<key>`, in the same `FRAGMENT` namespace as its main
    instance. A keyed instance is a fragment instance like the main one: the same server methods,
    its own storage, its own alarm, the same envelope. The server methods see their key as
    `ctx.key` (undefined in the main instance). No fragment declares a Durable Object class, and no
    host's configuration changes: every host already serves `FRAGMENT` by name.
    - A key is a non-empty string of at most 128 characters without `/`, chosen by the fragment (a
-     run id, a document id).
+     run id, a document id). The colon keeps a name unambiguous: a fragment id holds neither `/`
+     nor `:`, so the last segment of a name always says the fragment and the key, whatever the app
+     runtime's name (core.kernel `instanceName`, `instanceOf`).
+   - **Workflows and jobs** (`ctx.workflows`, `ctx.jobs`) stay the main instance's: their runs call
+     the main instance back, and the job index names a fragment, not a key.
 2. **Who reaches them** (Q2): the fragment's runtime half (`instance(key).server.<method>`, beside
    `server.<method>` for the main instance) and the fragment's own instances (`ctx.instances.get(key)`
    in a server method, the main one included). Every call carries the caller's envelope, as calls
@@ -43,9 +47,7 @@ a fragment to own objects beyond its instance.
      instance's, under its key.
    - **Upgrade**: a keyed instance runs the fragment's current code and migrates its own storage on
      wake, like the main instance.
-   - **Jobs and alarms**: a keyed instance's alarm runs the server method `alarm` with its `ctx.key`;
-     the job layer's hooks (`jobReport`, `jobRead`, `jobCancel`, `jobStep`) reach a keyed instance through the
-     registry like the main one.
+   - **Alarms**: a keyed instance's alarm runs the server method `alarm` with its `ctx.key`.
 4. **The FSM fragment moves its runs now** (Q4), after the platform piece: one keyed instance per
    run (key = the run id), the run directory and the library in the main instance, built on
    statewalker-fsm's federated engine API and Restart from here across objects (#770).
@@ -73,8 +75,8 @@ a fragment to own objects beyond its instance.
 ## Consequences
 
 - [#954](https://github.com/statewalker/statewalker-root/issues/954) builds the platform piece in statewalker-platform: `ctx.key`, `ctx.instances`,
-  `instance(key)` in the runtime half, the registry, purge, export and import, alarms and the job
-  hooks for keyed instances, tested on workerd, CellB (Node, Bun, browser) and the Node test host.
+  `instance(key)` in the runtime half, the registry, purge, export and import, and alarms for
+  keyed instances, tested on workerd and on CellB (the Node test host).
 - #793 then moves the FSM fragment's runs, its acceptance criteria unchanged: #785's tests pass with
   runs in their own instances, and Restart from here works across them.
 - The Jobs views and access rules are unchanged: a run's job is still `org.statewalker.fsm-process:<run>`.
