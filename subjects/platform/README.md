@@ -118,6 +118,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [platform-module-design](research/platform-module-design.md): For each statewalker-platform package, fragment and app: can it be removed or merged, how is it simplified, what if it is deleted? The deletion test, depth and seams, three designs of the most questioned interfaces, and the transformations chosen (#851)
 - [core-package-merge](research/core-package-merge.md): Should the environment-neutral `core.*` packages (kernel, access, app-runtime, edge) merge into one, with only the browser, node and workerd halves apart? Dependency graph, a measured bundle hazard, tests, releases, consumers, four options; recommended: keep four now, a fragment SDK and a runtime when #644 publishes (#854)
 - [fragment-ui-delivery](research/fragment-ui-delivery.md): How does a fragment's UI reach the screen (view types, client halves, the view hub, A2UI frames, the page's registry), what does the platform take from webrun-views and webrun-views-react, and what is `packages-react/` now? Diagrams, consolidation points (#854)
+- [agent-and-ui-protocols](research/agent-and-ui-protocols.md): Should A2A, AG-UI, A2UI and MCP be integrated with the platform for UI and between agents, and can A2A Agent Cards serve feature discovery? Each protocol mapped onto jobs, access, the one wire and `.well-known` discovery; recommended: A2UI and MCP kept (MCP moved to 2026-07-28), A2A as opt-in adapter fragments with derived per-runtime cards, AG-UI only at the edge (#903)
 
 ## Other knowledge
 
