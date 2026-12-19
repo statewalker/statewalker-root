@@ -183,3 +183,10 @@ fragment.
 ## Amendment, 2026-12-17: projects, natures, builders and history
 
 Amended by [projects-natures-builders-and-history](2026-12-17-projects-natures-builders-and-history.md) (#706): project settings are the `settings` of `.project/manifest.json`, not `.project/settings.json`; `.project/` holds only configuration a person writes, never derived state or access.
+
+## Amendment, 2026-12-19: keyed fragment instances
+
+Point 2 is extended by [keyed-fragment-instances](2026-12-19-keyed-fragment-instances.md) (#793): a
+fragment may also reach instances of itself named `<app runtime>/<fragment id>:<key>`, from its
+runtime half and its own instances only, kept in a key registry of its main instance that removal,
+export, import and move walk.

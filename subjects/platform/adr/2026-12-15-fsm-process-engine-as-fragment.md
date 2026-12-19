@@ -31,7 +31,8 @@ objects shared by a workspace's connections and sent as A2UI surfaces, Biscuit c
    among them (decided by the human, #645 Q1; the move is #791).
 2. **One engine per app runtime.** The fragment instance hosts the engine and its run directory,
    the shape of the engine's `EngineObject` with the app runtime as its tenant. One object per run
-   (`RunObject`) waits until the platform lets a fragment own objects beyond its instance.
+   (`RunObject`) waits until the platform lets a fragment own objects beyond its instance
+   (since 2026-12-19: keyed instances, amendment below).
 3. **Each panel is a view type.** The explorer's surfaces (library, start, runs, run) and later the
    debugger's are view types the fragment contributes, opened by its commands and View menu items.
    They keep the engine's explorer contract (surface ids, fields, actions, component names), so the
@@ -85,3 +86,10 @@ objects shared by a workspace's connections and sent as A2UI surfaces, Biscuit c
 ## Amendment, 2026-12-19: published from statewalker-platform
 
 By [packaging-and-first-publish](2026-12-19-packaging-and-first-publish.md) (#712): `statewalker-platform-fragments` is not created; `@statewalker/fragment.fsm-process` is published from statewalker-platform's `fragments/` (#791).
+
+## Amendment, 2026-12-19: one keyed instance per run
+
+Point 2's deferral is lifted by [keyed-fragment-instances](2026-12-19-keyed-fragment-instances.md)
+(#793): once the platform has keyed instances, each run lives in its own (key = the run id), and the
+run directory and the library stay in the main instance, built on statewalker-fsm's federated
+engine API and Restart from here across objects (#770).
