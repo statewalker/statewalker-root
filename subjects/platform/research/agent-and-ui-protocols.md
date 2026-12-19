@@ -137,7 +137,7 @@ run's owner, answered by `answer` or `decline`.
 | `SUBMITTED` / `WORKING` | `queued` / `running`. `waiting` on a sleep or an event is still `WORKING` |
 | `INPUT_REQUIRED` | an open engine request of the run addressed to the starter (`openRequests`), or a pending `ask-user` |
 | message with `taskId` while `INPUT_REQUIRED` | `org.statewalker.fsm-process/answer` or `decline` on that request: a `data` part naming the request key, or an A2UI `action` on the request's surface |
-| `AUTH_REQUIRED` | a write or admin call waiting on the user's approval under the assistant's Allow/Ask/Block policy **(inference: approval is authorization by the user, not credentials)** |
+| `AUTH_REQUIRED` | a write or admin call waiting on the user's approval under the assistant's Allow/Ask/Block policy **(inference: the spec's `AUTH_REQUIRED` is for credentials the client must supply; an approval by the user is authorization of another kind)** |
 | `COMPLETED` / `FAILED` / `CANCELED` | `complete` / `errored` / `cancelled`. While `cancelling`, the task stays `WORKING` |
 | `REJECTED` | a start refused by the authorizer, or by input validation |
 | artifacts | the job's `output`, and the run's files as `url` parts pointing at `<prefix>/content?uri=…` |
@@ -450,8 +450,8 @@ A2UI's own A2A and MCP extensions rather than profile frames: no `hello` outside
     document beside `openapi.json`.
 - **MCP and A2A.** The MCP repository does not mention A2A. Its Agents interest group is weighing
   agent-as-tool patterns.
-- **Branding.** `mcp.ts` hard-codes `serverInfo.name: "statewalker-platform-model"`; see #209
-  below.
+- **Branding.** `mcp.ts` hard-codes `serverInfo.name: "statewalker-platform-model"`; decision 7 of ADR
+  rtl-and-white-labelling moves it to the application's name.
 
 **Recommendation: adopt (it is adopted). Move `mcp.ts` to 2026-07-28 by a platform ticket, and
 use multi-round-trip input requests for `ask-user`.** OAuth interoperability is a separate
@@ -459,44 +459,25 @@ decision (Q8).
 
 ## 6. Effects on the open grillings
 
-### statewalker-root#213: large or streaming data on surfaces, and write-back conflicts
+### statewalker-root#213 (decided)
 
-- **Write-back conflicts** are settled already. The one-wire ADR's field policies (draft,
-  versioned, continuous), `/meta/version` as `base`, and refusals returned to the writer answer
-  the second half of #213. None of the four protocols offers more: AG-UI's state is last-write on
-  both ends.
-- **Patching.**
-  - A2UI 1.0's `updateDataModel` already replaces one JSON Pointer path, with upsert, and `null`
-    deletes.
-  - JSON Patch (AG-UI) adds what a path upsert lacks: inserting into or removing from an array at
-    an index, and moving.
-  - **(inference)** For a long list or a document, those array operations are the real gap. They
-    could be a profile function, as `setData` is, rather than a switch to JSON Patch for the whole
-    data model.
-- **Large or streaming data.**
-  - No protocol solves it for UI state.
-  - AG-UI has no size limit or chunking, and points to content parts (inline, URL, or a file
-    handle).
-  - A2A streams artifacts in chunks (`append`, `lastChunk`) and passes files as `url` parts.
-  - **(inference)** The shared lesson is to pass large data by reference: a surface holds a
-    resource URI (`<prefix>/content?uri=…`, already served), and a catalog component fetches or
-    streams it. Chunked appends belong to the transport at the A2A edge, not to the data model.
-- **Suggestion for #213:** close the write-back half as decided by the one-wire ADR, and narrow
-  the question to "array operations in the profile, and large values by reference".
+- **Write-back conflicts** are settled. ADR
+  [surface-data-and-editor-races](../adr/2026-12-19-surface-data-and-editor-races.md) (decisions 1
+  and 3) keeps the one-wire ADR's model as the answer: field policies (draft, versioned,
+  continuous), `/meta/version` as `base`, and refusals returned to the writer. None of the four
+  protocols offers more: AG-UI's state is last-write on both ends.
+- #213 is decided (ADR surface-data-and-editor-races): values stay whole at field paths in stock
+  A2UI, with no JSON Patch or append extension; large content travels by reference through the
+  content route; long lists use the explorer's window/scroll convention. The protocols confirm it:
+  AG-UI's JSON Patch state is last-writer on both ends, and A2A's chunked artifacts (`append`,
+  `lastChunk`) belong to the transport at an A2A edge, not to the data model.
 
-### statewalker-root#209: RTL and white-labelling
+### statewalker-root#209 (decided)
 
-- **Branded fields.** An Agent Card carries brand fields: `name`, `description`,
-  `provider{organization, url}`, `iconUrl` and `documentationUrl`.
-  - For a white-labelled application, these must come from the application's brand (the
-    application is a feature plus brand and layout), never from the platform.
-  - `provider` names the operator: SandClaw, or the white-label customer, not StateWalker.
-- **The same rule for every document a runtime publishes.**
-  - `mcp.ts`'s `serverInfo.name` (today hard-coded `statewalker-platform-model`).
-  - An MCP Server Card.
-  - `host.json`'s `"platform": "statewalker"`.
-  - **(inference)** #209's list of what a brand may override should include the names these
-    discovery documents carry.
+- #209 is decided (ADR [rtl-and-white-labelling](../adr/2026-12-19-rtl-and-white-labelling.md)).
+  **(inference)** An Agent Card and an MCP server card follow its decision 7: `name`,
+  `description`, `provider`, `iconUrl` and `documentationUrl` come from the application's typed
+  brand (decision 5). `host.json`'s `platform` is a protocol identifier and stays.
 - **Theming.** A2UI 1.0 removed `theme` and `primaryColor` from `createSurface`. Theming stays in
   the renderer (the platform's shadcn kit), which fits white-labelling: a brand restyles the
   renderer, and agents cannot.
@@ -525,7 +506,9 @@ decision (Q8).
    - Recommended: `INPUT_REQUIRED` for an engine request, or an `ask-user`, addressed to the
      task's starter, carried as an A2UI data part (A2UI's A2A extension).
    - `AUTH_REQUIRED` for a write waiting on the user's approval under the Ask policy, with a
-     status message saying where to approve.
+     status message saying where to approve. **(inference)** The spec means `AUTH_REQUIRED` for
+     credentials the client must supply; using it for an approval stretches it, and
+     `INPUT_REQUIRED` is the alternative.
    - Add a "waits on a person" flag to `JobInfo`, so that any `JobSource` can say it.
 5. **Should the platform call remote A2A agents?**
    - Recommended: **later, through a `fragment.a2a-client`.** Remote agents become agent tools of
@@ -550,10 +533,8 @@ decision (Q8).
    - Recommended: **yes, by a platform ticket**, with `ask-user` and Ask approvals as
      multi-round-trip input requests.
 10. **#213 and #209.**
-    - Recommended: narrow #213 to array operations in the profile and large values by reference,
-      its write-back half being decided.
-    - Add to #209 that every discovery document (Agent Card, MCP `serverInfo`, `host.json`) takes
-      its names from the application's brand.
+    - #213: decided; nothing to add.
+    - Agent Cards follow #209's decision 7; `host.json`'s `platform` stays.
 
 No prototype was built. The one open question a prototype could settle, generating an Agent Card
 from the command registry, is a straight projection of `openapi()` and `card()`: the sketch in §2
@@ -584,8 +565,9 @@ not reachable, so dates come from changelogs, tags and npm.
 - **A2UI** 1.0. Repository `github.com/a2ui-project/a2ui` (formerly `google/A2UI`) at `1ff5fdaf`
   (2026-12-18). Read:
   - `specification/versions.json`;
-  - `specification/v1_0/README.md`, `docs/a2ui_protocol.md` ("Transport decoupling", the AG-UI
-    binding, "Data model updates") and `docs/evolution_guide.md`;
+  - `specification/v1_0/README.md`, `specification/v1_0/docs/a2ui_protocol.md` ("Transport
+    decoupling", the AG-UI binding, "Data model updates") and
+    `specification/v1_0/docs/evolution_guide.md`;
   - `v1_0/extensions/a2a/docs/a2ui_extension_specification.md` and
     `v1_0/extensions/mcp/docs/a2ui_extension_specification.md`;
   - `v1_0/json/renderer_capabilities.json`.
@@ -617,7 +599,9 @@ The platform:
   - `docs/adr/2026-12-08-ui-objects-and-shared-views.md`;
   - in `subjects/platform/adr/`: `2026-11-20-a2ui-client-spec-layer`,
     `2026-11-21-commands-exposures-and-agents`, `2026-12-11-app-runtimes-and-fragment-instances`,
-    `2026-12-17-minimal-core` and `2026-12-17-runtime-urls-discovery-and-peers`.
+    `2026-12-17-minimal-core`, `2026-12-17-runtime-urls-discovery-and-peers`,
+    `2026-12-19-surface-data-and-editor-races` (#213) and `2026-12-19-rtl-and-white-labelling`
+    (#209), the last two read at root `main` `0dd4a22`.
 - **Earlier research:**
   - [a2ui-for-hitl-input-requests](a2ui-for-hitl-input-requests.md);
   - [openapi-mcp-tool-mapping](openapi-mcp-tool-mapping.md);
