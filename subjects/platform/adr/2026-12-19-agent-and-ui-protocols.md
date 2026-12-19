@@ -52,6 +52,8 @@ runs jobs as Workflows ([jobs-as-workflows](2026-12-18-jobs-as-workflows.md)) an
 8. **Tokens for external agents and MCP clients** are decided by a separate grilling: the gateway
    as an OAuth 2.1 authorization server issuing agent-narrowed Biscuit tokens (with RFC 9728
    metadata), or pasted tokens for now. A2A and MCP take the same answer.
+   Decided on statewalker-root#924, ADR [tokens-for-external-agents](2026-12-19-tokens-for-external-agents.md):
+   the host as an OAuth 2.1 server, with a pasted token as its fallback.
 9. **MCP moves to 2026-07-28** (`core.edge/src/mcp.ts`, today 2025-06-18): the stateless core,
    `server/discover`, and `ask-user` and Ask approvals as multi-round-trip input requests.
 
