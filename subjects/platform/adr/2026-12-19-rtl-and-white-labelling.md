@@ -38,7 +38,12 @@ The research on statewalker-platform 154287e (record on #209) found:
    Saved layouts are keyed by direction (`…:<mode>:rtl`), so nothing migrates.
 3. **Dockview.** A small prototype first. If Dockview misbehaves under `dir="rtl"`, the dock
    container stays left-to-right, panel contents and tab strips follow the document's direction, and
-   only zone placement is mirrored.
+   only zone placement is mirrored. *Amended 2026-12-19 after the prototype
+   ([#912](https://github.com/statewalker/statewalker-root/issues/912), confirmed by the human): tab
+   strips also stay left-to-right. Under a mirrored tab strip, Dockview inserts a dropped tab on the
+   wrong side and does not scroll the active tab into view. So Dockview's container, groups and tab
+   strips are `dir="ltr"`, each tab label is `dir="auto"`, panel contents follow the document, and
+   only zone placement is mirrored (decision 2).*
 4. **Logical CSS, icons and keys.** `ui.view.shadcn`, `core.workbench.view-shadcn` (its `styles.css`
    included) and our fragments' clients use logical utilities and properties;
    `tests/architecture.test.ts` refuses new physical ones, with an exception list that may only
