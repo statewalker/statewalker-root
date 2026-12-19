@@ -3,7 +3,8 @@
 **Status**: accepted, 2026-12-08. Decisions 4, 5 and 6, and the A2UI conventions listed under Consequences,
 amended by
 [a2ui-profile-the-one-wire](2026-12-08-a2ui-profile-the-one-wire.md): subscribers speak only the A2UI
-profile and never rebuild objects. Decided with the human in
+profile and never rebuild objects. Decision 8 amended 2026-12-19 (below): only changes to
+versioned fields make a write or an action stale. Decided with the human in
 [What is the input request envelope, and which request kinds are there?](https://github.com/statewalker/statewalker-root/issues/603),
 on the map [FSM process engine: execution, debugging and HITL on statewalker-fsm](https://github.com/statewalker/statewalker-root/issues/586).
 It applies to the FSM process engine and to the platform alike, and builds on
@@ -53,10 +54,21 @@ withdrawn by the app core and mirrored to any number of subscribers, meet every 
    writer.
 8. **Each field has a conflict policy.**
    - Actions such as a submit: the first accepted write wins, against a version.
+   - Versioned fields (a pick, an approval's decision, a booking): the first write against a
+     version wins.
    - Drafts (fields being filled): the last writer wins, per field, without a version.
    - Continuous values (a map's center and zoom): written together as one field so they never
      tear, ordered by the publisher; a client applies its own edits at once, ignores stale echoes,
      never writes back what it received, and defers remote updates during a user's gesture.
+
+   *Amended 2026-12-19.* **Stale** means changed by someone else since the version the writer
+   saw, **in a versioned field**: a versioned write, a republish of the object, or a write made by
+   an action's handler (so the first accepted action still wins). Edits of drafts and continuous
+   values never make a submit or a versioned write stale; they merge per field, the last writer
+   winning. Before, any change of the object counted, so another member's typing, or the same
+   member's second tab, refused a submit with a conflict message. Whatever needs the strict
+   check (approvals, bookings) holds its decision in a versioned field. The change log records
+   each write's policy; an entry without one counts, conservatively.
 9. **Local view state stays local.** What belongs to one subscriber (an unlinked map's own view,
    hover, selection) is never published.
 10. **Identity and versions.** Every object has an id (its address) and a version.
@@ -100,8 +112,9 @@ withdrawn by the app core and mirrored to any number of subscribers, meet every 
   - the conflict policy splits into three parts, each testable without a browser: ordering and
     last-writer-wins in the publisher, pending writes and acknowledgements in the client stub,
     gestures, throttling and echo suppression in a DOM-free binding per continuous widget;
-  - "stale" means changed by someone else since the version the writer saw; comparing against the
-    version alone would make a client's own drafts refuse its own submit;
+  - "stale" means changed by someone else since the version the writer saw, in a versioned field
+    (decision 8, as amended); comparing against the version alone would make a client's own
+    drafts refuse its own submit, and counting others' drafts refuses submits for typing alone;
   - the publisher's events are delivered through a queue, and derived writes (a pick filling
     coordinates) are tagged, or they loop;
   - a widget's events must tell user moves from programmatic ones (Leaflet fires the same events);
