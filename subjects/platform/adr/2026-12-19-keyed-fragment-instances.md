@@ -44,7 +44,7 @@ a fragment to own objects beyond its instance.
    - **Upgrade**: a keyed instance runs the fragment's current code and migrates its own storage on
      wake, like the main instance.
    - **Jobs and alarms**: a keyed instance's alarm runs the server method `alarm` with its `ctx.key`;
-     the job layer's hooks (`jobReport`, `jobRead`, `jobCancel`) reach a keyed instance through the
+     the job layer's hooks (`jobReport`, `jobRead`, `jobCancel`, `jobStep`) reach a keyed instance through the
      registry like the main one.
 4. **The FSM fragment moves its runs now** (Q4), after the platform piece: one keyed instance per
    run (key = the run id), the run directory and the library in the main instance, built on
