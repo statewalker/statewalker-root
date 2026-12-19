@@ -1,6 +1,6 @@
 # A2UI 1.0 is the only declarative UI layer; catalog components are defined once and may be complex
 
-**Status**: accepted, 2026-11-20. Decided in
+**Status**: accepted, 2026-11-20. Its "Not solved yet" is answered by [surface-data-and-editor-races](2026-12-19-surface-data-and-editor-races.md) (2026-12-19). Decided in
 [Client spec layer: A2UI, json-render, or both?](https://github.com/statewalker/statewalker-root/issues/115)
 and amended after
 [Prototype: an agent's A2UI surface rendered from a fragment catalog](https://github.com/statewalker/statewalker-root/issues/153),

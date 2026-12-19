@@ -1,6 +1,6 @@
 # The A2UI profile is the one wire; view types declare their A2UI form
 
-**Status**: accepted, 2026-12-08. Its scope amended by
+**Status**: accepted, 2026-12-08. Amended 2026-12-19 by [surface-data-and-editor-races](../../subjects/platform/adr/2026-12-19-surface-data-and-editor-races.md): values stay whole, large content by reference, a size guard on the wire; the text merge policy stays deferred. Its scope amended by
 [engine-api-and-ui-projection](2026-12-08-engine-api-and-ui-projection.md): the one wire to UI
 subscribers; programs inspecting or controlling the engine use the engine API, and the
 debug protocol is the engine API's debug module, not an extension of this profile (Consequences,
