@@ -36,7 +36,8 @@ reach them.
    (its id, `<fragment id>/<name>`), the way a JWT grants claims, and commands are grouped by
    **tags**, as Kubernetes groups objects by labels:
    - a command declares tags in its token, beside `access` and `expose` (`tags: ["editor.write"]`);
-     it also carries implicit tags: its fragment id and its level (`read`, `write`, `admin`);
+     it also carries implicit tags in reserved namespaces: `fragment.<fragment id>` and
+     `level.<level>` (`level.read`, `level.write`, `level.admin`), which no fragment declares;
    - tags are dot hierarchies; a scope is a **selector**: a command id, a tag, or a tag prefix
      (`editor.*` matches `editor.read` and `editor.write.draft`);
    - the token carries the granted selectors as one check; the authorizer adds a `tag(command,
@@ -46,8 +47,10 @@ reach them.
    - the consent screen shows the selectors and the commands they expand to.
 4. **Fragments tag; applications name groups.** Fragments tag their commands in `api.ts`. An
    application (or a runtime's configuration) may also define named groups, aliases for a list of
-   selectors (`write` = `files.write`, `settings.create`, `editor.*`), offered as scopes. A group
-   expands to its selectors when the token is minted, so the check stays the same.
+   selectors (`writer` = `files.write`, `settings.create`, `editor.*`), offered as scopes. A group
+   expands to its selectors when the token is minted, so the check stays the same. A group's name
+   may not equal a tag in use or start with a reserved namespace (`fragment.`, `level.`): the
+   runtime refuses such a configuration, so a scope never means two things.
 5. **Admin commands only by exact id.** A command of level `admin` (consent, access lists,
    installs) is granted to an external agent only when a scope names it exactly, never through a
    tag, a group or a prefix. The consent screen marks such a grant.
@@ -78,7 +81,7 @@ reach them.
 - **A token for every runtime the user may reach, or for a set the user ticks.** Rejected: a
   leaked token exposes more, and MCP clients already send one resource per server.
 - **Scopes as levels (`read`, `write`).** Rejected by the human for capabilities grouped by tags;
-  levels survive as implicit tags.
+  levels survive as implicit `level.*` tags.
 - **Tags and groups defined only by fragments, or only by the runtime's owner.** Rejected: fragment
   authors know their commands, applications know the bundles a person understands.
 - **Admin never granted, or granted like any command.** Rejected: the first blocks a trusted agent
