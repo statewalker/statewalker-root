@@ -1,6 +1,11 @@
 # The platform's AI runs on statewalker-ai, hosted in the platform's own deployment
 
-**Status**: accepted, 2026-12-19. Decided by the human (Mikhail) on the map
+**Status**: accepted, 2026-12-19. It amends
+[kernel-and-core-fragments](2026-11-20-kernel-and-core-fragments.md) (`system.agents` hosts the
+harness in process, not over its session API) and
+[commands-exposures-and-agents](2026-11-21-commands-exposures-and-agents.md) (the platform's policy,
+not the harness's `tools.use` permissions or modes, gates tool calls; harness modes are presets of
+it). Decided by the human (Mikhail) on the map
 [statewalker-root#926](https://github.com/statewalker/statewalker-root/issues/926): the direction
 in the project thread ("all AI / LLM infrastructure, fragments and applications should migrate to
 use statewalker-ai / Flue"), then the decision tickets
@@ -38,8 +43,9 @@ file store, secrets, model catalog and access rules, its tools come only from pl
 4. **The platform's members, files and keys** (#929, 3), through seams statewalker-ai adds for an
    embedding host. A harness workspace is an app runtime; its users are the runtime's members,
    identified by the runtime's tokens; its files are the runtime's, under the agents' path rules;
-   model keys and settings are the owner's (their vault, their own settings), as the model proxy's
-   are today.
+   model keys come from the owner's vault, as the model proxy's do today. How the owner's model
+   settings map onto the harness's model catalog is left to the spec
+   [statewalker-root#934](https://github.com/statewalker/statewalker-root/issues/934).
 5. **The platform's rules decide tool calls** (#930, 1), through a gate the host supplies: the
    owner's Allow/Ask/Block policy per access level, path rules for agents and run hooks such as
    git's checkpoint. The harness's modes become presets of that policy, not a second rule set.
