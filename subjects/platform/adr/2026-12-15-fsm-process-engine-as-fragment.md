@@ -81,3 +81,7 @@ objects shared by a workspace's connections and sent as A2UI surfaces, Biscuit c
   #762), migrated with the others (#763, ticket #792).
 - The platform gives a fragment its caller as a principal (`RuntimeApi.principal()`: user and
   level), first built in statewalker/statewalker-platform#201.
+
+## Amendment, 2026-12-19: published from statewalker-platform
+
+By [packaging-and-first-publish](2026-12-19-packaging-and-first-publish.md) (#712): `statewalker-platform-fragments` is not created; `@statewalker/fragment.fsm-process` is published from statewalker-platform's `fragments/` (#791).

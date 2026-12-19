@@ -134,3 +134,7 @@ which applies point 7 to every fragment of `apps/platform-model`:
 By [minimal-core](2026-12-17-minimal-core.md) (#836): a fragment package may export library entries
 beside `.`, `./api` and `./client` (`system.s3/backend`, `system.files/code-editor`) for code that
 belongs to the fragment and that other packages load, instead of a separate `core.*` package.
+
+## Amendment, 2026-12-19: the default sidecar ships in its host's package
+
+By [packaging-and-first-publish](2026-12-19-packaging-and-first-publish.md) (#712): a fragment's `<id>.l10n` sidecar is the `./l10n` entry of its host fragment's package, keeping its own fragment id. Per-locale sidecars (`<id>.l10n-<locale>`) stay packages of their own.
