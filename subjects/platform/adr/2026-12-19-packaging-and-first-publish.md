@@ -75,7 +75,7 @@ changed before the first publish costs nothing.
    archive, and installing one into a running runtime, are #842's. #644's second criterion becomes
    "an application built from npm-only dependencies boots with a published fragment".
 10. **The first publish runs once, by the human, from CI's tarballs.** CI's `pack` job builds the
-    tarballs from the merged commit. A wizard script, run on the human's machine logged in to npm,
+    tarballs (version 0.1.0) from the version pull request's commit, before it merges. A wizard script, run on the human's machine logged in to npm,
     publishes each new name's first version from those tarballs with 2FA, adds each trusted
     publisher (by npm's CLI where it can, otherwise by opening the npmjs.com page), and runs the
     pending #837 deprecations. The version pull request then merges through the merge gate, and
