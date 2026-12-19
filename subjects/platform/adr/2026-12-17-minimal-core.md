@@ -138,3 +138,7 @@ contract was split between the two (`ClientContext` in `core.a2ui` extended the 
   `tests/retired.test.ts` keeps its name unused.
 
 The earlier amendment's "core.a2ui's client contract" is now `core.kernel/client`.
+
+## Amendment, 2026-12-19: eight core packages
+
+By [packaging-and-first-publish](2026-12-19-packaging-and-first-publish.md) (#712, #854 option C): `core.access` and `core.edge` merge into `core.app-runtime` (`./access`, `./edge`), and `ui.view.shadcn` is `core.ui.view-shadcn` from its next release. Decision 1's list is `core.kernel`, `core.app-runtime`, `core.host.node`, `core.host.workerd`, `core.host.browser`, `core.page.browser`, `core.workbench.view-shadcn`, `core.ui.view-shadcn`.

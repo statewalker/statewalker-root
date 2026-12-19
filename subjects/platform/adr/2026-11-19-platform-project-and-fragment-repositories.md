@@ -55,3 +55,7 @@ A fragment's client half depends on the platform's client API. Fragments must th
 ## Amendment, 2026-12-17: projects, natures, builders and history
 
 Amended by [projects-natures-builders-and-history](2026-12-17-projects-natures-builders-and-history.md) (#706): `workspace-vcs.core` is deleted; history is a `git` fragment in statewalker-platform on webrun-vcs, working on the project's own `.git`, with agent checkpoints in a hidden repository in the fragment instance's storage.
+
+## Amendment, 2026-12-19: one repository for every fragment
+
+Amended by [packaging-and-first-publish](2026-12-19-packaging-and-first-publish.md) (#712, #644): decision 4 is withdrawn for now. Every fragment stays in `fragments/`; a separate repository is created only for a fragment with its own release cadence or from someone else, so `statewalker-fragment-files` and `statewalker-platform-fragments` are not created. Decision 2's `packages-react/` folds into `packages/`, with a name-based React lint. shell-react's last packages are deprecated, not moved.
