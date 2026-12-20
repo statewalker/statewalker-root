@@ -127,9 +127,9 @@ The prototype of [#961](https://github.com/statewalker/statewalker-root/issues/9
 rewritten behind a shim, statewalker/statewalker-platform#505; findings in
 [fragment-declaration-api-prototype](../research/fragment-declaration-api-prototype.md)) held the
 decision. These reversible points were settled by the session under the human's standing
-instruction of 2026-12-20; the numbers are the findings'. Three findings (2, 7 and 8: how a caller
-reaches an adapter, the refused input's code and status, where a command's title lives) wait on
-the human on #961 and are not amended here.
+instruction of 2026-12-20; the numbers are the findings'. Four findings (2, 7, 8 and 11: how a
+caller reaches an adapter, the refused input's code and status, where a command's title lives,
+what a nested command's failure becomes) wait on the human on #961 and are not amended here.
 
 - **Point 1:** `menu` takes one item or a list. Each item's `title` defaults to the command's, and
   an item may give its own (a status bar's shorter text) (finding 1).
@@ -141,8 +141,7 @@ the human on #961 and are not amended here.
 - **Point 5:** the hub sends a view type's `title` and `icon` with its surface. The title is
   translated as `views.<the view type's local name>` (finding 6).
 - **Points 9 and 10:** the runtime also checks a command's result against its `output`, and
-  answers `internal` (logged) when it does not fit. A command that runs another passes that
-  command's declared error through unchanged (findings 10 and 11).
+  answers `internal` (logged) when it does not fit (finding 10).
 - **Point 12:** the server part may announce a change token itself (`ctx.emit(changed(Token,
   payload))`), and the runtime half republishes it to the views that declare it. It still knows no
   view (finding 5).

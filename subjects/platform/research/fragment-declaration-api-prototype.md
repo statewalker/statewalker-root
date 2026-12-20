@@ -24,17 +24,18 @@ what did not fit.
   (notes-export) works against the rewritten notes through its adapter.
 - **What shrinks is the scattering, not the size.** Each command is declared at 2 sites, and its
   title is written once (before: up to 5 sites and 4 titles, in notes). Hello drops from 7 source
-  files to 3, its client half and its hand-written checks gone. Code lines fall 14 % (hello) and 5 %
+  files to 3, its client half and its hand-written checks gone. Code lines fall 12 % (hello) and 5 %
   (notes). The contracts now say more (outputs, errors, limits), and that more than fills the space
-  saved. The concepts an author meets go from 18 to 16 in hello and stay at 17 in notes: four leave
-  and three or four arrive.
+  saved. The concepts an author meets go from 18 to 15 in hello (seven leave, four arrive) and from
+  17 to 16 in notes (five leave, four arrive).
 - **Declared errors work end to end in the shim, but today's wire drops them.** MCP gets only the
   message, and the JSON API only `{ error: <message> }`. The ADR's OpenAPI `oneOf` and MCP
   `structuredContent` are built from the token and pass MCP's own schema. The runtime's two
   generators and the edge need the change.
-- **Seven things did not fit** (below). Three need the human: how a caller reaches an adapter,
-  where a command's title lives, and the codes and status of a refused input. The others are
-  reversible, and are proposed as amendments to the ADR in the same root pull request.
+- **Seven things did not fit** (below), and six smaller points. Four need the human: how a caller
+  reaches an adapter, where a command's title lives, the codes and status of a refused input, and
+  what a nested command's failure becomes. The others are reversible, and are proposed as
+  amendments to the ADR in the same root pull request.
 
 ## What was built
 
@@ -109,12 +110,12 @@ says nothing about them; they are plan A's presets.
 | | hello before | hello after | notes before | notes after |
 |---|---|---|---|---|
 | Source files | 7 | 3 | 6 | 5 |
-| Code lines | 294 | 253 (−14 %) | 412 | 390 (−5 %) |
-| of which `api.ts` | 61 | 77 | 47 | 59 |
+| Code lines | 294 | 259 (−12 %) | 412 | 390 (−5 %) |
+| of which `api.ts` | 61 | 82 | 47 | 59 |
 | Test files | 3 | 2 | 3 | 3 |
 | Sites a command is declared at: total (most for one command) | 11 (3) | 10 (2) | 17 (5) | 12 (2) |
 | A command's title written: total (most for one) | 6 (2) | 5 (1) | 11 (4) | 6 (1) |
-| Concepts an author meets (below) | 18 | 16 | 17 | 17 |
+| Concepts an author meets (below) | 18 | 15 | 17 | 16 |
 
 "Sites" are the token, the handler and each separate `menu(…)`. After the rewrite, every command
 has two: its token in `api.ts` and its one `command(…)`. Notes' `ShowNotes` goes from 5 sites and 4
@@ -127,6 +128,10 @@ defines NoteEditor.
 
 ### Concepts an author meets, by hand
 
+One concept per idea an author must learn; a command and what it runs against (`scope`, now
+`ctx`) count as one, on both sides. The script's "platform names used" (hello 35 → 32, notes
+33 → 33) counts names, not ideas, and is printed beside these.
+
 **Hello before (18):** the fragment definition; tokens with generic types; the kernel's JSON
 Schema subset; `command` and `scope`; `menu`; `viewType`; the A2UI builders; settings (`setting`,
 `settingsGroup`, `f.setting`); texts (`L10n` translator); the server half (`defineServer`,
@@ -136,22 +141,35 @@ Workflow class (`WorkflowEntrypoint`, `run(event, step)`, `this.env.server("gree
 refresh); the client half (`ClientRenderer.surface`); errors as thrown text, with the limits checked
 by hand.
 
-**Hello after (16):** the fragment definition; tokens with `input`, `output` and `errors`; a schema
+**Hello after (15):** the fragment definition; tokens with `input`, `output` and `errors`; a schema
 library (Valibot, and `toStandardJsonSchema` around each schema); `command` with `title` and
-`menu`; `ctx` (`get`, `t`, `runtime`, `workspace`); the adapter and its `f.server`; `viewType` with
+`menu`, and its `ctx` (`get`, `t`, `runtime`, `workspace`); the adapter and its `f.server`; `viewType` with
 `title`, `icon` and `on`; the A2UI builders; settings; the server part (`defineServer`, `kv`,
 `emit`); typed changes (`changeToken`, `changed`); the Workflow short form (`workflow(fn)`:
 `payload`, `step`, `server`, `job`); jobs; `Views.open`; declared errors (`fail`); and the explicit
 runtime (`f.asRuntime()`), which an author must know exists though hello never calls it.
 
-Gone: the kernel's subset and the hand checks, `menu` apart, `f.for`, the Workflow class and
-`bindings`, the client half, and the refresh by `Views.list`/`reload`. Arrived: the schema library,
-the adapter, typed changes and `fail`.
+Gone (7): the kernel's subset and the hand checks; `menu` apart; texts apart (now `ctx.t`);
+`f.for`; `bindings.workflows`; the client half; errors as thrown text. Replaced one for one:
+`f.server` by the adapter, the Workflow class by its short form, the refresh by `Views.list` and
+`reload` by `on`. Arrived (4): the schema library, typed changes, `fail`, `f.asRuntime()`.
+18 − 7 + 4 = 15.
 
-**Notes (17 before, 17 after).** Gone: the JSON Schema subset, `menu` apart, `provide` for its own
-adapter, the refresh by `Views.reload`, and the client half's `surface`. Arrived: the schema
-library, `adapter` with `ctx.get`, typed changes and `fail`. The rest stays: the extension point
-(`registry.match` of `NoteActions`), `Workbench.ask` and `notify`, the React component.
+**Notes before (17):** the fragment definition; tokens; the JSON Schema subset; `command` and
+`scope`; `menu`; `viewType`; the A2UI builders; settings; texts; the server half (`kv`);
+`f.server`; `provide` for its own adapter; the extension point (`registry.match` of
+`NoteActions`); `Workbench` (`ask`, `notify`); `Views` (`open`, `list`, `reload`); the client half
+(its component and the tab's `surface`); errors as thrown text.
+
+**Notes after (16):** the fragment definition; tokens with `input`, `output` and `errors`; the
+schema library; `command` with `menu`, and its `ctx`; the adapter and its `f.server`; `viewType`
+with `title`, `icon` and `on`; the A2UI builders; settings; the server part (`kv`, `emit`); typed
+changes; the extension point; `Workbench`; `Views.open`; the client half (its component only);
+`fail`; `f.asRuntime()`.
+
+Gone (5): the JSON Schema subset; `menu` apart; texts apart; `f.server` and `provide` merged into
+`adapter`; errors as thrown text. Arrived (4): the schema library, typed changes, `fail`,
+`f.asRuntime()`. 17 − 5 + 4 = 16.
 
 **(inference)** The count of concepts barely moves because the ADR trades implicit rules for
 explicit ones. "Refresh the view by hand" becomes "declare a change and emit it". "Check the
@@ -223,11 +241,14 @@ Smaller points:
     `output`. The shim does, and answers `internal` (logged) on a mismatch. It costs one more
     `validate` per call. *Amendment, reversible:* check it on every call; what an agent is promised
     is what it gets.
-11. **A nested command's failure passes through.** A command that runs another
-    (`ctx.runtime.run`) re-throws that command's declared error unchanged. The shim lets a
-    `CommandFailure` through, but a throw from a command in today's API becomes `internal` once it
-    crosses a migrated command. *Amendment, reversible:* the ADR says so, and the migration does a
-    command's callers after the command.
+11. **A nested command's failure.** A command A that runs another, B (`ctx.runtime.run`), gets
+    B's failure. The shim lets B's `CommandFailure` through unchanged, so A's caller can get a
+    code A doesn't declare (B's `not-found`, or `invalid-input` about arguments A built), which
+    fails A's own `422` schema. A throw from a command in today's API becomes `internal` once it
+    crosses a migrated command. *Needs the human* (it completes Q10's wire format): pass B's code
+    through only when A declares it with a compatible schema, and otherwise answer `internal`
+    (logged); or always pass it through and list nested codes in A's contract. The first keeps
+    point 10 as decided; the shim does the second today.
 12. **Typing friction.** `adapter<GreeterApi, typeof server>(Greeter, …)` needs both type
     arguments, since TypeScript can't infer one and take the other. A typed Workflow short form
     needs the server's methods declared before the server (`const methods = {…}`, then
