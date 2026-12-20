@@ -78,6 +78,7 @@ Decisions that span several of this subject's projects. Name each file `adr/YYYY
 
 One cited note per question, `research/<slug>.md`, linked from the ticket that asked it.
 
+- [runtime-loaded-fragments](research/runtime-loaded-fragments.md): Can fragments be built alone and loaded into a running host (Node, workerd facets, CellB, the page) without rebuilding the app?
 - [durable-job-steps](research/durable-job-steps.md): How do durable-execution engines run resumable steps on workerd, Node and a browser tab?
 - [flue-and-queues](research/flue-and-queues.md): How does Flue keep long agent sessions running, and can queues dispatch long jobs?
 - [workflow-engines-workerd-and-celld](research/workflow-engines-workerd-and-celld.md): How do workerd's and CellD's Workflows engines differ, and which platform hosts can offer Workflows?
