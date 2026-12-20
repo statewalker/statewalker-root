@@ -335,6 +335,21 @@ runtime wakes, it stands in for its instances lazily and reaches one only when i
 fragment may opt in to eager activation.
 _Avoid_: Fragment DO (the earlier model: one Durable Object per fragment), main DO, root object.
 
+**Fragment supervisor**: the generic Durable Object class (`FragmentDO`) every host deploys once; each
+of its objects is one fragment instance, which loads its fragment's server half from the archive
+store as one dynamic worker and runs it in a facet, and keeps the alarm, the envelope, access and
+the key registry itself (ADR generic-fragment-do-and-run-time-loaded-code). The app runtime's object
+is the runtime supervisor (`AppRuntimeDO`), loading the runtime halves the same way.
+_Avoid_: Fragment DO for an instance (an instance is an object of the supervisor class).
+
+**Code id**: the name under which a supervisor loads code: `<fragment id>@<server hash>` for a
+fragment instance, `runtime@<repository version>` for an app runtime. A new code id restarts the
+facet on the new code; its storage stays.
+
+**Repository version**: the set of archive hashes an app runtime has installed; installing,
+upgrading or removing a fragment makes a new one.
+_Avoid_: catalog version (the catalog is the host's list of available fragments).
+
 **Fragment host**: the multi-project runtime on a CellB host (browser or server) that loads the
 server halves of all enabled fragments side by side and wires them together; Cloudflare has none.
 _Avoid_: container, plugin host (Theia's, a different thing).

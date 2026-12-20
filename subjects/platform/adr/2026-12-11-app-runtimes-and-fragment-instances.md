@@ -190,3 +190,7 @@ Point 2 is extended by [keyed-fragment-instances](2026-12-19-keyed-fragment-inst
 fragment may also reach instances of itself named `<app runtime>/<fragment id>:<key>`, from its
 runtime half and its own instances only, kept in a key registry of its main instance that removal,
 export, import and move walk.
+
+## Amendment, 2026-12-20: fragment code loaded at run time
+
+Amended by [generic-fragment-do-and-run-time-loaded-code](2026-12-20-generic-fragment-do-and-run-time-loaded-code.md): point 2's "facets and the Worker Loader are not used for now" and point 8's exclusion of them are lifted; point 9's "one deployed Worker per fragment" on Cloudflare becomes one Worker per host. Fragment instances keep their names; their code is loaded at run time.

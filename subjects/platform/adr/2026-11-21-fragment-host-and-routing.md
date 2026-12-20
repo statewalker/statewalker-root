@@ -51,3 +51,7 @@ On Cloudflare, Dynamic Workers can't take DO namespaces.
   Class migrations on upgrade depend on [#182](https://github.com/statewalker/cellb.dev/issues/182).
 - **Cloudflare deploys** need an account token kept in the vault.
 - **Open:** the route table's format and where it lives remain open in [the route table ticket](https://github.com/statewalker/statewalker-root/issues/184).
+
+## Amendment, 2026-12-20: fragment code loaded at run time
+
+Amended by [generic-fragment-do-and-run-time-loaded-code](2026-12-20-generic-fragment-do-and-run-time-loaded-code.md): the rejection of Dynamic Workers is reversed: the supervisor passes `ctx.exports` stubs in place of namespaces, and each object runs its fragment's server half from a Worker Loader dynamic worker in a facet.

@@ -57,3 +57,7 @@ That makes a `wrangler.jsonc` project a server packaging that runs unchanged in 
   code's own `abortIsolate()` ends it), and celld caps a process at 256
   live Dynamic Workers (`subjects/platform/research/fragment-do-rpc.md`). CellB runs one project per runtime
   today, so loading and wiring several fragment projects is new work.
+
+## Amendment, 2026-12-20: fragment code loaded at run time
+
+Amended by [generic-fragment-do-and-run-time-loaded-code](2026-12-20-generic-fragment-do-and-run-time-loaded-code.md): points 2 and 3 are superseded: a server half is a module in a fragment archive, loaded at run time by a generic `FragmentDO`; one Worker per host replaces one Worker per fragment.
