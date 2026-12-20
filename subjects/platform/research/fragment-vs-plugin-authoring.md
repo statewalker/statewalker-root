@@ -40,6 +40,10 @@ are cited by its source keys; that note compares the *architectures*, this one c
   declaration per thing, kv from the runtime half) as the next kernel change, plan **C** (a manifest
   generated from the fragment) when third-party distribution starts, and **not** plan D (one place
   for all fragment code). Details and the pros and cons are in §5 and §6.
+- **Contracts and validators (§8, added 2026-12-20):** write `input`, `output` and `errors` with a
+  validation library, but ship only the JSON Schema it generates: the library is a build-time tool,
+  the kernel validates JSON Schema, so no fragment carries a library at run time. Valibot as the
+  documented default; zod, TypeBox and ArkType work too.
 
 ## 1. The reference feature
 
@@ -237,6 +241,147 @@ that make a fragment heavier to write than a plugin. Cost should be spent where 
 4. **Keep the four places, but make three of them optional.** A simple fragment should be
    `api.ts` + `index.ts` + commands + views, with a server half, a client half and a Workflow only
    when it needs them. That is the clearest single message for the site's "write a fragment" page.
+
+## 8. Contracts written with a validation library (added 2026-12-20)
+
+**Question** (Mikhail, 2026-12-20): write a command's input, output and errors with a validation
+library (zod, Valibot, TypeBox or another), and generate the JSON Schemas (types, limits,
+descriptions) and the content of `api.js` / `api.json` from those validators. Also: how can the
+library be loaded once, like a peer dependency, so that it is not bundled into and loaded with
+every fragment?
+
+**Spike:** `Greet`'s input (`name`, 1 to 100 characters), output (`message`, `count` ≥ 1) and one
+error (`name-length`, with `max`) written in each library, then each library's JSON Schema output,
+its validation error, the minified gzipped size of that code alone (esbuild, `--platform=neutral`),
+and a run in workerd 1.20261217.1 (`compatibilityDate` 2025-09-01) through `fetch`. Versions: zod 4.6.7,
+Valibot 1.6.0 with `@valibot/to-json-schema` 1.8.1, TypeBox (`typebox`) 1.4.10, ArkType 3.0.11,
+`@cfworker/json-schema` for comparison. Run on 2026-12-20; the files were scratch, not committed.
+
+### 8.1 What the kernel has today
+
+`packages/core.kernel/src/json-schema.ts` is a 49-line "PROTOTYPE" subset: `type`, `description`,
+`properties`, `required`, `additionalProperties: false`, `enum`, `items`. A command token declares
+only `input`; there is **no output schema and no error schema**. Errors are `throw new Error(text)`.
+So the OpenAPI document has untyped responses, MCP tools have no `outputSchema`, and hello checks
+lengths and ranges by hand (§4).
+
+### 8.2 The libraries, measured
+
+| | zod 4 (`zod`) | zod 4 (`zod/mini`) | Valibot 1 | TypeBox 1 | ArkType 3 |
+|---|---|---|---|---|---|
+| JSON Schema from the validator | `z.toJSONSchema(s)`; `io: "input" \| "output"`; targets 2020-12, 07, 04, OpenAPI 3.0 [zod-js] | same | `toJsonSchema(s)` from `@valibot/to-json-schema` (a separate package; default target draft-07, set `target`) | none needed: **a TypeBox schema is a JSON Schema object** | `t.toJsonSchema()`, targets 2020-12 and 07 [ark-22] |
+| Standard Schema (`~standard.validate`) | yes | yes | yes | no | yes |
+| Standard JSON Schema (`~standard.jsonSchema.input/output`) [std] | yes, built in | yes | through a wrapper, `toStandardJsonSchema(s)` [std-vs] | no [std-vs] | yes, built in [ark-22] |
+| `minLength`, `maximum`, `description` in the output | yes (adds `maximum: 2^53-1` to every `z.int()`) | yes | yes | yes, written directly | yes |
+| Size, the spike's code, gzipped | **92.6 KB** (the `z` namespace does not tree-shake) | **12.0 KB** | **5.1 KB** with JSON Schema output; **1.4 KB** validation only | **41.9 KB** with `Compile` | **129.4 KB** |
+| Runs in workerd (no `eval`) | yes | yes | yes | yes (its JIT falls back to dynamic checks in Workers [tbx]) | yes |
+| Gotchas seen | none | API differs from `zod` | two packages; draft-07 by default | not Standard JSON Schema; not Standard Schema | `.describe()` replaces the error message ("must be Who to greet") |
+| Accepted by the MCP TypeScript SDK v2 as a tool's `inputSchema`/`outputSchema` [mcp-sdk] | as is | as is | with the wrapper | — (plain JSON Schema through `fromJsonSchema`) | as is |
+
+For comparison, a standalone JSON Schema validator that runs in workerd, `@cfworker/json-schema`,
+is **6.5 KB** gzipped and checks every keyword these libraries emit.
+
+All four produce the same JSON Schema for `Greet` (same keywords, same limits, same descriptions);
+they differ in size, in how they attach descriptions and in how much they add.
+
+### 8.3 What a contract declares
+
+```ts
+// api.ts, written by the author (Valibot shown; any Standard JSON Schema library works)
+import * as v from "valibot";
+import { commandToken } from "@statewalker/core.kernel";
+
+export const ID = "org.statewalker.hello";
+const Name = v.pipe(v.string(), v.minLength(1), v.maxLength(100), v.description("Who to greet"));
+
+export const Greet = commandToken(`${ID}/greet`, {
+  expose: ["agent", "mcp"],
+  input: v.strictObject({ name: Name }),
+  output: v.object({ message: v.string(), count: v.pipe(v.number(), v.integer(), v.minValue(1)) }),
+  errors: {
+    "name-length": v.pipe(v.object({ max: v.number() }), v.description("The name is empty or too long")),
+  },
+});
+// Greet's argument and result types are inferred: no generic parameters to keep in step.
+```
+
+The handler throws a declared error with `fail(Greet, "name-length", { max: 100 })`; the runtime
+answers `{ error: { code, message, data } }` with `message` translated from the fragment's
+`error.name-length` text. From the same token:
+
+- **OpenAPI**: request body = input, `200` = output, `4xx` = `oneOf` the errors;
+- **MCP**: `inputSchema`, `outputSchema` with `structuredContent`, and an error result
+  (`isError`) that carries `{ code, data }`;
+- **agents**: the same schemas as tool definitions; the limits reach the model, so it stops sending
+  empty names;
+- **`api.json`** (plan C's manifest, the commands part): id, title, access, expose and the three
+  schemas, written by the build, never by hand.
+
+Refinements a library can run but JSON Schema can't say (`.refine()`, transforms, dates) stay out
+of contracts: what an agent or an HTTP client sees must be what is checked. Each library throws or
+falls back on them when it converts (zod `unrepresentable`, ArkType `fallback`), so the build
+fails early.
+
+### 8.4 Loading the library once, not once per fragment
+
+What other platforms do: a VS Code, Obsidian or Figma plugin bundles every library it uses, and
+only the host's own API module (`vscode`, `obsidian`) is provided; two extensions using zod carry
+two copies. OSGi (Eclipse) shares a library as a bundle that others import by package and version
+range. IntelliJ gives each plugin its own class loader, sharing only the platform's libraries.
+
+Where duplication can happen here:
+
+- **Fragments compiled into an app (today).** The app's build (Rolldown, `devkit.app-shell.node`)
+  makes one module graph per host, so a library that every fragment imports at the same version is
+  already in the bundle **once**. A `peerDependencies` range in each fragment's `package.json` keeps
+  pnpm from installing two versions. Nothing else is needed.
+- **Fragments loaded at run time** ([runtime-loaded-fragments](runtime-loaded-fragments.md), root
+  PR #957): each archive is built alone with every bare import external, resolved against the
+  host's **shared modules** (an import map in the page, named modules in a workerd Worker Loader,
+  a resolve hook on Node). A validation library can be one of them, or it can be needed only at
+  build time.
+
+Four ways, each keeping every function:
+
+| | How | Bytes per fragment at run time | Who picks the library | Cost |
+|---|---|---|---|---|
+| **S1. Peer dependency, bundled by the app** | `peerDependencies: { "valibot": "^1" }`; the app's build dedupes | 0 extra (one copy per app) | the platform (one library) | nothing; does not cover run-time loading |
+| **S2. Shared module of the host** | the host release ships the library as a shared module (import map, workerd module, Node hook); fragments keep it external and declare the range; the manifest lists it, and the host refuses an archive whose range it can't meet | 0 extra; one copy per isolate (runtime facet, page) | the platform, by host release | a library upgrade is a host release; a new library needs a page reload (the import map is fixed at load) |
+| **S3. Re-exported by the kernel** | `@statewalker/core.kernel/schema` re-exports the library's builders; the kernel is already shared | 0 extra | the kernel | the library's API becomes the kernel's API: its major versions are the kernel's breaking changes |
+| **S4. Build time only** | the library is a `devDependency`; the build evaluates `api.ts` and writes `api.json` and an `api.js` holding plain JSON Schema, plus `api.d.ts` with the inferred types; at run time the kernel checks JSON Schema with its own validator | **0** library bytes; the kernel's validator once (≈ 6.5 KB if it is `@cfworker/json-schema`, less if the kernel's own grows the needed keywords) | **each fragment**, any Standard JSON Schema library, or TypeBox, or plain JSON Schema | a build step that runs `api.ts`; tests run against the source (the kernel accepts a Standard JSON Schema object in tests and development, converting it once) |
+
+S4 also answers the first question best. The JSON Schema is the contract; the library is only how
+the author writes it. What runs is what agents, MCP and OpenAPI see, on every host, and a
+fragment's server half (its own isolate) carries no validator at all, since commands and adapters
+validate in the runtime.
+
+### 8.5 Recommendation
+
+1. **Contracts are JSON Schema at run time; libraries are an authoring tool (S4).** The kernel
+   takes a Standard JSON Schema object or plain JSON Schema for `input`, `output` and each entry of
+   `errors`; the build turns `api.ts` into plain JSON (`api.js`, `api.json`) and inferred types
+   (`api.d.ts`). The kernel's validator grows to the keywords the libraries emit (or takes
+   `@cfworker/json-schema`).
+2. **Document one library, allow any.** Valibot for the docs and the `create-fragment` skill (the
+   smallest, every keyword, Standard JSON Schema through its wrapper); zod 4 equally welcome (the
+   one agents write best, built-in Standard JSON Schema). TypeBox works with no conversion; ArkType
+   works but is the heaviest and its `.describe()` changes error messages.
+3. **Until S4's build step exists, S1:** pick Valibot, a `peerDependency` of the fragments that use
+   it, deduplicated by the app's build. Only S2 if run-time loading arrives before S4's build step.
+4. **Errors join the contract:** `errors` on the token, `fail(token, code, data)` in the handler,
+   translated by `error.<code>`, in OpenAPI and MCP.
+5. This is item "full JSON Schema limits" and item "what `api.ts` must export" of
+   [statewalker-root#960](https://github.com/statewalker/statewalker-root/issues/960); decide it
+   there.
+
+### Sources for §8
+
+- [zod-js] Zod, JSON Schema: https://zod.dev/json-schema (read 2026-12-20)
+- [std] Standard Schema and Standard JSON Schema: https://github.com/standard-schema/standard-schema
+- [std-vs] "Standard JSON Schema vs JSON Schema": https://dev.to/dzakh/standard-json-schema-vs-json-schema-54fc
+- [ark-22] Announcing ArkType 2.2: https://arktype.io/docs/blog/2.2
+- [tbx] TypeBox 1.4 README: https://cdn.jsdelivr.net/npm/typebox@1.4.7/readme.md
+- [mcp-sdk] MCP TypeScript SDK v2, schema libraries: https://ts.sdk.modelcontextprotocol.io/v2/advanced/schema-libraries
 
 ## Checks left open
 
