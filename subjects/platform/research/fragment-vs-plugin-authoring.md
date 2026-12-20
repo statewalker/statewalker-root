@@ -335,7 +335,7 @@ Where duplication can happen here:
   makes one module graph per host, so a library that every fragment imports at the same version is
   already in the bundle **once**. A `peerDependencies` range in each fragment's `package.json` keeps
   pnpm from installing two versions. Nothing else is needed.
-- **Fragments loaded at run time** ([runtime-loaded-fragments](runtime-loaded-fragments.md), root
+- **Fragments loaded at run time** (`runtime-loaded-fragments.md`, root
   PR #957): each archive is built alone with every bare import external, resolved against the
   host's **shared modules** (an import map in the page, named modules in a workerd Worker Loader,
   a resolve hook on Node). A validation library can be one of them, or it can be needed only at
