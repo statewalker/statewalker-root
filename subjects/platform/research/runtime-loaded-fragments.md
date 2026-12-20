@@ -144,6 +144,11 @@ that library, workerd and CellB through our own envelope. This was not prototype
    data stays. In the prototype each supervisor checks the store on every call. A real host would
    push invalidations, and run the lifecycle ADR's migrations before the new code serves.
 
+## Follow-up
+
+Each fragment in its own facet, with the runtime routing proxies and checking access: latency,
+access probes and parallelism are in [facet-per-fragment](facet-per-fragment.md).
+
 ## Limits and risks
 
 - **ESM has no unload on Node** (nor in a page). A new version is a new URL, and the old module
