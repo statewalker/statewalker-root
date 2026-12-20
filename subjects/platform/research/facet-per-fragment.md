@@ -148,6 +148,55 @@ once. A fragment that passes runs anywhere. The cost to the author is the discip
 of it is already true of today's adapters, because the kernel's own rule is that "a provider
 whose work is slow or remote returns an object with async methods" (`core.kernel adaptable.ts`).
 
+## Durable Object or facet, and how many dynamic workers (2026-12-20)
+
+A follow-up on Mikhail's questions.
+
+**What differs.** A facet has the same API as a Durable Object (SQLite, single-threaded), but:
+- it lives inside its parent and is stored with it ("part of the same overall Durable Object").
+  It shares the parent's machine, its 10 GB of SQLite storage (Workers Paid) and, presumably, its
+  soft limit of 1,000 requests a second;
+- it has no address of its own: only its parent reaches it;
+- it can't set alarms (workerd);
+- it is the only way for **dynamically loaded** code to have Durable Object storage: dynamic
+  code can't declare a Durable Object namespace of its own.
+
+A Durable Object is the unit of scale. Each object is a separate actor, with its own address,
+storage limit and alarms, placed anywhere. Facets add isolation and locality, not capacity.
+
+**So dynamic code still gets its own Durable Objects through generic supervisors.** A fragment
+instance, or a keyed instance (`<runtime>/<fragment>:<key>`, the keyed-instances ADR), is one
+object of the deployed, generic `FragmentDO` class. That object runs the fragment's loaded code in
+its facet: the supervisor prototype already resolves keyed names. Per-project and per-run
+workloads stay spread over as many objects as today.
+
+**Big project data** goes where it goes today: an index and metadata in the project's keyed
+instance (up to 10 GB each), and blobs in R2 or S3 (system.s3, the files backends). Neither
+depends on whether the code is in a facet.
+
+**How many dynamic workers:**
+
+| Host | Limit |
+| --- | --- |
+| Cloudflare | 10 distinct dynamic workers with requests in flight per Durable Object, and 4 per ordinary request ([limits](https://developers.cloudflare.com/dynamic-workers/platform/limits/), raised from 4 on 2026-08-28) |
+| workerd 1.20261210.1 | none seen: 200 distinct dynamic workers in flight from one object, and 200 facets, both passed |
+| CellB 0.29.0 | no count limit in `bindings/worker-loader.ts`; each code id is a worker thread with its own heap, plus up to 4 spare threads (`maxSpares`) |
+| celld | 256 live dynamic workers (the 2026-11-21 ADR) |
+
+Cloudflare's limit decides it: **a facet per fragment inside one runtime object can't scale past
+10 fragments busy at once.** One dynamic worker per object, holding all the fragments it needs,
+stays at one.
+
+**A loader per repository version works, and needn't evaluate everything.** One code id per
+repository version, with the vendor map and every fragment's archive, can be shared by every
+runtime on that version. In workerd a module of the map that nothing imports is never evaluated,
+and `import("./<fragment>.js")` inside the dynamic worker loads it on demand. The test ran with
+two modules, of which only the imported one ran. So a generated main can import only the
+fragments a runtime has installed. A repository update is a new code id: each supervisor moves
+over at its next call, as in the prototype. What it does cost is the code size of the whole map,
+sent and compiled per isolate. That was not measured past 646 KiB, and Cloudflare's size limit for
+dynamic workers was not found.
+
 ## Open questions
 
 - **Cloudflare:** the latency of a hop between facets, whether two facets' isolates run in
