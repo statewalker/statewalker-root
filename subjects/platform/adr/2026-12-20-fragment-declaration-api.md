@@ -1,6 +1,6 @@
 # The fragment declaration API: one declaration per thing, adapters as the only gateway, contracts as JSON Schema
 
-**Status**: accepted, 2026-12-20; amended the same day by the #961 prototype (below). Decided on the grilling
+**Status**: accepted, 2026-12-20; amended the same day by the #961 prototype and the human's answers to it (below). Decided on the grilling
 [statewalker-root#960](https://github.com/statewalker/statewalker-root/issues/960), on the map
 [#959](https://github.com/statewalker/statewalker-root/issues/959). Points 1–7 were answered by the
 human (round 1), and points 10 and 11 in round 2; point 7 was re-asked and kept. Points 8, 9, 12,
@@ -156,9 +156,11 @@ what a nested command's failure becomes) were put to the human on #961; their an
 The human accepted the four recommendations of #961 ("Accept recommendations"). These points are
 hard to undo after 0.1.0, and they land before it with points 1, 2, 3, 6, 10 and 11.
 
-- **Point 3, across fragments (finding 2):** commands, views and adapters reach adapters through
-  `ctx.get(Token)`, never `workspace.require(Token)`, and the kernel creates an adapter for the
-  call's caller (`create(handle, { caller })`). The caller then crosses fragments: another
+- **Point 3, across fragments (finding 2):** commands and views reach adapters, their own and other
+  fragments', through `ctx.get(Token)`, which replaces point 2's `f.get(Token)` and
+  `workspace.require(Token)`; fragments not migrated yet keep `workspace.require` and act as the
+  runtime until their migration. The kernel creates an adapter for the call's caller
+  (`create(handle, { caller })`). The caller then crosses fragments: another
   fragment's adapter, reached from a command, acts as that command's caller too.
 - **Point 10, a refused input (finding 7):** the runtime adds the code `invalid-input`, with
   `data.problems: [{ at, message }]`. Its message is `error.invalid-input`, each problem told by

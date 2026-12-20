@@ -32,7 +32,7 @@ what did not fit.
   message, and the JSON API only `{ error: <message> }`. The ADR's OpenAPI `oneOf` and MCP
   `structuredContent` are built from the token and pass MCP's own schema. The runtime's two
   generators and the edge need the change.
-- **Seven things did not fit** (below), and six smaller points. Four need the human: how a caller
+- **Seven things did not fit** (below), and six smaller points. Four were put to the human and accepted on 2026-12-20: how a caller
   reaches an adapter, where a command's title lives, the codes and status of a refused input, and
   what a nested command's failure becomes. The others are reversible, and are proposed as
   amendments to the ADR in the same root pull request.
@@ -245,7 +245,7 @@ Smaller points:
     B's failure. The shim lets B's `CommandFailure` through unchanged, so A's caller can get a
     code A doesn't declare (B's `not-found`, or `invalid-input` about arguments A built), which
     fails A's own `422` schema. A throw from a command in today's API becomes `internal` once it
-    crosses a migrated command. *Put to the human, accepted 2026-12-20* (it completes Q10's wire format): pass B's code
+    crosses a migrated command. *Put to the human, accepted 2026-12-20 (ADR, "The human's answers")* (it completes Q10's wire format): pass B's code
     through only when A declares it with a compatible schema, and otherwise answer `internal`
     (logged); or always pass it through and list nested codes in A's contract. The first keeps
     point 10 as decided; the shim does the second today.
