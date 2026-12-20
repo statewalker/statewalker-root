@@ -218,7 +218,7 @@ called again after each node loss (`results/cluster-*.txt`):
   runtime's adapters call them all from the runtime's one facet, so every FragmentDO starts on the
   runtime's node. With 60 fragments, that node held 653 MB and the others 250 MB. **A cluster
   therefore spreads many runtimes (and keyed instances called from outside), not one runtime's
-  fragments.** Spreading one runtime would need the supervisor to place a fragment's object on
+  fragments.** **(inference)** Only one runtime was tested. Spreading one runtime would need the supervisor to place a fragment's object on
   another node, which workerd's cluster does not offer.
 - **CellB clusters fail at the runtime's second code change.** After the repository upload (the
   runtime's second code id), `install` answered `No fragment or feature` for 60 s on CellB ×3 and
@@ -248,10 +248,13 @@ Filed as [cellb.dev#502](https://github.com/statewalker/cellb.dev/issues/502). I
   CellB's isolate entry (`node-entry.bundle.mjs`, 544 KB) costs about 17 MB before any loaded
   code. The browser host loads code in its own realm, so it never pays this.
 - **Measured fix: in-realm loading on Node.** With a local edit (`CELLB_IN_REALM=1` in
-  `patch-cellb-500.mjs`), CellB on Node passes the scenario, and the cost per code drops from
+  `patch-cellb-500.mjs`), CellB on Node passes the scenario (that run was not kept), and the cost per code drops from
   ~28–58 MB to **~6–10 MB**: 1,121 MB at 100 codes (`results/limits-cellb-in-realm.txt`). The
   costs: no isolation between codes, and CPU work of different codes runs serially (1,001 ms
   against 503 ms isolated).
+- **In-realm is not yet enough for a 500-fragment runtime.** At 500 codes it holds 3.8 GB, but
+  warm calls take 622 ms (p50) and new pairs start at 4/s. At code 751 the host stops answering
+  (180 s timeout, host up). Memory stops being the limit; the one thread becomes it.
 - **About 2 MB per open object, either way.** In-realm it is still 1.8–2.3 MB per pair, freed
   only after an idle minute. **(inference)** Each object's open SQLite connection and its page
   cache cause it.
@@ -273,6 +276,6 @@ Filed as [cellb.dev#502](https://github.com/statewalker/cellb.dev/issues/502). I
   - CellB sharing one isolate across code ids;
   - closing idle facets' databases.
 - One runtime of fewer than 500 fragments fits on workerd and in a tab. On CellB on Node it doesn't
-  fit, and a cluster doesn't help: one runtime's fragments all start on the runtime's node. A
+  fit, and a cluster doesn't help: one runtime's fragments all start on the runtime's node. **(inference)** A
   cluster spreads runtimes, not the fragments of one.
 - Re-test CellB once cellb.dev#500, #501 and #502 are fixed, without `patch-cellb-500.mjs`.
