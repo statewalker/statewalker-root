@@ -125,16 +125,34 @@ kept across code changes.
    when a release exceeds it. CellB on Node is supported for development and small app runtimes
    until it shares one isolate across code ids and closes idle facets' databases (cellb.dev).
 
-10. **Placement, rebalancing and failover come first** (the human, 2026-12-20). An instance's state
-    is already in the cluster's bucket and a clean stop hands it over, but today an object stays
-    on the node its first call entered, a killed node's objects fail until its 20 s lease runs out,
-    and callers learn it only from a failed call. Before the supervisors are built, the spec's
-    first ticket, [#978](https://github.com/statewalker/statewalker-root/issues/978), settles: a
-    placement function over the live nodes with draining moves when it changes; fast failure
-    detection that keeps fencing correct; telling the app runtime's links that an owner is gone
-    (lock-based notifications where a host has them, links registered weakly, re-resolution and
-    one retry for calls safe to retry); and every instance continued on another node with its
-    storage, alarm and key registry. Its design is added here as an amendment.
+10. **Placement, rebalancing and failover** (the human, 2026-12-20; designed and measured in
+    #978, [cluster-rebalancing-and-failover](../research/cluster-rebalancing-and-failover.md)).
+    - **Placement.** An object's target is a weighted rendezvous pick (SHA-256 of
+      `name \0 node`, score `-weight / ln u`) over the serving nodes of the bucket's node
+      records; the weight is the host's capacity from point 9. Calls are routed to the target.
+      A node that leads an object whose target is another node drains it: in-flight calls
+      finish, the object is released as on a clean stop, it is woken on its target, and the
+      calls that waited follow it. Every node sweeps its objects on each membership change.
+    - **Failure detection.** The bucket stays the only authority: a commit is acknowledged only
+      once its batch is in and the leader record names its session. A node whose process is
+      gone (its peer connection closed, confirmed by a refused reconnect) has its node record
+      fenced by a survivor, so its objects are claimed at once, not after its lease. A silent
+      node is fenced only by its lease. A node fences another only while its own record is live
+      and its own loop did not stall. Every node reads its own record at each lease renewal at
+      least, and drops its objects as soon as it finds the record fenced. That bounds how long
+      a wrongly fenced node may serve stale reads or repeat effects to one renewal interval.
+    - **Callers.** Each host gives its app runtimes owner events (`moved`, `down`); in a browser
+      also a Web Lock per node. The runtime's link layer keeps the adapters' links per instance
+      through weak references, invalidates them on those events, re-resolves, and retries a
+      call once only if it is a read or a write with a call id, which the instance stores with
+      its effect.
+    - **State.** An instance's databases (its supervisor's registry and alarm, its facet's
+      tables) and its alarm-index entry move with it; an alarm due while nobody owns the object
+      is fired by the survivor that adopted the entry.
+
+    Measured: every object on its target 1.3 s after a node joined and 2.3 s after a clean
+    leave; after a SIGKILL every object answered again in 0.5 s (16 s with the 20 s lease); no
+    acknowledged write lost and none applied twice under kills and paused-then-resumed nodes.
 
 11. **Order against the first publish.** This work does not block the 0.1.0 publish of spec
     [#947](https://github.com/statewalker/statewalker-root/issues/947). Removing the compiled-in
@@ -170,7 +188,13 @@ kept across code changes.
 - **Not yet measured:** Cloudflare itself (Dynamic Workers are in open beta; cold starts, the alarm
   restriction, limits), and the generic Workflow class on any host. The spec measures both before
   the compile-in path is removed.
-- **Placement:** point 10; until #978 lands, a cluster places an object on the node its first call
-  entered, and nothing rebalances it (`fragment-do-limits`, "A cluster over one RustFS bucket").
+- **Placement:** point 10. The work it needs is filed: statewalker/cellb.dev#503 (placement),
+  statewalker/cellb.dev#504 (drain one object), statewalker/cellb.dev#505 (fencing a dead node's
+  record), statewalker/cellb.dev#506 (stale route after a clean leave), statewalker/cellb.dev#507
+  (owner events, Web Locks), and root #988 (the runtime's link layer).
 - **The ADRs it amends** carry a line naming it, and the glossary has *fragment supervisor*,
   *code id* and *repository version*.
+
+## Amendment, 2026-12-20: point 10 designed
+
+Point 10's body is replaced by the design and measurements of #978 ([cluster-rebalancing-and-failover](../research/cluster-rebalancing-and-failover.md), root PR #989), applied at the human's request in this session ("Apply the amendment").
