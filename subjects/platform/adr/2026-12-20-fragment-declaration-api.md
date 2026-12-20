@@ -1,6 +1,6 @@
 # The fragment declaration API: one declaration per thing, adapters as the only gateway, contracts as JSON Schema
 
-**Status**: accepted, 2026-12-20; amended the same day by the #961 prototype (below). Decided on the grilling
+**Status**: accepted, 2026-12-20; amended the same day by the #961 prototype and the human's answers to it (below). Decided on the grilling
 [statewalker-root#960](https://github.com/statewalker/statewalker-root/issues/960), on the map
 [#959](https://github.com/statewalker/statewalker-root/issues/959). Points 1–7 were answered by the
 human (round 1), and points 10 and 11 in round 2; point 7 was re-asked and kept. Points 8, 9, 12,
@@ -129,7 +129,7 @@ rewritten behind a shim, statewalker/statewalker-platform#505; findings in
 decision. These reversible points were settled by the session under the human's standing
 instruction of 2026-12-20; the numbers are the findings'. Four findings (2, 7, 8 and 11: how a
 caller reaches an adapter, the refused input's code and status, where a command's title lives,
-what a nested command's failure becomes) wait on the human on #961 and are not amended here.
+what a nested command's failure becomes) were put to the human on #961; their answers follow.
 
 - **Point 1:** `menu` takes one item or a list. Each item's `title` defaults to the command's, and
   an item may give its own (a status bar's shorter text) (finding 1).
@@ -150,3 +150,25 @@ what a nested command's failure becomes) wait on the human on #961 and are not a
   `toStandardJsonSchema` and the 2020-12 target (finding 9).
 - **Texts:** commands and views get `ctx.t(key, english, params)`, the fragment's translator
   (finding 13).
+
+### The human's answers, 2026-12-20
+
+The human accepted the four recommendations of #961 ("Accept recommendations"). These points are
+hard to undo after 0.1.0, and they land before it with points 1, 2, 3, 6, 10 and 11.
+
+- **Point 3, across fragments (finding 2):** commands and views reach adapters, their own and other
+  fragments', through `ctx.get(Token)`, which replaces point 2's `f.get(Token)` and
+  `workspace.require(Token)`; fragments not migrated yet keep `workspace.require` and act as the
+  runtime until their migration. The kernel creates an adapter for the call's caller
+  (`create(handle, { caller })`). The caller then crosses fragments: another
+  fragment's adapter, reached from a command, acts as that command's caller too.
+- **Point 10, a refused input (finding 7):** the runtime adds the code `invalid-input`, with
+  `data.problems: [{ at, message }]`. Its message is `error.invalid-input`, each problem told by
+  its property's `description`, else by the validator. OpenAPI answers `400` for `invalid-input`,
+  `422` (`oneOf` the declared errors) for a declared error and `500` for `internal`.
+- **Points 1 and 11, the title (finding 8):** a command's `title` is on its token in `api.ts`, part
+  of its contract (`api.json`, agents' tool titles). `command(…)` may override it for the page.
+  Menus stay in the runtime half.
+- **Point 10, a nested failure (finding 11):** when command A runs command B and B fails with a
+  declared code, A's caller gets that code only if A declares it with a compatible schema.
+  Otherwise A's caller gets `internal`, and the log has B's error.
