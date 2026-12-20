@@ -189,7 +189,7 @@ code.
    runtime's adapter, so point 3's "caller by default" stops at the fragment's edge. Carrying it
    across needs the kernel to create an adapter for a caller (`registry` `create(handle, { caller
    })`), and fragments to reach adapters through `ctx.get` rather than `workspace.require`.
-   *Needs the human:* it is the shape every fragment compiles against.
+   *Put to the human, accepted 2026-12-20 (ADR, "The human's answers"):* it is the shape every fragment compiles against.
 3. **A view's `load` has no caller.** One view object serves every connection, so its `load` runs
    as the runtime by necessity, and only its actions have the connection's caller. *Amendment
    (point 3 says so), reversible.*
@@ -221,7 +221,7 @@ code.
    `error.invalid-input` ("Invalid arguments: {problems}"), each problem told by its property's
    `description` when it has one. Point 10 names only `internal` as a code the runtime adds. The
    prototype's OpenAPI uses `400` for `invalid-input`, `422` for the declared errors and `500` for
-   `internal`, where the ADR says "`4xx`". *Needs the human:* this is the wire format, hard to
+   `internal`, where the ADR says "`4xx`". *Put to the human, accepted 2026-12-20 (ADR, "The human's answers"):* this is the wire format, hard to
    change after 0.1.0 (it completes Q10).
 
 Smaller points:
@@ -229,7 +229,7 @@ Smaller points:
 8. **Where a command's title lives.** Point 1 puts it in `command(…)`, in the runtime half, but
    `api.json` (point 11, #963) and agents' tool titles want it in the contract. `build-api.ts` had
    to evaluate `index.ts` too, with a stub link, as `providedIds` does, to find the titles and
-   menus. *Needs the human:* the title on the token (with `command(…)` able to override it for the
+   menus. *Put to the human, accepted 2026-12-20 (ADR, "The human's answers"):* the title on the token (with `command(…)` able to override it for the
    page), or the build reading the declarations.
 9. **Valibot needs a wrapper per schema,** `toStandardJsonSchema` from a second package, and it
    defaults to draft-07 (the shim asks for 2020-12). Each `api.ts` imports it as `json` and wraps
@@ -245,7 +245,7 @@ Smaller points:
     B's failure. The shim lets B's `CommandFailure` through unchanged, so A's caller can get a
     code A doesn't declare (B's `not-found`, or `invalid-input` about arguments A built), which
     fails A's own `422` schema. A throw from a command in today's API becomes `internal` once it
-    crosses a migrated command. *Needs the human* (it completes Q10's wire format): pass B's code
+    crosses a migrated command. *Put to the human, accepted 2026-12-20* (it completes Q10's wire format): pass B's code
     through only when A declares it with a compatible schema, and otherwise answer `internal`
     (logged); or always pass it through and list nested codes in A's contract. The first keeps
     point 10 as decided; the shim does the second today.
