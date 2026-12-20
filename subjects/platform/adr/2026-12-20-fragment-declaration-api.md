@@ -1,6 +1,6 @@
 # The fragment declaration API: one declaration per thing, adapters as the only gateway, contracts as JSON Schema
 
-**Status**: accepted, 2026-12-20. Decided on the grilling
+**Status**: accepted, 2026-12-20; amended the same day by the #961 prototype (below). Decided on the grilling
 [statewalker-root#960](https://github.com/statewalker/statewalker-root/issues/960), on the map
 [#959](https://github.com/statewalker/statewalker-root/issues/959). Points 1–7 were answered by the
 human (round 1), and points 10 and 11 in round 2; point 7 was re-asked and kept. Points 8, 9, 12,
@@ -120,3 +120,34 @@ on that weight. In `org.statewalker.hello`:
 - About 35 fragments change mechanically; the kernel change is one ticket that blocks the rest.
 - The site's "write a fragment" page and the `create-fragment` / `add-*` skills are rewritten for
   this API in the same spec.
+
+## Amendment, 2026-12-20: what the prototype showed
+
+The prototype of [#961](https://github.com/statewalker/statewalker-root/issues/961) (hello and notes
+rewritten behind a shim, statewalker/statewalker-platform#505; findings in
+[fragment-declaration-api-prototype](../research/fragment-declaration-api-prototype.md)) held the
+decision. These reversible points were settled by the session under the human's standing
+instruction of 2026-12-20; the numbers are the findings'. Three findings (2, 7 and 8: how a caller
+reaches an adapter, the refused input's code and status, where a command's title lives) wait on
+the human on #961 and are not amended here.
+
+- **Point 1:** `menu` takes one item or a list. Each item's `title` defaults to the command's, and
+  an item may give its own (a status bar's shorter text) (finding 1).
+- **Point 2:** `adapter(Token, factory)` is the fragment's own gateway on the workspace. Adapters
+  on a handle (a mount, a resource, matched by MIME type) and extension points with many providers
+  stay `provide(Token, { level, … })` (finding 4).
+- **Point 3:** a view's `load` acts as the runtime, since one view object serves every connection.
+  Its actions act as the connection's caller (finding 3).
+- **Point 5:** the hub sends a view type's `title` and `icon` with its surface. The title is
+  translated as `views.<the view type's local name>` (finding 6).
+- **Points 9 and 10:** the runtime also checks a command's result against its `output`, and
+  answers `internal` (logged) when it does not fit. A command that runs another passes that
+  command's declared error through unchanged (findings 10 and 11).
+- **Point 12:** the server part may announce a change token itself (`ctx.emit(changed(Token,
+  payload))`), and the runtime half republishes it to the views that declare it. It still knows no
+  view (finding 5).
+- **S4 (point 7):** the build writes the types inferred from the schemas out in `api.d.ts`, so a
+  consumer needs no schema library for types. The docs show the Valibot wrapper
+  `toStandardJsonSchema` and the 2020-12 target (finding 9).
+- **Texts:** commands and views get `ctx.t(key, english, params)`, the fragment's translator
+  (finding 13).
