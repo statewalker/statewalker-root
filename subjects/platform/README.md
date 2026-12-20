@@ -81,6 +81,7 @@ Decisions that span several of this subject's projects. Name each file `adr/YYYY
 One cited note per question, `research/<slug>.md`, linked from the ticket that asked it.
 
 - [fragment-do-limits](research/fragment-do-limits.md): How many FragmentDO+facet pairs can workerd, CellB on Node and CellB in the browser start, and how does a cluster over one RustFS bucket spread them (#974)?
+- [cluster-rebalancing-and-failover](research/cluster-rebalancing-and-failover.md): How do fragment instances move to their placement targets when nodes join or leave, fail over faster than the node lease with fencing kept exact, tell the app runtime's links, and come back with their state (#978)?
 - [durable-job-steps](research/durable-job-steps.md): How do durable-execution engines run resumable steps on workerd, Node and a browser tab?
 - [flue-and-queues](research/flue-and-queues.md): How does Flue keep long agent sessions running, and can queues dispatch long jobs?
 - [workflow-engines-workerd-and-celld](research/workflow-engines-workerd-and-celld.md): How do workerd's and CellD's Workflows engines differ, and which platform hosts can offer Workflows?
