@@ -108,3 +108,7 @@ changed before the first publish costs nothing.
   `core.access`, `core.edge`, `ui.view.shadcn`, the sidecar package names) and the repository
   README's map follow the code.
 - #791 still waits on `@statewalker/fsm.process`'s first release (#669) before it can publish.
+
+## Amendment, 2026-12-20: fragment code loaded at run time
+
+Amended by [generic-fragment-do-and-run-time-loaded-code](2026-12-20-generic-fragment-do-and-run-time-loaded-code.md): "no archive until #842" no longer holds: the hosts load fragments from archives in a store (the minimum that ADR names); the full archive and its versions stay with #965 and #842. The first publish is not blocked (its point 11).
