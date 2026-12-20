@@ -18,7 +18,7 @@ It changes no fragment's source: the declaration API is decided apart, on
 [#960](https://github.com/statewalker/statewalker-root/issues/960). It settles the Cloudflare and
 Workflows parts of [#968](https://github.com/statewalker/statewalker-root/issues/968); the rest of
 #968 (an app's catalog as references, which fragments stay bundled, caching, offline installs) stays
-there.
+there. Point 10 amended 2026-12-20 with #978's design (below).
 
 ## Context
 
@@ -197,4 +197,6 @@ kept across code changes.
 
 ## Amendment, 2026-12-20: point 10 designed
 
-Point 10's body is replaced by the design and measurements of #978 ([cluster-rebalancing-and-failover](../research/cluster-rebalancing-and-failover.md), root PR #989), applied at the human's request in this session ("Apply the amendment").
+Point 10's body is replaced by the design and measurements of #978
+([cluster-rebalancing-and-failover](../research/cluster-rebalancing-and-failover.md), root PR
+#989), at the human's request ("Apply the amendment", recorded on #977; root PR #990).
