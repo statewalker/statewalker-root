@@ -38,7 +38,8 @@ on that weight. In `org.statewalker.hello`:
    be cloned). **Commands and views call only adapters**, never the server part. Plan B's `f.kv`
    is dropped.
 3. **The caller by default.** Inside a command or an adapter method, `f.server` acts as
-   `scope.caller`. Acting as the runtime is explicit: `f.asRuntime().server`.
+   `scope.caller`. Acting as the runtime is explicit: `f.asRuntime().server`. It lands even if the
+   rest waits: it fixes a class of access bugs.
 4. **Workflows only in the server part.** No `job()` in the runtime half. The server part declares
    its Workflows, starts them and is called back by them; a command starts one through an adapter
    method. A shorter function form may be offered in the server part.
@@ -71,9 +72,10 @@ on that weight. In `org.statewalker.hello`:
     code, so the build can evaluate it into `api.json` and `api.js`. The version comes from
     `package.json` alone and the build writes it into `api.json`.
 12. **Schemas only on command tokens.** Adapter tokens and change tokens (`changeToken<T>`, as in
-    #497) are TypeScript types only: adapters run in process and carry values that can't be cloned,
+    statewalker/statewalker-platform#497) are TypeScript types only: adapters run in process and carry values that can't be cloned,
     and changes go from an adapter to views in the same runtime. Only commands cross to agents, MCP
-    and HTTP. An adapter announces its changes, as `GreetingsChanged` does in #497. Adding a schema
+    and HTTP. An adapter announces its changes, as `GreetingsChanged` does in
+    statewalker/statewalker-platform#497. Adding a schema
     to a change later is additive.
 13. **Plan A starts now, apart from the kernel change.** Shared `tsconfig`, `tsdown` and `vitest`
     presets from the devkit; `viewType` with title and icon (point 5); full input limits through
@@ -84,8 +86,12 @@ on that weight. In `org.statewalker.hello`:
     mechanical migration of the fragments. Points 5, 9 and 13 are additive and land when ready. The
     S4 build step (`api.json`, `api.js`) lands with the manifest of
     [#963](https://github.com/statewalker/statewalker-root/issues/963), S1 meanwhile; `changeToken`
-    is additive and may follow 0.1.0. The spec orders the kernel change before #952 (making the set
-    public) and #953 (the fixture test), and says so on #947; #948–#951 don't collide.
+    is additive and may follow 0.1.0. Ordering against #947's tickets: #948 (`core.access` and
+    `core.edge` move into `core.app-runtime`) and #951 (each fragment's `./l10n` entry) land first,
+    because points 3 and 10 edit the code #948 moves and the migration edits the fragment packages
+    #951 changes; then the kernel change and the migration; then #952 (making the set public) and
+    #953 (the fixture test). #949 and #950 don't collide. The spec says so on #947 and on its own
+    issue.
 
 ## Considered options
 
