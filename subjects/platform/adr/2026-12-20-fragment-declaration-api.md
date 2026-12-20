@@ -1,0 +1,122 @@
+# The fragment declaration API: one declaration per thing, adapters as the only gateway, contracts as JSON Schema
+
+**Status**: accepted, 2026-12-20. Decided on the grilling
+[statewalker-root#960](https://github.com/statewalker/statewalker-root/issues/960), on the map
+[#959](https://github.com/statewalker/statewalker-root/issues/959). Points 1–7 were answered by the
+human (round 1), and points 10 and 11 in round 2; point 7 was re-asked and kept. Points 8, 9, 12,
+13 and 14 were decided by the session under the human's standing instruction to settle reversible
+decisions on their own (2026-12-20). Every answer is recorded on #960. It rests on `fragment-vs-plugin-authoring.md` (plans A–D and §8, root PR
+#956), `cross-fragment-calls.md` (root PR #958) and the typed change channel prototype
+(statewalker/statewalker-platform#497). It follows the shape the human fixed on 2026-12-20: a
+fragment's server part is a Durable Object; adapters are thin, mostly stateless typed gateways to
+it; views and commands use only adapters; Workflows belong to the server part. It keeps
+[generic-fragment-do-and-run-time-loaded-code](2026-12-20-generic-fragment-do-and-run-time-loaded-code.md)
+(where a server part runs is placement, not API).
+
+## Context
+
+Writing a fragment is heavier than writing a plugin for VS Code or Obsidian, though the platform's
+advantages (one command for every caller, access, durable state and jobs, every host) don't depend
+on that weight. In `org.statewalker.hello`:
+
+- a command is declared three times (token, handler, menu item) and its title twice;
+- an author who forgets `f.for(caller)` acts as the runtime;
+- a command token declares only `input`, so OpenAPI responses are untyped, MCP tools have no
+  `outputSchema`, and errors are bare `throw new Error(text)`;
+- the kernel's 49-line JSON Schema subset has no lengths or ranges, so hello checks them by hand;
+- a client half exists only to give a tab its title and icon.
+
+## Decision
+
+1. **One command declaration.** `command(Token, run, { title, menu: { menu, group, key, icon } })`
+   puts the handler, title, menu item, key and icon together. The token stays in `api.ts` as the
+   public contract.
+2. **An adapter is declared once.** `adapter(Token, (f) => impl)` in the runtime half, with its
+   interface token in `api.ts`. The same object serves the fragment's own commands and views
+   (`f.get(Token)`) and other fragments (through `requires`). Its methods are thin calls to
+   `f.server`, and it stays in process (60 % of today's cross-fragment calls carry values that can't
+   be cloned). **Commands and views call only adapters**, never the server part. Plan B's `f.kv`
+   is dropped.
+3. **The caller by default.** Inside a command or an adapter method, `f.server` acts as
+   `scope.caller`. Acting as the runtime is explicit: `f.asRuntime().server`. It lands even if the
+   rest waits: it fixes a class of access bugs.
+4. **Workflows only in the server part.** No `job()` in the runtime half. The server part declares
+   its Workflows, starts them and is called back by them; a command starts one through an adapter
+   method. A shorter function form may be offered in the server part.
+5. **`viewType` carries `title` and `icon`,** so a fragment whose views are all A2UI needs no client
+   half.
+6. **A command token declares `input`, `output` and `errors`** (`errors: { <code>: schema }`). Its
+   argument and result types are inferred from them; no generic parameters to keep in step.
+7. **Contracts are plain JSON Schema at run time; a validation library is an authoring tool.** The
+   kernel takes plain JSON Schema or a Standard JSON Schema object. The build turns `api.ts` into
+   plain JSON (`api.js`, `api.json`) and inferred types (`api.d.ts`), so no fragment loads a
+   validation library at run time (S4 of §8). Until that build step exists, the library is a peer
+   dependency, deduplicated by the app's build (S1).
+8. **Valibot in the docs, any Standard JSON Schema library allowed.** The docs, the
+   `create-fragment` skill and the examples use Valibot. zod 4 is named as a full alternative;
+   TypeBox and ArkType work. Refinements JSON Schema can't express (`.refine()`, transforms) fail
+   the build: what agents see is what is checked.
+9. **The kernel validates with `@cfworker/json-schema`** behind its own `validate(schema, value)`,
+   which retires the hand-written subset. Validation runs in the runtime, where commands and
+   adapters run; server parts carry no validator.
+10. **Declared errors.** A handler throws
+    `fail(Token, code, data)`. The runtime checks `data` against the error's schema and answers
+    `{ error: { code, message, data } }`, `message` translated from the fragment's l10n key
+    `error.<code>` with the schema's `description` as the default. OpenAPI shows the errors as `4xx`
+    `oneOf` the error schemas; MCP as an `isError` result with `structuredContent` `{ code, data }`;
+    agents the same. An undeclared throw becomes `internal`: a generic message to the caller, the
+    details logged.
+11. **What `api.ts` exports.** `ID`, every token
+    (commands, adapters, changes, view types) with its types, and the public constants. It imports
+    only the kernel's declaration API and, at build time, the schema library, never implementation
+    code, so the build can evaluate it into `api.json` and `api.js`. The version comes from
+    `package.json` alone and the build writes it into `api.json`.
+12. **Schemas only on command tokens.** Adapter tokens and change tokens (`changeToken<T>`, as in
+    statewalker/statewalker-platform#497) are TypeScript types only: adapters run in process and carry values that can't be cloned,
+    and changes go from an adapter to views in the same runtime. Only commands cross to agents, MCP
+    and HTTP. An adapter announces its changes, as `GreetingsChanged` does in
+    statewalker/statewalker-platform#497. Adding a schema
+    to a change later is additive.
+13. **Plan A starts now, apart from the kernel change.** Shared `tsconfig`, `tsdown` and `vitest`
+    presets from the devkit; `viewType` with title and icon (point 5); full input limits through
+    the new validator (point 9). The `./l10n` entry is already
+    [#951](https://github.com/statewalker/statewalker-root/issues/951).
+14. **What lands before the 0.1.0 publish** ([#947](https://github.com/statewalker/statewalker-root/issues/947)).
+    Everything an outside fragment compiles against: points 1, 2, 3, 6, 10 and 11, then the
+    mechanical migration of the fragments. Points 5, 9 and 13 are additive and land when ready. The
+    S4 build step (`api.json`, `api.js`) lands with the manifest of
+    [#963](https://github.com/statewalker/statewalker-root/issues/963), S1 meanwhile; `changeToken`
+    is additive and may follow 0.1.0. Ordering against #947's tickets: #948 (`core.access` and
+    `core.edge` move into `core.app-runtime`) and #951 (each fragment's `./l10n` entry) land first,
+    because points 3 and 10 edit the code #948 moves and the migration edits the fragment packages
+    #951 changes; then the kernel change and the migration; then #952 (making the set public) and
+    #953 (the fixture test). #949 and #950 don't collide. The spec says so on #947 and on its own
+    issue.
+
+## Considered options
+
+- **Plan B's `f.kv`** (state from the runtime half without a server part). Rejected: it hides an
+  RPC behind what looks local, and it breaks the rule that commands and views reach state only
+  through adapters.
+- **`job()` beside the command** (plan B). Rejected: Workflows belong to the server part.
+- **Plan D, all of a fragment's code in its instance.** Stays rejected: every adapter call between
+  fragments would become RPC and wake an instance.
+- **A validation library shared at run time** (S2 a host module, S3 re-exported by the kernel).
+  Rejected: S2 makes a library upgrade a host release and needs a page reload for a new library; S3
+  makes the library's major versions the kernel's breaking changes. Both load a library S4 doesn't
+  need. Re-asked by the human on 2026-12-20 ("could the library be part of the runtime?") and kept
+  as S4. S2 would be cheap under the generic-FragmentDO ADR: one copy per app runtime, since every
+  trusted runtime half shares one dynamic worker. It would save only the build step that runs
+  `api.ts`, and the manifest of #963 needs that step anyway. Valibot may still be offered as a
+  shared module later, for fragments' own internal checks, if many fragments bundle it.
+- **Growing the kernel's own JSON Schema subset.** Rejected: `@cfworker/json-schema` already checks
+  every keyword the libraries emit, at 6.5 KB, in workerd; the kernel's `validate` keeps it
+  swappable.
+- **Schemas on adapters.** Rejected: adapters carry values JSON Schema can't describe, and nothing
+  outside the runtime calls them.
+
+## Consequences
+
+- About 35 fragments change mechanically; the kernel change is one ticket that blocks the rest.
+- The site's "write a fragment" page and the `create-fragment` / `add-*` skills are rewritten for
+  this API in the same spec.

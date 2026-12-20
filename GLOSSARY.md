@@ -366,6 +366,15 @@ _Avoid_: registry, placement map.
 representation behind bus calls, agent tools, HTTP endpoints and MCP.
 _Avoid_: action, endpoint, tool (each is one exposure of a command).
 
+**Declared error**: an error a command lists in its contract, by code and with a schema for its
+data; callers see its code, its data and a translated message. Any other failure reaches callers
+as `internal`.
+_Avoid_: exception, error type.
+
+**Change token**: a typed key under which an adapter announces that something it serves changed,
+for views and other adapters in the same runtime to follow.
+_Avoid_: event (the server part's own events), signal.
+
 **Exposure**: one way a command is offered beyond the internal bus: to agents as a tool, over HTTP,
 through MCP, or to the task queue; each is chosen per command.
 _Avoid_: export, publish.
