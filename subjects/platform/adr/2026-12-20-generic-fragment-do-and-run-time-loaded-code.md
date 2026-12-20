@@ -52,8 +52,8 @@ object that loads one more for the core and the runtime halves. Measured on 2026
 - the cost is per distinct **code**, not per object: workerd holds 10,000 objects of one code in
   under 1 GB but aborts on the V8 heap at 751–850 distinct codes, about 6 MB each, because every
   dynamic worker evaluates its own copy of the 646 KiB shared-modules map;
-- a warm call through the supervisor took 11 ms on workerd, 19 ms on CellB on Node, 24 ms in the
-  browser; a new pair of known code 8–30 ms, of new code 39–286 ms.
+- a warm call through the supervisor took 11 ms on workerd, 24 ms on CellB on Node and 24 ms in
+  the browser; a new pair of known code 10–30 ms, of new code 41–286 ms.
 
 The 2026-11-21 rejection ("Dynamic Workers can't take DO namespaces") no longer holds: the
 supervisor passes `ctx.exports` stubs in their place, and facets give each object its own SQLite,
@@ -63,7 +63,8 @@ kept across code changes.
 
 1. **One Worker per host, deployed once, the same on every host.** It holds the edge, the profile
    object, two supervisor classes (`AppRuntimeDO` and `FragmentDO`), the archive store and one
-   generic Workflow class (point 6), and **no fragment code**. Nothing in a host's configuration
+   generic Workflow class (point 6), and **no fragment code** except the host-release fragments
+   of point 7 (today `system.agents`). Nothing in a host's configuration
    depends on which fragments are installed. On Cloudflare this one Worker replaces the per-fragment
    Workers and their service bindings.
 2. **`FragmentDO`, the fragment supervisor.** Objects keep today's names,
@@ -151,7 +152,10 @@ kept across code changes.
   the bottleneck the app-runtimes and keyed-instances ADRs removed. One object per instance keeps
   their isolation and spread across a cluster. It stays allowed as a placement (point 2).
 - **One dynamic worker per fragment that bundles its own copy of the shared modules.** Rejected:
-  the measured per-code cost (about 6 MB on workerd, 28 MB on CellB on Node) is mostly that copy.
+  on workerd the measured per-code cost (about 6 MB) is mostly that copy. On CellB on Node the cost
+  (about 28 MB) is the worker thread per code id (about 17 MB before any loaded code), which a
+  smaller map doesn't change: that needs one isolate shared by many code ids (cellb.dev#502,
+  point 9).
 - **A Node resolve hook instead of the Worker Loader on CellB.** Not chosen: it would make CellB a
   second model, and ESM can't be unloaded on Node, so every upgrade would leak the old module.
 
@@ -162,7 +166,7 @@ kept across code changes.
 - **The platform deletes** the per-fragment Worker generation, the catalog-generated workerd
   configuration, the two-way service bindings and the staged first deployment.
 - **Blocked on CellB:** cellb.dev#500 and #501 for any CellB host; one isolate per many code ids and
-  idle database closing for CellB on Node at scale (filed in cellb.dev by the #974 session).
+  idle database closing for CellB on Node at scale ([cellb.dev#502](https://github.com/statewalker/cellb.dev/issues/502)).
 - **Not yet measured:** Cloudflare itself (Dynamic Workers are in open beta; cold starts, the alarm
   restriction, limits), and the generic Workflow class on any host. The spec measures both before
   the compile-in path is removed.
