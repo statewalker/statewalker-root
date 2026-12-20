@@ -98,7 +98,11 @@ on that weight. In `org.statewalker.hello`:
 - **A validation library shared at run time** (S2 a host module, S3 re-exported by the kernel).
   Rejected: S2 makes a library upgrade a host release and needs a page reload for a new library; S3
   makes the library's major versions the kernel's breaking changes. Both load a library S4 doesn't
-  need.
+  need. Re-asked by the human on 2026-12-20 ("could the library be part of the runtime?") and kept
+  as S4. S2 would be cheap under the generic-FragmentDO ADR: one copy per app runtime, since every
+  trusted runtime half shares one dynamic worker. It would save only the build step that runs
+  `api.ts`, and the manifest of #963 needs that step anyway. Valibot may still be offered as a
+  shared module later, for fragments' own internal checks, if many fragments bundle it.
 - **Growing the kernel's own JSON Schema subset.** Rejected: `@cfworker/json-schema` already checks
   every keyword the libraries emit, at 6.5 KB, in workerd; the kernel's `validate` keeps it
   swappable.
