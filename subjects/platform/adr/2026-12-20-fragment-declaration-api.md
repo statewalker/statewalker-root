@@ -1,11 +1,11 @@
 # The fragment declaration API: one declaration per thing, adapters as the only gateway, contracts as JSON Schema
 
-**Status**: proposed, 2026-12-20. Decided on the grilling
+**Status**: accepted, 2026-12-20. Decided on the grilling
 [statewalker-root#960](https://github.com/statewalker/statewalker-root/issues/960), on the map
 [#959](https://github.com/statewalker/statewalker-root/issues/959). Points 1–7 were answered by the
-human (round 1). Points 8, 9, 12, 13 and 14 were decided by the session under the human's standing
-instruction to settle reversible decisions on their own (2026-12-20). Points 10 and 11 wait for the
-human (recorded on #960). It rests on `fragment-vs-plugin-authoring.md` (plans A–D and §8, root PR
+human (round 1), and points 10 and 11 in round 2; point 7 was re-asked and kept. Points 8, 9, 12,
+13 and 14 were decided by the session under the human's standing instruction to settle reversible
+decisions on their own (2026-12-20). Every answer is recorded on #960. It rests on `fragment-vs-plugin-authoring.md` (plans A–D and §8, root PR
 #956), `cross-fragment-calls.md` (root PR #958) and the typed change channel prototype
 (statewalker/statewalker-platform#497). It follows the shape the human fixed on 2026-12-20: a
 fragment's server part is a Durable Object; adapters are thin, mostly stateless typed gateways to
@@ -58,14 +58,14 @@ on that weight. In `org.statewalker.hello`:
 9. **The kernel validates with `@cfworker/json-schema`** behind its own `validate(schema, value)`,
    which retires the hand-written subset. Validation runs in the runtime, where commands and
    adapters run; server parts carry no validator.
-10. **Declared errors** *(waiting for the human, #960 Q10; recommended)*. A handler throws
+10. **Declared errors.** A handler throws
     `fail(Token, code, data)`. The runtime checks `data` against the error's schema and answers
     `{ error: { code, message, data } }`, `message` translated from the fragment's l10n key
     `error.<code>` with the schema's `description` as the default. OpenAPI shows the errors as `4xx`
     `oneOf` the error schemas; MCP as an `isError` result with `structuredContent` `{ code, data }`;
     agents the same. An undeclared throw becomes `internal`: a generic message to the caller, the
     details logged.
-11. **What `api.ts` exports** *(waiting for the human, #960 Q11; recommended)*. `ID`, every token
+11. **What `api.ts` exports.** `ID`, every token
     (commands, adapters, changes, view types) with its types, and the public constants. It imports
     only the kernel's declaration API and, at build time, the schema library, never implementation
     code, so the build can evaluate it into `api.json` and `api.js`. The version comes from
@@ -112,6 +112,5 @@ on that weight. In `org.statewalker.hello`:
 ## Consequences
 
 - About 35 fragments change mechanically; the kernel change is one ticket that blocks the rest.
-- `GLOSSARY.md` gains *declared error* and *change token*.
 - The site's "write a fragment" page and the `create-fragment` / `add-*` skills are rewritten for
   this API in the same spec.
