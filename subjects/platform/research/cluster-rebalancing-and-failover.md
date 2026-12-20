@@ -182,7 +182,12 @@ After the fix, eleven zombies (3 + 8 rounds) fenced no peer.
 **Caveat (inference):** a FIN also comes from a peer that closes the stream deliberately, or from
 a proxy in between. The trigger must be a direct node-to-node connection, and a production
 version should confirm the close with one refused reconnect (`ECONNREFUSED`) before fencing. A
-wrong guess costs a move, never a write.
+wrong guess never costs an acknowledged write. It does cost a move, and something more until the
+fenced node notices: it may serve stale reads, and an alarm or outbound effect may run twice.
+That window must be bounded. The prototype's node reads its own record at least once a second
+and exits when the record is fenced. workerd fences at its next renewal, at most 3 s later. CellB
+fences only at `validUntil`, up to about 16 s with a 20 s lease, until cellb.dev#505 makes a
+replaced record `LeaseLost` at each renewal.
 
 ## 3. Lock-based "host down" notifications
 
@@ -257,8 +262,8 @@ outside the host stores a stub. The registry is the host's.
 |---|---|---|---|---|
 | join + leave under load | 120 | 1,051 | 0 | 0 |
 | SIGKILL × 3 policies | 60 each | 746 / 414 / 274 | 0 | 0 |
-| 3 SIGKILL + 3 zombies (SIGSTOP 4 s, SIGCONT) | 40 | 2,554 (+1 acknowledged by a zombie after it resumed) | 0 | 0 |
-| 8 SIGKILL + 8 zombies | 40 | 5,821 (+7 acknowledged by zombies after they resumed) | 0 | 0 |
+| 3 SIGKILL + 3 zombies (SIGSTOP 4 s, SIGCONT) | 40 | 2,554 (1 of them acknowledged by a zombie after it resumed) | 0 | 0 |
+| 8 SIGKILL + 8 zombies | 40 | 5,821 (7 of them acknowledged by zombies after they resumed) | 0 | 0 |
 
 ## Per host
 
@@ -287,7 +292,7 @@ outside the host stores a stub. The registry is the host's.
 5. [cellb.dev#507](https://github.com/statewalker/cellb.dev/issues/507): owner events for the host's runtime: `moved` (an object released, its new target) and `down`
    (a node fenced or gone), plus a Web Lock per node for tab nodes.
 
-**workerd** (upstream Cloudflare; noted, not filed): its lease timing is a compile-time
+**workerd** (upstream Cloudflare; noted here, not filed: this session was asked to note the workerd work, and filing it on Cloudflare's tracker is the human's call): its lease timing is a compile-time
 `Timing::DEFAULT`; it has no per-object hand-off outside shutdown and no placement hook for
 claims; it treats no connection drop as a signal. **(inference)** Until those change, a mixed
 cluster gets fast failover from the CellB nodes fencing a dead workerd node's record, which
@@ -316,7 +321,9 @@ To replace the body of point 10 in
 >       gone (its peer connection closed, confirmed by a refused reconnect) has its node record
 >       fenced by a survivor, so its objects are claimed at once, not after its lease. A silent
 >       node is fenced only by its lease. A node fences another only while its own record is live
->       and its own loop did not stall; a node that finds its own record fenced drops its objects.
+>       and its own loop did not stall. Every node reads its own record at each lease renewal at
+>       least, and drops its objects as soon as it finds the record fenced. That bounds how long
+>       a wrongly fenced node may serve stale reads or repeat effects to one renewal interval.
 >     - **Callers.** Each host gives its app runtimes owner events (`moved`, `down`); in a browser
 >       also a Web Lock per node. The runtime's link layer keeps the adapters' links per instance
 >       through weak references, invalidates them on those events, re-resolves, and retries a
