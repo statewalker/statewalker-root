@@ -12,8 +12,10 @@ Research for [statewalker-root#1015](https://github.com/statewalker/statewalker-
   - [05 classes and decorators](05-classes-decorators.md);
 - [06 the comparison](06-comparison.md), which rejected each alternative as a whole, kept six
   ideas they share, and set the prototype's hypotheses H1–H11;
-- the prototypes on statewalker-platform's branches `proto/p1-kernel`, `proto/p2-emit` and
-  `proto/p3-keyed` (§5).
+- the prototypes P1–P3 (§5), merged on statewalker-platform's branch
+  [`claude/gracious-bohr-rn79a2`](https://github.com/statewalker/statewalker-platform/tree/claude/gracious-bohr-rn79a2)
+  (findings in `PROTOTYPE-FINDINGS*.md` at its root): build, kernel (127 tests), hello (18) and
+  fsm-process (398) pass together.
 
 It proposes amendments to the ADR
 [fragment-declaration-api](../../adr/2026-12-20-fragment-declaration-api.md) and changes to spec
@@ -36,14 +38,16 @@ concepts. Six changes make it smaller and make it fit the generic FragmentDO and
    against the adapter's interface, and the names are checked against the interface too.
 4. **Halves built alone.** The runtime half imports the server part with `import type` only. The
    server part is its own package entry (`./server`), and the host or test harness pairs the two
-   (`withServer`). This fixes a defect: today hello imports its server as a value, so the halves
+   (`withServer`, `fragmentPackage(dir)` in tests). This fixes a defect: today hello imports its server as a value, so the halves
    can't be built alone as the loading ADR (point 5) requires.
 5. **Contributions as data.** `contributes` is an array, not a function of a link. Settings are
    declared inline. Handlers reach settings through `ctx.setting(key)`. A build, a catalog or the
    docs generator reads every declaration with `declaredContributions` and no fake link.
 6. **One version source.** `defineFragment` takes no `version`; it comes from `package.json`.
 
-Hello goes from 350 lines to about 290, a cut of 15–20 %. The structural gains matter more:
+**Size barely changes.** The prototype measured hello at 340 lines against 350 (254 against 270
+without comments and blank lines; 327 once #1007 removes `client.ts`). The comparison's estimate of
+285–300 was wrong. What the six changes buy is structural:
 
 - halves built alone, so they can be archived and loaded at run time;
 - a manifest read from data, as #963 needs;
@@ -206,7 +210,10 @@ export default defineFragment<typeof server>({
 ```
 
 `package.json` gains a `./server` entry. The app's catalog pairs the halves with
-`withServer(hello, helloServer)` until the host loads them from the archive by entry.
+`withServer(hello, helloServer, { version })` until the host loads them from the archive by entry;
+tests use `fragmentPackage(dir)` (core.host.node/testing), which pairs a package's `.` and
+`./server` entries and reads its version. `settings` inline is the design; the prototype kept
+today's `setting(...)` contributions (not ported).
 
 **What does not shrink.** Service fragments (system.files, markdown, the build family) keep
 `provide(Token, { level, mime, create })`: 60 % of cross-fragment calls carry values that can't be
@@ -217,7 +224,44 @@ and a declared link argument to `create(handle, f)`, but not much size.
 
 ### P1: the kernel and hello (`proto/p1-kernel`)
 
-<!-- P1 results: filled in from PROTOTYPE-FINDINGS.md of proto/p1-kernel -->
+Commits `503abda` (kernel), `a630cac` (hello, hosts' test helper, module-docs, template and
+site catalogs), `1741cdc` (notes, `PROTOTYPE-FINDINGS.md`). The whole workspace builds,
+`pnpm run typecheck` passes, and `pnpm -r run test` passes (56 suites, 1,868 tests), with
+`test:repo` (323) and the site (10). `apps/template` runs on Node and workerd, Workflows included.
+`pnpm run docs` leaves every README current.
+
+| H | Result | Evidence |
+|---|---|---|
+| H1 local keys | pass | hello's tokens equal a fixture taken before the port, byte for byte (`tests/fixtures/api-before.json`); no `${ID}/` left |
+| H2 `./valibot` | pass | same JSON Schema; refinements still throw; `ArgsOf`/`ResultOf`/`ErrorsOf` unchanged (type test). A record means strict, so an open object stays `v.object` |
+| H3 `forward()` | pass | frozen, no `then`; an unlisted name throws before any call; a missing or extra name fails `tsc`; the kernel's `remote()` Proxy now ignores `then` too |
+| H4 `ServerOf<Api>` | pass | a retyped `greet` (TS2322) or a removed `greetingJob` (TS1360) fails `tsc`; `api.ts` imports nothing from `server.ts` |
+| H5 halves alone | pass | `index.ts` imports no server; new `./server` entry; built `dist/index.js` holds no server code (it imported `./server.js` before) |
+| H6 contributions as data | pass | array `contributes`, read by `declaredContributions` with no link; module-docs reads it, the README's generated part is unchanged |
+| H8 one version | pass | no `version` in hello's source; `Fragment.version` optional; the version from `package.json` |
+| H10 size | **fail** | 350 → 340 (api 125 → 122, index 147 → 136, server 65 → 69, client 13); 270 → 254 without comments and blanks |
+
+What the prototype found:
+
+- **P1-1, `ctx.setting(key)` is untyped.** `f.setting` was checked against the `Settings` type
+  (U46). Settings declared inline (not ported) would give `ctx.setting` its keys and types back:
+  it is the step that restores U46, so it is required, not optional.
+- **P1-2, every consumer must pair the halves.** The template's catalog, the site's composition
+  model (`site.json` aliases, `tsconfig` paths) and hello's README changed. A runtime half used
+  alone has no server and fails at its first server call. Across 36 fragments the pairing belongs
+  to the loader or the build (from the package's entries), not to hand-written catalogs: the
+  migration adds it to step 2.
+- **P1-3, three imports per fragment in a catalog** (runtime half, server, `package.json`) until
+  the build writes the version into the runtime half's metadata.
+- **P1-4, fragment tests resolve workspace packages from `dist/`**: their vitest configs lack
+  `ssr.resolve.conditions`, so a kernel change needs `pnpm build` first. It predates the prototype.
+- **P1-5, three repository rules needed exceptions** (`tests/apps.test.ts`,
+  `tests/architecture.test.ts`, the kernel's `boundaries.test.ts`), to be made permanent rules in
+  step 4.
+- **Not ported:** a link argument for `provide`'s `create` (system.files needs it, U25/U29) and
+  settings inline.
+
+No use case contradicts the proposal.
 
 ### P2: declaration emit and side effects (`proto/p2-emit`, commit `c7c5ee6`)
 
@@ -286,13 +330,21 @@ and a declared link argument to `create(handle, f)`, but not much size.
 - **Mechanical where possible.** Each step's change can be checked by a test or a script, not by
   reading.
 
+### If size is the goal
+
+The tightened API does not make hello much smaller. The two designs that do (01 at ~160–175 lines,
+04 at ~180) move handlers into the server part or views into data, which reverses the ADR's point 2
+(commands and views call only adapters, in the runtime) and the human's #960 decision. Their
+saving is real, but it is a decision to reopen, not a migration: it would need its own grilling.
+This document keeps the accepted seams.
+
 ### Steps
 
 | Step | What | Where | Ticket | Checked by |
 |---|---|---|---|---|
 | 0 | The human accepts the ADR amendment (§7) | root | #1015 | — |
-| 1 | **Kernel expand**: `declare`, `./valibot`, `forward`, `ServerOf`, array `contributes`, `declaredContributions`, `withServer`, `ctx.setting`, inline settings, no `version`; `remote()` answers no `then` | core.kernel | a new kernel ticket under #1003, from `proto/p1-kernel` | kernel unit and type tests (P1); every fragment builds and passes unchanged |
-| 2 | **Hosts pair halves by entry**: the catalog, `testApplication` and each host read `./server` and pair it with the runtime half; the docs generator reads `declaredContributions` with no fake link | core.app-runtime, core.host.*, `scripts/module-docs.ts` | same ticket, or one beside it | the app tests of hello and notes on Node and workerd; `pnpm run docs` output unchanged for unmigrated fragments |
+| 1 | **Kernel expand**: `declare`, `./valibot`, `forward`, `ServerOf`, array `contributes`, `declaredContributions`, `withServer`, `ctx.setting` typed by inline settings (P1-1), a link argument to `provide`'s `create`, no `version`; `remote()` answers no `then` | core.kernel | a new kernel ticket under #1003, from `proto/p1-kernel` | kernel unit and type tests (P1); every fragment builds and passes unchanged |
+| 2 | **Hosts pair halves by entry**: the loader or build pairs `./server` with the runtime half and writes the version (P1-2, P1-3), so catalogs import one module per fragment; `fragmentPackage(dir)` in tests; vitest configs resolve `source` (P1-4); the docs generator reads `declaredContributions` with no fake link | core.app-runtime, core.host.*, `scripts/module-docs.ts` | same ticket, or one beside it | the app tests of hello and notes on Node and workerd; `pnpm run docs` output unchanged for unmigrated fragments |
 | 3 | **Re-port hello** onto the tightened API (P1's port), and make it the template | fragments/org.statewalker.hello, apps/template | same ticket | hello's 16 tests; built `index.js` holds no server code; `api.d.ts` has no `valibot` |
 | 4 | **Guards** in the architecture test: no `${ID}/` in a migrated `api.ts`; no `version` in `defineFragment`; no value import of `./server.js` from a runtime half; no schema library and no `: any` token in a built `api.d.ts` | tests/architecture.test.ts | same ticket | the guards fail on an unmigrated fragment and pass on hello (opt-in per fragment until #1014) |
 | 5 | **Docs and skills** describe the tightened API: the `create-fragment`, `add-command`, `add-adapter`, `add-view` skills, the site's "write a fragment" page; plus the two rules from the prototypes (types through `ResultOf`, return types on cross-instance methods) | skills, site | #1013, started early | the skills' examples compile (copied from hello) |
@@ -318,7 +370,7 @@ and a declared link argument to `create(handle, f)`, but not much size.
 
 ### Cost and risk
 
-- **Kernel:** about 640 lines added in P1, tests included. The contract step removes more than
+- **Kernel:** about 640 lines added in P1, tests included (`503abda`). The contract step removes more than
   that.
 - **Fragments:** the same 35 fragments #1003 already migrates, with no second pass. The extra work
   per fragment is mechanical: about one line saved per token, the adapter folded into one
