@@ -1,6 +1,6 @@
 # The fragment declaration API: one declaration per thing, adapters as the only gateway, contracts as JSON Schema
 
-**Status**: accepted, 2026-12-20; amended the same day by the #961 prototype and the human's answers to it (below), and on 2026-12-21 by the research of #1015 (the API tightened, plain-JSON schemas, transparent commands; below) and by the grilling of #1025 (typed stored state, Workflows by value, direct migration; below). Decided on the grilling
+**Status**: accepted, 2026-12-20; amended the same day by the #961 prototype and the human's answers to it (below), and on 2026-12-21 by the research of #1015 (the API tightened, plain-JSON schemas, transparent commands; below) by the grilling of #1025 (typed stored state, Workflows by value, direct migration; below), and by the human's choice of Standard Schema as the validation API (below). Decided on the grilling
 [statewalker-root#960](https://github.com/statewalker/statewalker-root/issues/960), on the map
 [#959](https://github.com/statewalker/statewalker-root/issues/959). Points 1–7 were answered by the
 human (round 1), and points 10 and 11 in round 2; point 7 was re-asked and kept. Points 8, 9, 12,
@@ -51,15 +51,17 @@ on that weight. In `org.statewalker.hello`:
    kernel takes plain JSON Schema or a Standard JSON Schema object. The build turns `api.ts` into
    plain JSON (`api.js`, `api.json`) and inferred types (`api.d.ts`), so no fragment loads a
    validation library at run time (S4 of §8). Until that build step exists, the library is a peer
-   dependency, deduplicated by the app's build (S1).
+   dependency, deduplicated by the app's build (S1). (Amended 2026-12-21: values are checked by the
+   schema's own `~standard.validate`; a plain-JSON contract is checked as a kernel schema, see
+   "Standard Schema is the validation API".)
 8. **Valibot in the docs, any Standard JSON Schema library allowed.** The docs, the
    `create-fragment` skill and the examples use Valibot. zod 4 is named as a full alternative;
    TypeBox and ArkType work. Refinements JSON Schema can't express (`.refine()`, transforms) fail
    the build: what agents see is what is checked.
 9. **The kernel validates with `@cfworker/json-schema`** behind its own `validate(schema, value)`,
    which retires the hand-written subset. Validation runs in the runtime, where commands and
-   adapters run; server parts carry no validator (amended 2026-12-21: the host's fragment cell
-   checks stored state, see "Typed stored state").
+   adapters run; server parts carry no validator (amended 2026-12-21: each schema's own
+   `~standard.validate` checks values, see "Standard Schema is the validation API").
 10. **Declared errors.** A handler throws
     `fail(Token, code, data)`. The runtime checks `data` against the error's schema and answers
     `{ error: { code, message, data } }`, `message` translated from the fragment's l10n key
@@ -218,13 +220,14 @@ unless marked otherwise.
   types come from the library. The kernel depends on no library, only on the Standard Schema
   interfaces it vendors. The S4 build (with #963's manifest) evaluates `api.ts` into
   `api.js`/`api.json`, so no fragment loads a library at run time for its contract. Until then a
-  library is the fragment's own dependency.
+  library is the fragment's own dependency. (The check itself was amended later the same day: see
+  "Standard Schema is the validation API".)
 - **Point 8.** The docs, the skills and the examples use the kernel's builders. Valibot (with its
   converter), zod 4, ArkType and plain JSON Schema (`s.json<T>`, TypeBox's form) are accepted. A
   record of schemas is a strict object, whichever library its members come from. Refinements and
   transforms are refused when the token is made. An exported type is written over a kernel schema
   or a token, never over a library's schema type.
-- **Point 9.** Values are checked by the kernel's `validate` (`@cfworker/json-schema`) only. The
+- **Point 9** (replaced by "Standard Schema is the validation API", below). Values are checked by the kernel's `validate` (`@cfworker/json-schema`) only. The
   app runtime installs it (`installValidator`), so a server part that imports its `api.ts` carries
   no validator. A library's own `parse` may run inside a fragment's code as its private dependency,
   never as the contract's check.
@@ -286,11 +289,10 @@ forms left are those the first amendment's expand step kept while #1019–#1023 
   atomic between awaits, as kv is.
 - A key never written reads as its schema's `default`, typed without `undefined`; without a
   default, `undefined`.
-- `put` checks the value against its schema with the kernel's `validate` and throws on a
-  mismatch, storing nothing; `get` trusts stored values. The check runs in the host's fragment
-  cell, so each host's cell carries the validator, a Cloudflare fragment Worker included (about
-  9 KB gzipped): the same check on every host (#1027, decided 2026-12-21). Point 9 now reads: the
-  server part's own code carries no validator; the host's cell does, for stored state.
+- `put` checks the value against its schema and throws on a mismatch, storing nothing; `get`
+  trusts stored values. The check is the schema's own `~standard.validate`, the same on every host
+  ("Standard Schema is the validation API", below; it replaced #1027's decision A, the host's cell
+  carrying the kernel's validator).
 - A family of computed keys is declared as `s.map(schema)` and used as
   `state.map(name).get/put/delete(sub)` and `.list(prefix?)`, stored as `<name>/<sub>`.
 - Keys keep today's names and JSON values, so a fragment moves to `state` without migrating
@@ -316,3 +318,47 @@ forms left are those the first amendment's expand step kept while #1019–#1023 
 
 **Order.** Both land after the tightening tickets #1019–#1023 and before #1014 and 0.1.0 (#947),
 each as one ticket that moves every fragment concerned.
+
+## Amendment, 2026-12-21: Standard Schema is the validation API
+
+The human, 2026-12-21: "Use Standard Schema (StandardSchemaV1) as the validation API. It could be
+valibot." Recorded on [#1003](https://github.com/statewalker/statewalker-root/issues/1003) and
+[#1027](https://github.com/statewalker/statewalker-root/issues/1027). It amends points 7, 8 and 9
+and the stored-state check of #1027 (decision A).
+
+- **Every check calls the schema's own `~standard.validate`** (Standard Schema V1): a command's
+  input, output and declared error data, and `state.put`. The kernel's `validate(schema, value)` is
+  that call, its issues turned into the kernel's problems (`message`, `at`). The runtime keeps the
+  schema object a token declares, not only its JSON.
+- **A schema brings its own checker.** A Valibot schema is checked by Valibot, a zod schema by zod,
+  the kernel's `s.*` builders by their own `validate`. No host and no cell installs a validator:
+  `installValidator` is removed. A server part's code carries the checker of the schemas it
+  declares, and nothing else.
+- **JSON Schema stays the published description,** not the run-time check: `api.json`, the
+  manifest (#963), MCP, OpenAPI and agents read it, from `~standard.jsonSchema` (Standard JSON
+  Schema) or from the converter given to `declare`. What agents see must still be what is checked,
+  so a schema whose JSON can't be produced (refinements, transforms) is refused when a command
+  token is made, as before.
+- **Valibot is a first-class choice.** A Valibot schema (with `toStandardJsonSchema` from
+  `@valibot/to-json-schema` where JSON is needed) is accepted wherever an `s.*` schema is: command
+  tokens and stored state. The `s.*` builders stay; how they check values (today
+  `@cfworker/json-schema`) is the kernel's internal choice, made by measured size in a Cloudflare
+  fragment Worker.
+- **Plain-JSON contracts.** A contract that is plain JSON Schema with no `~standard` (written by
+  hand, or emitted by the S4 build into `api.js`) is wrapped as a kernel schema (`s.json`), so the
+  kernel's own checker validates it. After S4 a library's contract is therefore checked as its
+  JSON, which is the same check, since a schema whose JSON can't carry it is refused; no library
+  loads at run time for a contract.
+- **Synchronous where it must be.** `state.put` is synchronous. Standard Schema V1 lets
+  `validate` answer a Promise per call, so: a state schema found async when the server part is
+  defined (a probe with its default, or a vendor flag) is refused there; and a `put` whose
+  `validate` answers a Promise throws synchronously and stores nothing. Command checks may await.
+- **Point 9 now reads:** values are checked by each schema's `~standard.validate`; no host or cell
+  carries a central validator. This replaces #1027's decision A (the host's cell carries the
+  kernel's `validate`): the cell calls `~standard.validate` on the schema the server part
+  declared. The `apps/template` build test checks that no fragment Worker carries a validator its
+  own schemas don't need.
+
+**Order.** One ticket under #1003, after #1027's first pull request
+(statewalker/statewalker-platform#547) merges and before #1014.
+
