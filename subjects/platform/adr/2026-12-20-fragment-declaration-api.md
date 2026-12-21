@@ -269,8 +269,10 @@ storage and Workflows gathered for it.
 
 **Direct migration (the human's rule).** Every existing fragment and application moves directly
 to the recommended APIs and formats; nothing is kept deprecated. A new form lands with the
-migration of every fragment that uses the old one, and the old one goes in the same change or
-with #1014, before 0.1.0.
+migration of every fragment that uses the old one, and the old one goes in the same change (for a
+change spread over several pull requests, the last one): nothing is kept deprecated. The only old
+forms left are those the first amendment's expand step kept while #1019–#1023 move every fragment;
+#1014 removes them, before 0.1.0.
 
 **Typed stored state.**
 
