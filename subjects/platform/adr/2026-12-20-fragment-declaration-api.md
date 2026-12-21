@@ -1,6 +1,6 @@
 # The fragment declaration API: one declaration per thing, adapters as the only gateway, contracts as JSON Schema
 
-**Status**: accepted, 2026-12-20; amended the same day by the #961 prototype and the human's answers to it (below), and on 2026-12-21 by the research of #1015 (the API tightened, plain-JSON schemas, transparent commands; below). Decided on the grilling
+**Status**: accepted, 2026-12-20; amended the same day by the #961 prototype and the human's answers to it (below), and on 2026-12-21 by the research of #1015 (the API tightened, plain-JSON schemas, transparent commands; below) and by the grilling of #1025 (typed stored state, Workflows by value, direct migration; below). Decided on the grilling
 [statewalker-root#960](https://github.com/statewalker/statewalker-root/issues/960), on the map
 [#959](https://github.com/statewalker/statewalker-root/issues/959). Points 1–7 were answered by the
 human (round 1), and points 10 and 11 in round 2; point 7 was re-asked and kept. Points 8, 9, 12,
@@ -250,7 +250,8 @@ unless marked otherwise.
   `isFail`/`isFailed` are settled before 0.1.0.
 
 **After 0.1.0, additive.** Typed keyed instances (`instancesOf<S>(ctx)`, prototype P3: in
-fsm-process, 31 `?.` calls and 11 casts gone), typed stored state, and Workflows by value.
+fsm-process, 31 `?.` calls and 11 casts gone). Typed stored state and Workflows by value were
+moved before 0.1.0 by the next amendment.
 
 **Rejected** (research 06): commands in the server part (research 01, 04), against point 2 and the
 human's decision above. A contract generated from the implementation or from file names (01, 03),
@@ -259,3 +260,55 @@ against point 11. Menus in `api.ts` (02), against the #961 answer. Views as data
 
 The migration path is research 07 §6, with the changes of 08 §7, 09 §6 and 10 §10. Spec #1003 and
 its tickets #1008–#1014 take them in.
+
+## Amendment, 2026-12-21: typed stored state, Workflows by value, direct migration
+
+Decided on the grilling [#1025](https://github.com/statewalker/statewalker-root/issues/1025): the
+human answered every question (three rounds, recorded there), on the facts of the fragments'
+storage and Workflows gathered for it.
+
+**Direct migration (the human's rule).** Every existing fragment and application moves directly
+to the recommended APIs and formats; nothing is kept deprecated. A new form lands with the
+migration of every fragment that uses the old one, and the old one goes in the same change (for a
+change spread over several pull requests, the last one): nothing is kept deprecated. The only old
+forms left are those the first amendment's expand step kept while #1019–#1023 move every fragment;
+#1014 removes them, before 0.1.0.
+
+**Typed stored state.**
+
+- A server part declares its key-value state once, with `s.*` schemas:
+  `defineServer(methods, { state: { count: s.integer({ default: 0 }), last: s.nullable(s.string()) } })`.
+  The method context carries a typed `state`. One declaration holds for the main instance and
+  every keyed instance of the server part.
+- Access is explicit: `state.get(key)`, `state.put(key, value)`, `state.delete(key)`, never
+  properties (a mutated object read through a property would not persist). It stays synchronous,
+  atomic between awaits, as kv is.
+- A key never written reads as its schema's `default`, typed without `undefined`; without a
+  default, `undefined`.
+- `put` checks the value against its schema with the installed validator and throws on a
+  mismatch, storing nothing; `get` trusts stored values.
+- A family of computed keys is declared as `s.map(schema)` and used as
+  `state.map(name).get/put/delete(sub)` and `.list(prefix?)`, stored as `<name>/<sub>`.
+- Keys keep today's names and JSON values, so a fragment moves to `state` without migrating
+  data. Schema changes are additive (new optional fields, new keys, defaults); an incompatible
+  change takes a new key name. No versioning until a fragment needs it.
+- Once every fragment uses `state`, the raw `kv` leaves the server context (fsm-process's run
+  lock takes a declared map). Tables stay: a fragment uses SQL tables as any Durable Object does,
+  through `ctx.storage.sql`, where it needs them.
+- Stored state is private to the server part: not in `api.ts`, not in the manifest (#963); it is
+  readable from the server definition for tooling.
+
+**Workflows by value.**
+
+- A Workflow's name stays the key in `defineServer`'s `workflows: { … }`, its identity: hosts
+  derive bindings and classes from it, and jobs and running instances store it. Code refers to the
+  Workflow by value: `jobs.start(greetLater, { title, params })`, `workflowOf(ctx, greetLater)`.
+  A handle is a `workflow()` value or a `WorkflowEntrypoint` class, found by identity in the map;
+  one not declared throws.
+- `workflow<Params, Output>` infers `Output`, so `status().output` is typed.
+- Each fragment's contract test records its Workflow names, so a rename (which orphans running
+  jobs) fails it.
+- The string forms (`jobs.start("name")`, `workflows["name"]`) are removed in the same change.
+
+**Order.** Both land after the tightening tickets #1019–#1023 and before #1014 and 0.1.0 (#947),
+each as one ticket that moves every fragment concerned.
