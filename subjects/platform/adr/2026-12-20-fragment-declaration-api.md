@@ -58,7 +58,8 @@ on that weight. In `org.statewalker.hello`:
    the build: what agents see is what is checked.
 9. **The kernel validates with `@cfworker/json-schema`** behind its own `validate(schema, value)`,
    which retires the hand-written subset. Validation runs in the runtime, where commands and
-   adapters run; server parts carry no validator.
+   adapters run; server parts carry no validator (amended 2026-12-21: the host's fragment cell
+   checks stored state, see "Typed stored state").
 10. **Declared errors.** A handler throws
     `fail(Token, code, data)`. The runtime checks `data` against the error's schema and answers
     `{ error: { code, message, data } }`, `message` translated from the fragment's l10n key
@@ -285,8 +286,11 @@ forms left are those the first amendment's expand step kept while #1019–#1023 
   atomic between awaits, as kv is.
 - A key never written reads as its schema's `default`, typed without `undefined`; without a
   default, `undefined`.
-- `put` checks the value against its schema with the installed validator and throws on a
-  mismatch, storing nothing; `get` trusts stored values.
+- `put` checks the value against its schema with the kernel's `validate` and throws on a
+  mismatch, storing nothing; `get` trusts stored values. The check runs in the host's fragment
+  cell, so each host's cell carries the validator, a Cloudflare fragment Worker included (about
+  9 KB gzipped): the same check on every host (#1027, decided 2026-12-21). Point 9 now reads: the
+  server part's own code carries no validator; the host's cell does, for stored state.
 - A family of computed keys is declared as `s.map(schema)` and used as
   `state.map(name).get/put/delete(sub)` and `.list(prefix?)`, stored as `<name>/<sub>`.
 - Keys keep today's names and JSON values, so a fragment moves to `state` without migrating
