@@ -8,3 +8,4 @@ The notes of work still in progress on this subject, one line per note, newest l
 - [2026-12-14-0115.747-platform-next-steps](2026-12-14-0115.747-platform-next-steps.md): #747, Spike: one platform model (adapters, fragments, app runtime, profile, storages, A2UI) as a working prototype
 - [2026-12-17-0820.763-migrate-applications](2026-12-17-0820.763-migrate-applications.md): #763, Migrate the applications to the platform as fragment apps
 - [2026-12-21-1507.1003-declaration-api-orchestration](2026-12-21-1507.1003-declaration-api-orchestration.md): #1003, Spec: the fragment declaration API, built and every fragment migrated
+- [2026-12-21-1520.977-fragment-do-run-time-code](2026-12-21-1520.977-fragment-do-run-time-code.md): #977, Spec: one generic FragmentDO per host, fragment code loaded at run time
