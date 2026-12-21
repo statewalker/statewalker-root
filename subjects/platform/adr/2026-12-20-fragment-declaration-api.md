@@ -341,9 +341,9 @@ and the stored-state check of #1027 (decision A).
   token is made, as before.
 - **Valibot is a first-class choice.** A Valibot schema (with `toStandardJsonSchema` from
   `@valibot/to-json-schema` where JSON is needed) is accepted wherever an `s.*` schema is: command
-  tokens and stored state. The `s.*` builders stay; how they check values (today
-  `@cfworker/json-schema`) is the kernel's internal choice, made by measured size in a Cloudflare
-  fragment Worker.
+  tokens and stored state. The `s.*` builders don't change (the human, 2026-12-21: "Don't change
+  s.*"): same API, same JSON, and the same checker, `@cfworker/json-schema`, which their
+  `~standard.validate` now calls directly instead of through an installed validator.
 - **Plain-JSON contracts.** A contract that is plain JSON Schema with no `~standard` (written by
   hand, or emitted by the S4 build into `api.js`) is wrapped as a kernel schema (`s.json`), so the
   kernel's own checker validates it. After S4 a library's contract is therefore checked as its
