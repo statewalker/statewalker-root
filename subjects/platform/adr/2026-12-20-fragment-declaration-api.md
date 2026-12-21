@@ -1,6 +1,6 @@
 # The fragment declaration API: one declaration per thing, adapters as the only gateway, contracts as JSON Schema
 
-**Status**: accepted, 2026-12-20; amended the same day by the #961 prototype and the human's answers to it (below). Decided on the grilling
+**Status**: accepted, 2026-12-20; amended the same day by the #961 prototype and the human's answers to it (below), and on 2026-12-21 by the research of #1015 (the API tightened, plain-JSON schemas, transparent commands; below). Decided on the grilling
 [statewalker-root#960](https://github.com/statewalker/statewalker-root/issues/960), on the map
 [#959](https://github.com/statewalker/statewalker-root/issues/959). Points 1–7 were answered by the
 human (round 1), and points 10 and 11 in round 2; point 7 was re-asked and kept. Points 8, 9, 12,
@@ -172,3 +172,90 @@ hard to undo after 0.1.0, and they land before it with points 1, 2, 3, 6, 10 and
 - **Point 10, a nested failure (finding 11):** when command A runs command B and B fails with a
   declared code, A's caller gets that code only if A declares it with a compatible schema.
   Otherwise A's caller gets `internal`, and the log has B's error.
+
+## Amendment, 2026-12-21: the API tightened, plain-JSON schemas, transparent commands
+
+Accepted by the human on 2026-12-21, on the research of
+[#1015](https://github.com/statewalker/statewalker-root/issues/1015)
+(`research/fragment-declaration-alternatives/`, 00–10) and its prototypes P1–P6 (merged on
+statewalker/statewalker-platform's branch `claude/gracious-bohr-rn79a2`). Five alternative ways to
+declare fragments were designed and compared, and none replaces this ADR. The runtime half and the
+server part stay apart: commands and views run in the runtime half and reach the server part only
+through adapters (the human, 2026-12-21). What follows lands with the migration, before 0.1.0,
+unless marked otherwise.
+
+**Declarations (research 07, prototype P1).**
+
+- **Point 11, local keys.** `declare(ID)` builds every key from a local key
+  (`command("greet", …)` → `<ID>/greet`). `api.ts` still exports `ID` and every token. Types for
+  consumers are read back from tokens (`ResultOf`, `ArgsOf`) or kernel schemas, so `api.d.ts` names
+  no schema library.
+- **Point 2, the generated gateway.** An adapter that only forwards is
+  `adapter(Token, forward(...names))`. It acts as the caller, is frozen, answers no `then`, and
+  refuses a name it does not list. `ServerOf<Api>` checks the server part against the adapter's
+  interface. The names are listed, because types are erased at run time, and the list is
+  type-checked against the interface.
+- **Point 11 and the loading ADR's point 5, halves built alone.** The server part is the package's
+  `./server` entry. The runtime half imports it with `import type` only. The loader or the build
+  pairs the halves (`withServer` and `fragmentPackage(dir)` until then).
+- **Point 14 and #963, contributions as data.** `contributes` is an array and settings are declared
+  inline, which types `ctx.setting(key)`. `declaredContributions` reads a fragment with no link.
+  `defineFragment` takes no `version`; it comes from `package.json`.
+- **Side effects become declarations:** `answer` (system.agents), `bindings.backends`
+  (system.s3), and Nature and Builder facts as data on `provide`.
+
+**Schemas (research 08 and 10, prototypes P4 and P6).**
+
+- **Point 7.** Contracts are plain JSON Schema at run time. `@statewalker/core.kernel/schema`
+  offers the kernel's own builders (`s.string`, `s.object`, …, `s.json<T>`). A builder's result
+  is plain JSON Schema 2020-12, typed (`Infer`), and both a Standard Schema and a Standard JSON
+  Schema object. The builders wrap no library, so the objection to S3 (a library's majors become
+  the kernel's) does not apply. They add about 1 KB gzipped to the shared modules. Wherever
+  `./schema` takes its own schemas, it also takes any library's Standard Schema object, for strict
+  typing and completion in the author's editor. Its JSON comes from `~standard.jsonSchema`, or from
+  a converter given once (`declare(ID, { toJsonSchema })`, `s.from(schema, toJsonSchema)`). Its
+  types come from the library. The kernel depends on no library, only on the Standard Schema
+  interfaces it vendors. The S4 build (with #963's manifest) evaluates `api.ts` into
+  `api.js`/`api.json`, so no fragment loads a library at run time for its contract. Until then a
+  library is the fragment's own dependency.
+- **Point 8.** The docs, the skills and the examples use the kernel's builders. Valibot (with its
+  converter), zod 4, ArkType and plain JSON Schema (`s.json<T>`, TypeBox's form) are accepted. A
+  record of schemas is a strict object, whichever library its members come from. Refinements and
+  transforms are refused when the token is made. An exported type is written over a kernel schema
+  or a token, never over a library's schema type.
+- **Point 9.** Values are checked by the kernel's `validate` (`@cfworker/json-schema`) only. The
+  app runtime installs it (`installValidator`), so a server part that imports its `api.ts` carries
+  no validator. A library's own `parse` may run inside a fragment's code as its private dependency,
+  never as the contract's check.
+- The `./valibot` entry and the kernel's optional peer dependencies on Valibot are removed. S1's
+  interim peer dependency is dropped.
+
+**Transparent commands (research 09, prototype P5).**
+
+- **Point 1.** A command that only forwards to an adapter method is declared
+  `command(Token, via(Adapter, "method"), { args?, menu? })`, with no handler. It runs in the
+  runtime half like any command: its input and output are checked, and the adapter is reached as
+  the caller. The compiler checks the arguments, the result against `output`, and the declared
+  errors. The contribution records `via: { adapter, method }` as data.
+- **Point 10.** A server method or an adapter answers a declared error as data,
+  `failed(code, data)`, since an error crossing RPC keeps none of its fields. `via`, or a handler
+  (`isFailed`), turns it into `fail(Token, code, data)`. The runtime's checks and the
+  nested-failure rule are unchanged.
+- **Point 3.** Code calls a command as a typed function: `ctx.command(Token)(input)`,
+  `ctx.commands(api).name(input)`, and `callOf`/`commandsOf` outside a command. A call is
+  `ctx.runtime.run` and nothing else, so it acts as the call's caller and passes the same checks,
+  access and nested-failure rule as every caller. `isFail(e, Token, code)` types a declared
+  failure. `settle` answers `{ value } | { error: { code, message, data } }`, the JSON API's
+  shape. A call needs only the other fragment's `api.ts`. The names `fail`/`failed` and
+  `isFail`/`isFailed` are settled before 0.1.0.
+
+**After 0.1.0, additive.** Typed keyed instances (`instancesOf<S>(ctx)`, prototype P3: in
+fsm-process, 31 `?.` calls and 11 casts gone), typed stored state, and Workflows by value.
+
+**Rejected** (research 06): commands in the server part (research 01, 04), against point 2 and the
+human's decision above. A contract generated from the implementation or from file names (01, 03),
+against point 11. Menus in `api.ts` (02), against the #961 answer. Views as data (04). Decorators
+(05), for a toolchain risk and a 14 % saving.
+
+The migration path is research 07 §6, with the changes of 08 §7, 09 §6 and 10 §10. Spec #1003 and
+its tickets #1008–#1014 take them in.
