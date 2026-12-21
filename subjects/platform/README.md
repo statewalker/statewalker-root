@@ -81,6 +81,7 @@ Decisions that span several of this subject's projects. Name each file `adr/YYYY
 One cited note per question, `research/<slug>.md`, linked from the ticket that asked it.
 
 - [fragment-declaration-api-prototype](research/fragment-declaration-api-prototype.md): Does the declaration API of ADR fragment-declaration-api hold on hello and notes, and what does it save (#961)?
+- [fragment-declaration-alternatives](research/fragment-declaration-alternatives/07-solution-and-migration.md): Do five other ways to declare fragments beat ADR fragment-declaration-api? None replaces it: the tightened API, plain-JSON kernel schemas, transparent commands and the migration path, notes 00–10 (#1015).
 - [fragment-do-limits](research/fragment-do-limits.md): How many FragmentDO+facet pairs can workerd, CellB on Node and CellB in the browser start, and how does a cluster over one RustFS bucket spread them (#974)?
 - [cluster-rebalancing-and-failover](research/cluster-rebalancing-and-failover.md): How do fragment instances move to their placement targets when nodes join or leave, fail over faster than the node lease with fencing kept exact, tell the app runtime's links, and come back with their state (#978)?
 - [durable-job-steps](research/durable-job-steps.md): How do durable-execution engines run resumable steps on workerd, Node and a browser tab?
