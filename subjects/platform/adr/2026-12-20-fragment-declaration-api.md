@@ -58,7 +58,8 @@ on that weight. In `org.statewalker.hello`:
    the build: what agents see is what is checked.
 9. **The kernel validates with `@cfworker/json-schema`** behind its own `validate(schema, value)`,
    which retires the hand-written subset. Validation runs in the runtime, where commands and
-   adapters run; server parts carry no validator.
+   adapters run; server parts carry no validator (amended 2026-12-21: the host's fragment cell
+   checks stored state, see "Typed stored state").
 10. **Declared errors.** A handler throws
     `fail(Token, code, data)`. The runtime checks `data` against the error's schema and answers
     `{ error: { code, message, data } }`, `message` translated from the fragment's l10n key
