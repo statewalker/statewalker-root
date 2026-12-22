@@ -60,7 +60,7 @@ export type Value =
   | { secret: string; optional?: string }
   /** A random secret the host makes at installation and keeps; the same name is the same value,
    * so two Workers can share one. */
-  | { generated: string; bytes?: number }
+  | { generated: string; bytes?: number; as?: "ed25519-jwk" }
   /** The application's public address, or a path under it. */
   | { origin: "url" | "host"; path?: string }
   /** The address of one of its `services`. */
@@ -73,7 +73,8 @@ export type Value =
 export interface SideService {
   /** A container image the host may start, where it has an engine. */
   image?: string;
-  /** The setting that holds the URL of one that runs elsewhere. */
+  /** The setting that holds the URL of one that runs elsewhere. A secret it shares with the
+   * application must then be the owner's (`{ secret }`), since the host cannot hand it over. */
   url?: string;
   /** What is lost without it. Left out: the application needs it. */
   optional?: string;

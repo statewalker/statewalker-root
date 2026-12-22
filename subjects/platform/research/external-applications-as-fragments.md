@@ -134,14 +134,16 @@ a check.
 | Application | Workers declared | CellB in Node ¹ | CellB in a tab ² |
 |---|---|---|---|
 | EmDash | 1 | yes | yes |
-| CamelRun | 1 | yes; `bash` only with its daemon | yes, without `bash`; needs a CellB fix (statewalker/cellb.dev#655) |
+| CamelRun | 1 | yes, without `bash` ⁶ | yes, without `bash`; needs a CellB fix (statewalker/cellb.dev#655) |
 | Cloudflare OS | 5 (router, backend, 3 connectors) | yes, without its connectors | yes, without connectors or PDF export; needs CellB fixes ³ |
 | camelAI ⁴ | 1 | yes, without building or serving apps, notebooks, email | the same; needs CellB fixes ⁵ |
 
 ¹ With a model endpoint and a browser endpoint given to CellB. ² With a model endpoint.
 ³ statewalker/cellb.dev#646 (an app's data is lost when its code changes), #647 and #648 (#1051).
-⁴ With CamelRun and camelAI's git server beside it, and CamelRun's address replaced in its build.
+⁴ With CamelRun and camelAI's git server beside it, and CamelRun's address replaced and
+`.assetsignore` removed in its build (statewalker/cellb.dev#656).
 ⁵ statewalker/cellb.dev#652 to #655 (#1048).
+⁶ #1045 also ran `bash` there through CamelRun's own daemon, with other values than declared here.
 
 Real runs agree where they exist: EmDash (`cellb.dev/examples/emdash`), CamelRun (#1045), Cloudflare
 OS's backend on CellB in Node and in a tab (#1051; its router was not run). #1048 ran
@@ -169,6 +171,8 @@ container, which CellB does not have (#1048).
 - **Access.** Each application keeps its own users, so someone in the workbench signs in a second
   time. Cloudflare OS also accepts a signed token per request (its Cloudflare Access mode), which a
   host could use to sign its user in (#1051).
+- **Variants.** CamelRun takes its shell from a container or from a daemon, with different values for
+  each. The declaration describes one of them.
 - **The framing defence.** Rewriting `frame-ancestors` lifts a defence against clickjacking. The
   host should name exactly the workbench's origin, never drop the header.
 

@@ -36,13 +36,13 @@ export const camelrun: ExternalApplication = {
   },
   workers: {
     api: {
-      config: "v2/self-host/wrangler.jsonc",
+      config: "v2/self-host/wrangler.celld.jsonc",
       values: {
         ADMIN_SECRET: { generated: "admin" },
         VAULT_SECRET: { generated: "vault" },
         DEFAULT_MODEL: { setting: "defaultModel" },
-        CAMELFS_BACKEND: "http",
-        CAMELFS_URL: { service: "camelfs" },
+        TOOL_IDENTITY_PRIVATE_JWK: { generated: "tool-identity", as: "ed25519-jwk" },
+        TOOL_IDENTITY_ISSUER: { origin: "url", path: "/v2" },
         BROWSER_CDP_URL: { service: "browser" },
         BRAVE_SEARCH_API_KEY: { secret: "braveSearchKey", optional: "web search" },
       },
@@ -51,12 +51,14 @@ export const camelrun: ExternalApplication = {
         AI: { worker: "api", entrypoint: "AiShim" },
         BROWSER: { worker: "api", entrypoint: "BrowserShim" },
       },
+      // `bash` from an external daemon instead needs three other values (CAMELFS_BACKEND, _URL and
+      // _SIGNING_KEY): a second variant, which this shape does not express.
+      optional: { CAMELFS_CONTAINER_DO: "bash" },
     },
   },
   ingress: "api",
   origin: {},
   services: {
-    camelfs: { url: "camelfsUrl", optional: "bash" },
     browser: { url: "browserCdpUrl", optional: "browser tools" },
   },
   health: "/v2/health",
@@ -145,7 +147,7 @@ export const camelai: ExternalApplication = {
         INTEGRATION_SECRET_KEY: { generated: "integrations" },
         DO_RPC_CAPABILITY_KEY: { generated: "do-rpc" },
         ADMIN_API_KEY: { generated: "admin" },
-        LOCAL_ARTIFACTS_SECRET: { generated: "artifacts" },
+        LOCAL_ARTIFACTS_SECRET: { secret: "artifactsSecret" },
         WORKER_BASE_URL: { origin: "url" },
         LOCAL_ARTIFACTS_BASE_URL: { service: "artifacts" },
         SELFHOST_AI_PROVIDER: { setting: "aiProvider" },
