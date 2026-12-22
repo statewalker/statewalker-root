@@ -76,7 +76,7 @@ The list a fragment declaration would carry (#1040; the design is #1049's). From
 | Services | none | `GATEKEEPER_<NAME>` → the connector's `GatekeeperVendor` entrypoint; the Context Library's also has `props: { sharingDomain }` |
 | Other bindings | `CF_VERSION_METADATA` | `BROWSER` (PDF, screenshots), `WORKERS_AI`, a connector's `AI`, `FLAGS`, analytics and error reporting |
 | Compatibility | date 2026-09-04; `nodejs_compat`, `allow_irrevocable_stub_storage`, `global_fetch_strictly_public` | `nodejs_als` (connectors) |
-| Variables | `ADMINS`, `PUBLIC_BASE_URL` (the URL users open) | `CF_ACCESS_ISS` and `CF_ACCESS_AUD`; `CF_AI_GATEWAY*`; `AUTH_GATEKEEPERS`, `DISABLE_PASSWORD_AUTH`; limits and retention |
+| Variables | `ADMINS`, `PUBLIC_BASE_URL` (the URL users open) | `CF_ACCESS_ISS` and `CF_ACCESS_AUD`; `CF_AI_GATEWAY*`; `AUTH_GATEKEEPERS`, `DISABLE_PASSWORD_AUTH`; limits and retention; `BASE_URL` on each connector, its public address (`<origin>/gatekeeper/<name>`; the two connectors run here did without it) |
 | Secrets | **none** (users' model keys are stored in their own object) | `CF_AI_GATEWAY_API_TOKEN`; `CLIENT_ID` and `CLIENT_SECRET` for each of 14 connectors; web push keys |
 | Routes | the origin's **root**: `/api` (WebSocket) and `/api/*`, `/blueprint-screenshot/*`; every other path is the frontend | `/gatekeeper/<name>/*` (OAuth returns, webhooks) |
 | Assets | `workshop-frontend/dist` (10 MB, 287 files), single-page-application fallback, Worker first on the API routes | |
