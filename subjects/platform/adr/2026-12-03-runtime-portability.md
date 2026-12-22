@@ -88,3 +88,7 @@ Such a package would quietly tie the platform to that runtime.
 - The test matrix grows by one job per runtime. Cloudflare's host exists
   (`host-cloudflare.core`, statewalker-root#266), but it is not deployed in CI. Real deploys in the
   matrix are statewalker/statewalker-platform#113. Until then, workerd stands in for Cloudflare.
+
+## Amendment, 2026-12-20: fragment code loaded at run time
+
+Amended by [generic-fragment-do-and-run-time-loaded-code](2026-12-20-generic-fragment-do-and-run-time-loaded-code.md): the Worker Loader and Durable Object facets join the common subset, as the generic supervisors need them on every host.
