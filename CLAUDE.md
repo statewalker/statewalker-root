@@ -144,9 +144,9 @@ harness plans order their work by what it needs.
   "Checkpoints"; `docs/process/handoffs.md`).
 - **Name every issue you ask the human about.** Wherever you ask the human something (a question
   in chat, a `Waiting on human:` comment, a decision sent to the orchestrating session), give each
-  issue, pull request and option a one-line description beside its number: `#493 (where the
-  original keeps its record of dependent runs)`, never a bare `#493`. The human does not remember
-  issues by number and must know what they are answering.
+  issue, pull request and option a one-line description beside its number:
+  `statewalker-fsm#493 (where the original keeps its record of dependent runs)`, never a bare
+  number. The human does not remember issues by number and must know what they are answering.
 - **The root records only what continuation needs.** When a subject advances, update its root
   files only where a new session needs it to continue on its own: dated entry points, ADRs,
   research, a handoff note. Never repeat what the code, a project's docs or a ticket already holds
