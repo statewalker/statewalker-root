@@ -5,7 +5,7 @@ Research for `statewalker/statewalker-root#1050`, 2026-12-22. Read here, not run
 (2026-12-21) and [camelAI](https://github.com/qaml-ai/camelAI) (MIT) at `9af7ab6e4363155edf066d3408bc0956b3a7a61a`
 (2026-12-18). Paths marked *cfos:* and *camel:* are in those repositories. **(inference)** marks this note's own
 reasoning. The runs are other tickets' work: #1048 (camelAI on CellB and workerd) and #1051 (Cloudflare OS in a tab,
-and today's version on Node and workerd).
+and today's version on Node and workerd); their results are under "What each needs from its host".
 
 ## Short answer
 
@@ -95,7 +95,8 @@ applications that run as Dynamic Workers. They differ in what the application is
 - **Heavy to run.** Self-hosting is at least ten images, among them the agent service with its own Postgres, and needs 4
   processors and 8 GB. The app container holds the Docker socket, which its own guide calls equivalent to root.
 - **Builds, notebooks and SQL need Linux containers**, so a host without them loses the main features.
-- **Two generations of the agent service:** the hosted product uses CamelRun v2, self-hosting still runs v1.
+- **Two generations of the agent service:** the hosted product uses CamelRun v2, self-hosting still
+  runs v1, whose source CamelRun's repository no longer holds (#1048).
 - **A hosted business in one repository:** billing, credits, quotas and marketing attribution are mixed with the product,
   and the Cloudflare configuration names the company's own account.
 - **Small team:** two authors made about 95% of the commits.
@@ -123,17 +124,19 @@ From each project's configuration. #1048 and #1051 own the complete lists.
 
 | | Cloudflare OS (#1051) | camelAI (#1048) |
 |---|---|---|
-| workerd | Runs unchanged, under Wrangler's test harness | Pending |
-| CellB in Node | Runs unchanged; the two connectors tried need bundling into the backend and a small fix (statewalker/cellb.dev#649) | Pending |
-| CellB in Chromium | Backend, frontend, agent and an app run in one tab and survive a reload, with two workarounds (statewalker/cellb.dev#646, statewalker/cellb.dev#647). Connectors as in Node; PDF export needs an outside browser | Pending |
+| workerd | Runs unchanged, under Wrangler's test harness | Workspace, chat and the agent's file tools pass. A deploy dry run failed: its container image was not available |
+| CellB in Node | Runs unchanged; the two connectors tried need bundling into the backend and a small fix (statewalker/cellb.dev#649) | The same passes, with a small wrapper for two bindings. The deploy dry run gave no answer in 25 s, waiting for the container |
+| CellB in Chromium | Backend, frontend, agent and an app run in one tab and survive a reload, with two workarounds (statewalker/cellb.dev#646, statewalker/cellb.dev#647). Connectors as in Node; PDF export needs an outside browser | The same passes, camelAI and CamelRun together, with workarounds for four CellB gaps (statewalker/cellb.dev#652 to #655). Deploy not run |
 
 - The Cloudflare OS runs used the same commit as this note, CellB 0.30.0 and a scripted model, offline. Not run: a real
   model provider, the other 19 connectors, several users, load, and a workerd server without Wrangler. Details:
   `subjects/runtimes/research/cloudflare-os-in-a-tab.md` (#1053).
-- camelAI's agent service, CamelRun, works on workerd and on CellB in Node and Chromium, with one workaround in Chromium
-  and no `bash` there (#1045).
+- The camelAI runs used the same commit as this note, with CamelRun, a scripted model and the local sign-in bypass. On every
+  host, CamelRun's fixed address had to be replaced in camelAI's build. **Building, publishing and serving apps, its main
+  purpose, was not shown on any host.** Not run either: notebooks, automations, a real sign-in. Details:
+  `subjects/runtimes/research/camelai-on-cellb.md` (#1055).
 - **(inference)** Cloudflare OS is the easier one to host on CellB: no containers, fewer services, a static frontend.
-  camelAI's interface and chat could run without containers, but not its builds.
+  On CellB, camelAI gives its workspace and chat, but not its app publishing, which needs containers and a dispatcher.
 
 ## What it means for the platform
 
