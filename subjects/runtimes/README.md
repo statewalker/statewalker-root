@@ -45,6 +45,7 @@ Decisions that span several of this subject's projects. Name each file `adr/YYYY
 One cited note per question, `research/<slug>.md`, linked from the ticket that asked it.
 
 - [almostnode-on-do-runtimes](research/almostnode-on-do-runtimes.md): Does almostnode run on CellD and workerd?
+- [camelai-on-cellb](research/camelai-on-cellb.md): Can camelAI run on CellB (browser, Node) and workerd? What runs, the gaps, and the host configuration it needs
 - [cellb-performance-and-logs](research/cellb-performance-and-logs.md): CellB under load against workerd, what limits it (fsyncs on the event loop, async_hooks, OPFS calls), measured fixes, and how celld keeps logs in the bucket as Parquet
 - [cellb-frame-nodes](research/cellb-frame-nodes.md): Can CellB spread Durable Objects over more workers, frames and threads, with the host's FilesApi as their store?
 - [cloudflare-os-local](research/cloudflare-os-local.md): Can Cloudflare OS run locally and offline, on workerd and on CellB? Access and AI Gateway stand-ins, the services a local install misses, CellB's gaps
