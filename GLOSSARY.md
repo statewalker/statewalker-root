@@ -137,7 +137,7 @@ platform's code base has no extension points; fragments make **contributions** w
 **Contribution**: what a fragment registers with the kernel's registry from its `contributes`: a
 provider (`provide(token, …)`), a command or a view type; removed together with the fragment.
 
-**Porcelain**: the programming surface fragments and views use, the library `core.kernel`:
+**Porcelain**: the programming surface fragments and views use, the library `core.sdk`:
 the workspace, its projects and resources, their adapters, the tokens and the fragment format.
 Everything but storage sits above it.
 _Avoid_: workspace API (ambiguous).
@@ -286,7 +286,7 @@ _Avoid_: container (one possible implementation), playground.
 **Kernel**: the minimal part of the platform that loads fragments, routes extensions to the
 extension points' owners, runs the lifecycle and places fragments on hosts; it declares no
 extension points of its own. Since 2026-12-16, in the platform's code base, the library
-`core.kernel` (the porcelain, its registry of contributions and the fragment format).
+`core.sdk` (the porcelain, its registry of contributions and the fragment format).
 _Avoid_: platform (the whole), core (alone, ambiguous).
 
 **Core fragment**: a fragment that ships with the platform as system code, under the reserved
