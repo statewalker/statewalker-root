@@ -76,7 +76,7 @@ function check(app: ExternalApplication, root: string, host: Record<string, unkn
     const objectOf = (cls: unknown) =>
       found.find(([kind, , b]) => kind === "durable_objects" && b.class_name === cls)?.[1];
     for (const [kind, binding, b] of found) {
-      if (worker.bind?.[binding]) continue;
+      if (worker.bind?.[binding]) continue; // checked below
       if (kind === "services") {
         if (!scripts.has(String(b.service))) missing(binding, `no Worker "${b.service}" declared`);
       } else if (kind === "containers") {
@@ -89,11 +89,17 @@ function check(app: ExternalApplication, root: string, host: Record<string, unkn
       if (b.script_name) missing(binding, `Durable Object of another Worker ("${b.script_name}")`);
     }
     for (const flag of (config.compatibility_flags ?? []) as string[])
-      if (!KNOWN_COMPATIBILITY_FLAGS.includes(flag)) mistakes.push(`note: ${name}: flag ${flag} unknown to CellB`);
+      if (!KNOWN_COMPATIBILITY_FLAGS.includes(flag))
+        mistakes.push(`note: ${name}: flag ${flag} unknown to CellB`);
     for (const [binding, target] of Object.entries(worker.bind ?? {}))
-      if (!app.workers[target.worker]) mistakes.push(`${name}.${binding}: no Worker ${target.worker}`);
+      if (!app.workers[target.worker])
+        mistakes.push(`${name}.${binding}: no Worker ${target.worker}`);
+      else if (target.stubs && target.worker !== name)
+        // Seen by running it (#1051); CellB's support table does not say it.
+        missing(binding, "stubs between separate Workers (statewalker/cellb.dev#651)");
     for (const binding of Object.keys(worker.optional ?? {}))
-      if (!names.has(binding)) mistakes.push(`${name}: optional ${binding} is not in its configuration`);
+      if (!names.has(binding) && !worker.bind?.[binding])
+        mistakes.push(`${name}: optional ${binding} is not in its configuration`);
     // Every value must be a var of the configuration or a name the sources read.
     for (const [key, value] of Object.entries(worker.values ?? {})) {
       const service = typeof value === "object" && "service" in value ? value.service : undefined;
@@ -107,7 +113,7 @@ function check(app: ExternalApplication, root: string, host: Record<string, unkn
     }
   }
   if (!app.workers[app.ingress]) mistakes.push(`ingress ${app.ingress} is not a Worker`);
-  return { workers: configs.length, bindings, lost, blocked, mistakes };
+  return { workers: configs.length, bindings, lost: [...new Set(lost)], blocked, mistakes };
 }
 
 const hosts: Record<string, Record<string, unknown>> = {

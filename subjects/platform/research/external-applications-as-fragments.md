@@ -23,7 +23,7 @@ the code. Scripts and the declarations: [`external-applications-as-fragments/`](
   is #1040.
 - **A fragment should declare its application by pointing at each Worker's own wrangler file**, and
   add only what that file cannot say. This shape describes all four applications Mikhail named.
-  On paper EmDash, CamelRun and Cloudflare OS can then start on CellB. camelAI's committed files ask
+  EmDash, CamelRun and Cloudflare OS (without its connectors) can then start on CellB. camelAI's committed files ask
   for three things CellB does not have, so its fragment has to declare its self-host build instead.
 
 ## The UIs
@@ -122,21 +122,31 @@ four are written out in [`declarations.ts`](external-applications-as-fragments/d
 ### Checked against the real files (run)
 
 `check.ts` reads each application's wrangler files and CellB's support table. It starts nothing: a
-"yes" means nothing declared stands in the way, not that the application was seen running.
+"yes" means nothing declared stands in the way, not that the application was seen running. It first
+said "yes" for all of Cloudflare OS; running it (#1051) showed otherwise, which is the limit of such
+a check.
 
 | Application | Workers declared | CellB in Node ¹ | CellB in a tab ² |
 |---|---|---|---|
 | EmDash | 1 | yes | yes |
 | CamelRun | 1 | yes; `bash` only with its daemon | yes, without `bash` |
-| Cloudflare OS | 5 (router, backend, 3 gatekeepers) | yes | yes, without PDF export |
+| Cloudflare OS | 5 (router, backend, 3 connectors) | yes, without its connectors | yes, without connectors or PDF export; needs CellB fixes ³ |
 | camelAI, from its committed files | 2 | **no** | **no** |
 
 ¹ With a model endpoint and a browser endpoint given to CellB. ² With a model endpoint.
+³ statewalker/cellb.dev#646 (an app's data is lost when its code changes), #647 and #648 (#1051).
 
 Real runs agree where they exist: EmDash (`cellb.dev/examples/emdash`), CamelRun (#1045), Cloudflare
-OS's backend in Node (#608). #1048 and #1051 are running camelAI and Cloudflare OS now. #1048 already
-reports camelAI's self-host build, not these files, working on CellB in Node, chat included. Both
-will correct this table when they finish.
+OS's backend on CellB in Node and in a tab (#1051; its router was not run). #1048 reports camelAI's
+self-host build, not these files, working on CellB in Node, chat included; it is still running and
+will correct the last row.
+
+**What stops Cloudflare OS's connectors on CellB (#1051):** each is a Worker that hands live objects
+(RPC stubs) to the backend, and CellB's fragment host refuses those between Workers, on purpose
+(statewalker/cellb.dev#651). They pass on workerd as separate Workers, and on CellB only when bundled
+into the backend, with a fix (#649). So the declaration marks such bindings (`stubs: true`), and
+whether CellB should allow them is a decision for #1040. 11 of the 21 also fail to build on CellB until
+statewalker/cellb.dev#650 is fixed.
 
 **What stops camelAI's committed files:**
 
@@ -157,7 +167,9 @@ build the apps it publishes or run Python analysis, which is much of its purpose
 - **The owner's secrets.** The vault is opened by the client, and an application's Worker needs its
   secrets without a client present. #1040 must decide where they live (see
   [sealed-fragment-secrets](sealed-fragment-secrets.md)).
-- **Access.** Each application keeps its own users. Someone in the workbench signs in a second time.
+- **Access.** Each application keeps its own users, so someone in the workbench signs in a second
+  time. Cloudflare OS also accepts a signed token per request (its Cloudflare Access mode), which a
+  host could use to sign its user in (#1051).
 - **The framing defence.** Rewriting `frame-ancestors` lifts a defence against clickjacking. The
   host should name exactly the workbench's origin, never drop the header.
 
@@ -170,5 +182,7 @@ build the apps it publishes or run Python analysis, which is much of its purpose
 3. Decide where generated and owner's secrets are kept.
 4. Spike it with **EmDash first** (one Worker, runs on every CellB host), then Cloudflare OS (several
    Workers). camelAI last.
-5. Declare camelAI from its self-host build. File Durable Objects of another Worker (`script_name`) as
+5. Decide whether live objects may cross between an application's Workers on CellB
+   (statewalker/cellb.dev#651). Cloudflare OS's connectors depend on it.
+6. Declare camelAI from its self-host build. File Durable Objects of another Worker (`script_name`) as
    a CellB gap only if #1048 finds that build needs it.

@@ -2,6 +2,12 @@
 // each upstream repository, so that check.ts can compare them with the real files.
 import type { ExternalApplication } from "./application.ts";
 
+// Cloudflare OS's connectors, by binding: what is lost where they cannot run.
+const CONNECTORS = {
+  GATEKEEPER_CONTEXT: "the Context Library connector",
+  GATEKEEPER_SCHEDULER: "the Scheduled Tasks connector",
+  GATEKEEPER_GITHUB: "the GitHub connector",
+};
 const SANDBOX = "allow-scripts allow-same-origin allow-forms allow-popups";
 
 export const emdash: ExternalApplication = {
@@ -71,12 +77,16 @@ export const cloudflareOs: ExternalApplication = {
         GATEKEEPER_SCHEDULER: { worker: "scheduler" },
         GATEKEEPER_GITHUB: { worker: "github" },
       },
+      optional: CONNECTORS,
     },
     backend: {
       config: "packages/workshop-backend/wrangler.jsonc",
       values: {
         PUBLIC_BASE_URL: { origin: "url" },
         ADMINS: { setting: "admins" },
+        // The three together, or none.
+        CF_AI_GATEWAY: { setting: "aiGateway" },
+        CF_AI_GATEWAY_ACCOUNT_ID: { setting: "aiGatewayAccount" },
         CF_AI_GATEWAY_API_TOKEN: { secret: "aiGatewayToken", optional: "Cloudflare's models" },
       },
       // Not in its configuration: its own deploy scripts add these.
@@ -85,17 +95,29 @@ export const cloudflareOs: ExternalApplication = {
           worker: "context",
           entrypoint: "GatekeeperVendor",
           props: { sharingDomain: "default" },
+          stubs: true,
         },
-        GATEKEEPER_SCHEDULER: { worker: "scheduler", entrypoint: "GatekeeperVendor" },
-        GATEKEEPER_GITHUB: { worker: "github", entrypoint: "GatekeeperVendor" },
+        GATEKEEPER_SCHEDULER: {
+          worker: "scheduler",
+          entrypoint: "GatekeeperVendor",
+          stubs: true,
+        },
+        GATEKEEPER_GITHUB: { worker: "github", entrypoint: "GatekeeperVendor", stubs: true },
       },
-      optional: { BROWSER: "exporting a gadget to PDF" },
+      optional: { ...CONNECTORS, BROWSER: "exporting a gadget to PDF" },
     },
-    context: { config: "packages/gatekeeper-context/wrangler.jsonc" },
-    scheduler: { config: "packages/gatekeeper-scheduler/wrangler.jsonc" },
+    context: {
+      config: "packages/gatekeeper-context/wrangler.jsonc",
+      values: { BASE_URL: { origin: "url", path: "/gatekeeper/context" } },
+    },
+    scheduler: {
+      config: "packages/gatekeeper-scheduler/wrangler.jsonc",
+      values: { BASE_URL: { origin: "url", path: "/gatekeeper/scheduler" } },
+    },
     github: {
       config: "packages/gatekeeper-github/wrangler.jsonc",
       values: {
+        BASE_URL: { origin: "url", path: "/gatekeeper/github" },
         CLIENT_ID: { secret: "githubClientId", optional: "GitHub" },
         CLIENT_SECRET: { secret: "githubClientSecret", optional: "GitHub" },
       },

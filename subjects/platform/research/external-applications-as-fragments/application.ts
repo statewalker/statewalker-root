@@ -19,7 +19,8 @@ export interface ExternalApplication {
   services?: Readonly<Record<string, SideService>>;
   /** Pages of the application the workbench shows in a frame. */
   frames?: Readonly<Record<string, { path: string; sandbox: string; ancestors: Ancestors }>>;
-  /** A path that answers 2xx when the application is up. */
+  /** A path that answers 2xx when the application is up. It should reach the server's code, not
+   * only its static files; Cloudflare OS has no such plain HTTP path. */
   health: string;
 }
 
@@ -31,9 +32,20 @@ export interface ApplicationWorker {
   /** Service bindings, added to or replacing the configuration's: another Worker of this
    * application (or itself). */
   bind?: Readonly<
-    Record<string, { worker: string; entrypoint?: string; props?: Record<string, unknown> }>
+    Record<
+      string,
+      {
+        worker: string;
+        entrypoint?: string;
+        props?: Record<string, unknown>;
+        /** Live objects (RPC stubs) cross this binding, which not every host allows between
+         * separate Workers. */
+        stubs?: true;
+      }
+    >
   >;
-  /** Bindings it runs without, and what is lost: the host leaves them out if it has none. */
+  /** Bindings it runs without (its configuration's or those of `bind`), and what is lost: the
+   * host leaves out those it cannot give. */
   optional?: Readonly<Record<string, string>>;
 }
 
@@ -48,8 +60,8 @@ export type Value =
   /** A random secret the host makes at installation and keeps; the same name is the same value,
    * so two Workers can share one. */
   | { generated: string; bytes?: number }
-  /** The application's public address. */
-  | { origin: "url" | "host" }
+  /** The application's public address, or a path under it. */
+  | { origin: "url" | "host"; path?: string }
   /** The address of one of its `services`. */
   | { service: string }
   /** Another fragment's application (a fragment this one `requires`). */
