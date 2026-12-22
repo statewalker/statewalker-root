@@ -82,6 +82,7 @@ Decisions that span several of this subject's projects. Name each file `adr/YYYY
 One cited note per question, `research/<slug>.md`, linked from the ticket that asked it.
 
 - [external-applications-as-fragments](research/external-applications-as-fragments.md): How could camelAI and Cloudflare OS become fragments, at least their UI, and how does a fragment declare its external application (EmDash, CamelRun, Cloudflare OS, camelAI) (#1049)?
+- [cloudflare-os-and-camelai-compared](research/cloudflare-os-and-camelai-compared.md): How do Cloudflare OS and camelAI compare, which use cases does each fit, and what is worth borrowing (#1050)?
 - [fragment-declaration-api-prototype](research/fragment-declaration-api-prototype.md): Does the declaration API of ADR fragment-declaration-api hold on hello and notes, and what does it save (#961)?
 - [fragment-declaration-alternatives](research/fragment-declaration-alternatives/07-solution-and-migration.md): Do five other ways to declare fragments beat ADR fragment-declaration-api? None replaces it: the tightened API, plain-JSON kernel schemas, transparent commands and the migration path, notes 00–10 (#1015).
 - [fragment-do-limits](research/fragment-do-limits.md): How many FragmentDO+facet pairs can workerd, CellB on Node and CellB in the browser start, and how does a cluster over one RustFS bucket spread them (#974)?
