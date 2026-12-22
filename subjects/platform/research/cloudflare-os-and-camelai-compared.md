@@ -1,6 +1,6 @@
 # Cloudflare OS and camelAI compared: strengths, weaknesses and use cases
 
-Research for `statewalker/statewalker-root#1050`, 2026-12-22. Read, not run:
+Research for `statewalker/statewalker-root#1050`, 2026-12-22. Read here, not run:
 [Cloudflare OS](https://github.com/cloudflare/cloudflare-os) (Apache-2.0) at `d66b51e94d156ef4bbf97de4027060563e2c2e8e`
 (2026-12-21) and [camelAI](https://github.com/qaml-ai/camelAI) (MIT) at `9af7ab6e4363155edf066d3408bc0956b3a7a61a`
 (2026-12-18). Paths marked *cfos:* and *camel:* are in those repositories. **(inference)** marks this note's own
@@ -119,16 +119,21 @@ From each project's configuration. #1048 and #1051 own the complete lists.
 | Other services | A model endpoint | CamelRun, a model endpoint, a dispatcher Worker for deployed apps |
 | Frontend | A static single-page app that talks Cap'n Web over one WebSocket | React Router, rendered on the server; the chat reads CamelRun |
 
-**On our hosts, known before these tickets:**
+**On our hosts:**
 
-- **Cloudflare OS:** a chat turn ran on workerd and on CellB in Node, on an earlier version (2026-12-05), with
-  gatekeepers not reached on CellB ([cloudflare-os-local](../../runtimes/research/cloudflare-os-local.md), #608).
-- **camelAI:** only its agent service was run. CamelRun works on workerd and on CellB in Node and Chromium, with one
-  workaround in Chromium and no `bash` there (#1045).
+| | Cloudflare OS (#1051) | camelAI (#1048) |
+|---|---|---|
+| workerd | Runs unchanged, under Wrangler's test harness | Pending |
+| CellB in Node | Runs unchanged; the two connectors tried need bundling into the backend and a small fix (statewalker/cellb.dev#649) | Pending |
+| CellB in Chromium | Backend, frontend, agent and an app run in one tab and survive a reload, with two workarounds (statewalker/cellb.dev#646, statewalker/cellb.dev#647). Connectors as in Node; PDF export needs an outside browser | Pending |
+
+- The Cloudflare OS runs used the same commit as this note, CellB 0.30.0 and a scripted model, offline. Not run: a real
+  model provider, the other 19 connectors, several users, load, and a workerd server without Wrangler. Details:
+  `subjects/runtimes/research/cloudflare-os-in-a-tab.md` (#1053).
+- camelAI's agent service, CamelRun, works on workerd and on CellB in Node and Chromium, with one workaround in Chromium
+  and no `bash` there (#1045).
 - **(inference)** Cloudflare OS is the easier one to host on CellB: no containers, fewer services, a static frontend.
-  Its risk is the new runtime features. camelAI's interface and chat could run without containers, but not its builds.
-
-**Results of #1048 and #1051:** pending; to be added here.
+  camelAI's interface and chat could run without containers, but not its builds.
 
 ## What it means for the platform
 
