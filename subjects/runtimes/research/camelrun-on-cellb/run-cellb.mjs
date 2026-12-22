@@ -1,0 +1,20 @@
+// CamelRun's self-host bundle on CellB in Node. node run-cellb.mjs [port] [camelfsUrl]
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
+import { loadProject } from "@statewalker/cellb/node";
+import { serveNode } from "./serve-node.ts";
+const [port = "8788", camelfs = ""] = process.argv.slice(2);
+const strip = (s) => new Function(`return (${s.split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n")})`)();
+const cfg = strip(readFileSync("./camelrun/v2/self-host/wrangler.celld.jsonc", "utf8"));
+cfg.main = "index.js"; delete cfg.$schema; delete cfg.containers;
+const sec = JSON.parse(readFileSync("env.json", "utf8"));
+Object.assign(cfg.vars, sec, { TOOL_IDENTITY_ISSUER: `http://127.0.0.1:${port}/v2` });
+if (camelfs) Object.assign(cfg.vars, { CAMELFS_BACKEND: "http", CAMELFS_URL: camelfs, CAMELFS_SIGNING_KEY: process.env.CAMELFS_SIGNING_KEY });
+writeFileSync("project/wrangler.json", JSON.stringify(cfg, null, 1));
+const dd = process.env.DATA ?? "data"; if (!process.env.KEEP) rmSync(dd, { recursive: true, force: true }); mkdirSync(dd, { recursive: true });
+let h = async () => new Response("starting", { status: 503 });
+const s = await serveNode((r) => h(r), { port: +port });
+const t = Date.now();
+const p = await loadProject("project", { data: dd });
+h = (r) => p.fetch(r);
+process.on("SIGTERM", async () => { await p.close(); process.exit(0); });
+console.log("loaded in", Date.now() - t, "ms; unsupported:", p.unsupported, s.url);
