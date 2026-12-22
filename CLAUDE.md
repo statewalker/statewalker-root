@@ -75,11 +75,11 @@ repository-management tools now live in this repository's `tools/`). The private
 order).
 
 **Package names** put the family first: `@statewalker/{family}.{domain}[.{aspect}]`. The platform's
-libraries are family `core` (`core.kernel`, `core.files`), statewalker-fsm's `fsm` (`fsm.process`); `{domain}` is a hyphenated slug
+libraries are family `core` (`core.sdk`, `core.host`), statewalker-fsm's `fsm` (`fsm.process`); `{domain}` is a hyphenated slug
 (`app-runtime`, never `app.runtime`); `{aspect}` is one segment from a fixed list: none (headless,
 React-free logic), `view` (renderer contracts without React), `view-react`/`view-shadcn` (renderers),
-`browser`/`node`/`workerd` (platform halves). The directory matches the unscoped name
-(`packages/core.kernel.node`). A fragment's own package mirrors its id: `@statewalker/system.<name>`
+`browser`/`node`/`workerd` (platform halves; `core.shell.browser`, the page, may use React). The directory matches the unscoped name
+(`packages/core.host.node`). A fragment's own package mirrors its id: `@statewalker/system.<name>`
 for a core fragment (id `system.<name>`), `@statewalker/fragment.<name>` for another of ours (id
 `org.statewalker.<name>`); every key it declares is `<fragment id>/<local key>`, and its `api.ts`
 exports `ID`. Infrastructure libraries keep their family prefix (`webrun-*`, `vcs-*`, `httpeers-*`,
