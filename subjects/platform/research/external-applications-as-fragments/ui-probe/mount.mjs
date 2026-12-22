@@ -1,0 +1,15 @@
+import { createRequire } from 'node:module'; import { readdirSync } from 'node:fs'
+const store='/home/user/cloudflare/cloudflare-os/node_modules/.pnpm/', d=readdirSync(store).find(n=>/^playwright-core@/.test(n))
+const { chromium } = createRequire(import.meta.url)(store+d+'/node_modules/playwright-core')
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']}); const p=await b.newPage({viewport:{width:1200,height:800}})
+const log=[]; p.on('console',m=>m.type()==='error'&&log.push(m.text().slice(0,260))); p.on('pageerror',e=>log.push('PAGE '+e.message.slice(0,260))); p.on('websocket',w=>log.push('ws '+w.url()))
+await p.goto('http://localhost:4102/'); await p.waitForTimeout(6000)
+const t=()=>p.locator('#pane').innerText().then(x=>JSON.stringify(x.slice(0,250)))
+console.log('pane',await t()); console.log('address',p.url(),'title',await p.title(),'router',await p.evaluate(()=>window.router?.state?.location?.pathname))
+console.log('before',await p.evaluate(()=>window.before)); console.log('after ',await p.evaluate(()=>window.after))
+console.log('pane box',await p.evaluate(()=>{const e=document.querySelector('#pane').firstElementChild.getBoundingClientRect();return [e.width,e.height]}))
+await p.screenshot({path:'/tmp/probe/mount1.png'})
+try{ await p.evaluate(()=>window.router.navigate({to:'/signup'})); await p.waitForTimeout(1500); const pane=p.locator('#pane')
+ await pane.locator('input:not([type=password])').first().fill('bob'+Date.now()%1e5); for(const i of await pane.locator('input[type=password]').all()) await i.fill('correct-horse-battery')
+ await pane.locator('button[type=submit]').click(); await p.waitForTimeout(6000); console.log('signed up',await t(),p.url(),await p.title()) }catch(e){console.log('act',e.message.slice(0,400))}
+await p.screenshot({path:'/tmp/probe/mount2.png'}); console.log([...new Set(log)].slice(0,10)); await b.close()

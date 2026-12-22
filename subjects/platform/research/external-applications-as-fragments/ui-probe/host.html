@@ -1,0 +1,13 @@
+<!doctype html><title>workbench</title><style>body{margin:0;font:14px Georgia}#bar{height:60px;padding:8px}#bar button{padding:4px 10px;border:2px solid teal;border-radius:4px;background:#eef}#bar h2{font-size:20px;margin:0 8px;display:inline}#pane{width:1100px;height:640px;overflow:auto;border:1px solid red;position:relative}</style>
+<script type="importmap">{"imports":{"react":"/host/react.js","react-dom":"/host/dom.js","react-dom/client":"/host/client.js","react/jsx-runtime":"/host/jsx.js"}}</script>
+<div id=bar><h2>Workbench</h2><button id=b>A button</button><a id=a href="#">link</a></div><div id=pane></div>
+<script type=module>
+const cs=()=>JSON.stringify(['h2','b','a'].map(i=>{const e=document.querySelector(i=='h2'?'#bar h2':'#'+i),s=getComputedStyle(e);return [i,s.fontFamily,s.fontSize,s.color,s.padding,s.borderTopWidth,s.textDecorationLine,s.boxSizing,s.cursor]}));
+window.before=cs();
+globalThis.CFOS_API='ws://localhost:8787/api'
+const l=document.createElement('link');l.rel='stylesheet';l.href='/lib/style.css';if(!location.search.includes('nocss'))document.head.append(l);
+const React=(await import('react')), {createRoot}=await import('react-dom/client');
+const m=await import('/lib/cfos.js'); window.router=m.makeRouter('/');
+createRoot(document.getElementById('pane')).render(React.createElement(m.CloudflareOs,{router:window.router}));
+setTimeout(()=>{window.after=cs()},3000)
+</script>
