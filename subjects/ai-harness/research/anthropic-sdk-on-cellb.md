@@ -53,7 +53,7 @@ What to know when using it:
 
 1. Fix the thinking blocks ([statewalker-ai#147](https://github.com/statewalker/statewalker-ai/issues/147)), with a scripted Claude endpoint in the conformance suite.
 2. Add a thinking effort setting to the model configuration.
-3. Decide whether to build A, B or neither. A is small. B is what tools built on the SDK would need.
+3. Build A: chosen by Mikhail on 2026-12-22, filed as [statewalker-ai#148](https://github.com/statewalker/statewalker-ai/issues/148). B is not planned; it is what tools built on the SDK would need.
 
 ## Files
 
