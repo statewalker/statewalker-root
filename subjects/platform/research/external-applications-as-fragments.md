@@ -23,8 +23,8 @@ the code. Scripts and the declarations: [`external-applications-as-fragments/`](
   is #1040.
 - **A fragment should declare its application by pointing at each Worker's own wrangler file**, and
   add only what that file cannot say. This shape describes all four applications Mikhail named.
-  On paper EmDash, CamelRun and Cloudflare OS can then start on CellB; camelAI cannot yet, for three
-  reasons listed below.
+  On paper EmDash, CamelRun and Cloudflare OS can then start on CellB. camelAI's committed files ask
+  for three things CellB does not have, so its fragment has to declare its self-host build instead.
 
 ## The UIs
 
@@ -129,23 +129,25 @@ four are written out in [`declarations.ts`](external-applications-as-fragments/d
 | EmDash | 1 | yes | yes |
 | CamelRun | 1 | yes; `bash` only with its daemon | yes, without `bash` |
 | Cloudflare OS | 5 (router, backend, 3 gatekeepers) | yes | yes, without PDF export |
-| camelAI | 2 | **no** | **no** |
+| camelAI, from its committed files | 2 | **no** | **no** |
 
 ¹ With a model endpoint and a browser endpoint given to CellB. ² With a model endpoint.
 
 Real runs agree where they exist: EmDash (`cellb.dev/examples/emdash`), CamelRun (#1045), Cloudflare
-OS's backend in Node (#608). #1048 and #1051 are running camelAI and Cloudflare OS now, and will
-confirm or correct this table.
+OS's backend in Node (#608). #1048 and #1051 are running camelAI and Cloudflare OS now. #1048 already
+reports camelAI's self-host build, not these files, working on CellB in Node, chat included. Both
+will correct this table when they finish.
 
-**What stops camelAI:**
+**What stops camelAI's committed files:**
 
 - its dispatcher uses Durable Objects of the main Worker (`script_name`), which CellB does not
   support;
 - it needs Cloudflare Artifacts, a git store, which CellB does not know;
 - its dispatcher declares a dispatch namespace, which CellB does not provide.
 
-camelAI's own self-host build replaces the last two and rebuilds the dispatcher, so declaring that
-build instead leaves the first gap for CellB **(inference)**. Without containers camelAI also cannot
+camelAI's own self-host build replaces the last two and rebuilds the dispatcher, and #1048
+shows that build is the one to declare. How its dispatcher reaches the main Worker's objects there is
+still to be read from #1048. Without containers camelAI also cannot
 build the apps it publishes or run Python analysis, which is much of its purpose.
 
 ### What it does not solve
@@ -168,4 +170,5 @@ build the apps it publishes or run Python analysis, which is much of its purpose
 3. Decide where generated and owner's secrets are kept.
 4. Spike it with **EmDash first** (one Worker, runs on every CellB host), then Cloudflare OS (several
    Workers). camelAI last.
-5. File Durable Objects of another Worker (`script_name`) as a CellB gap if camelAI is wanted.
+5. Declare camelAI from its self-host build. File Durable Objects of another Worker (`script_name`) as
+   a CellB gap only if #1048 finds that build needs it.
