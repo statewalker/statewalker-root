@@ -19,7 +19,7 @@ applications that run as Dynamic Workers. They differ in what the application is
 
 | Choose | When |
 |---|---|
-| **Cloudflare OS** | Many non-technical people work on sensitive company data, and each outside action must be reviewable |
+| **Cloudflare OS** | Many non-technical people work on sensitive company data, and what an agent does outside must be reviewable |
 | **camelAI** | A small team wants real web apps, dashboards and data analysis, published to users outside the team |
 | **Neither, as a base for the platform** | Both are complete products with their own users, storage and shell. Borrow parts (last section) |
 
@@ -37,7 +37,7 @@ applications that run as Dynamic Workers. They differ in what the application is
 | **Models** | Anthropic, OpenAI, Google, Workers AI, Ollama | Anthropic, OpenAI, OpenRouter, Bedrock, custom endpoints |
 | **Connections** | About 20 gatekeepers (Google, Microsoft 365, GitHub, GitLab, Slack read-only, Notion, any MCP server…) | About 50 entries: SQL databases, warehouses and SaaS, plus remote MCP and generic HTTP |
 | **Default access** | None. A person introduces each resource to each agent or gadget | Every connection of the workspace, for its agents and, by default, its deployed apps |
-| **Writes to outside services** | Queued for a person to approve later, singly or in bulk, with the result simulated where the gatekeeper can. Some kinds can be auto-approved | Allowed by each connection's settings. Imported API operations start read-only. No approval queue for the workspace agent's writes found; an agent inside a deployed app can require approval per tool |
+| **Writes to outside services** | In a chat, by default: queued for a person to approve later, singly or in bulk, simulated where the gatekeeper can. A chat in Auto mode applies most kinds itself. A gadget or hook running outside a chat writes at once, as the workspace's owner ² | Allowed by each connection's settings. Imported API operations start read-only. No approval queue for the workspace agent's writes found; an agent inside a deployed app can require approval per tool |
 | **Reach from outside** | Web UI, inbound email, schedules | Web UI, Slack, Discord, Telegram, email, schedules, workflows without a model |
 | **Internet from generated code** | Server: GET and HEAD to public sites. Client: none | Server: any public address; private addresses blocked |
 | **Running it yourself** | On your Cloudflare account (hosted wizard or starter repository). Local mode for trials. A production workerd setup is "coming soon" | One x86-64 Linux machine with Docker Compose, supported and versioned. No documented route to your own Cloudflare account |
@@ -46,6 +46,8 @@ applications that run as Dynamic Workers. They differ in what the application is
 | **Project health** ¹ | 1,316 commits by 40 authors since 2025-07; 142 in the last month. Takes only small outside patches | 3,656 commits by 12 authors since 2025-12; 331 in the last month |
 
 ¹ Counted with `git log` on each default branch; a rewrite or import can hide earlier history.
+² Held for review if the workspace has read restricted data, or if someone allowed only to use the gadget has it open
+(*cfos: workshop-backend/src/overseer.ts*, `#stagedRun`; `ChatMode` in *workshop-shared/src/api.ts*).
 
 ## Cloudflare OS
 
@@ -53,7 +55,7 @@ applications that run as Dynamic Workers. They differ in what the application is
 
 - **The most complete permission model of the two.** Access is by introduction, credentials stay in the gatekeeper, and
   every read and action is logged (*cfos: README.md*).
-- **Approval need not stop the agent.** Many gatekeepers simulate the result of a write, so the agent continues and the
+- **Approval need not stop the agent.** In a chat, many gatekeepers simulate the result of a write, so the agent continues and the
   person decides later. Some writes can't be simulated, such as SQL on Supabase.
 - **Sharing does not leak by accident.** A person who opens a live shared gadget must be able to read what the gadget
   read, with their own account (*cfos: docs/observers.md*). View-only snapshots are a deliberate exception.
@@ -64,7 +66,10 @@ applications that run as Dynamic Workers. They differ in what the application is
 
 - **Gadgets are small by design.** No npm in the client, no public URL, one Durable Object class. It does not produce a
   website for customers.
-- **No data-analysis environment.** No Python, no notebook, no direct database connection except Supabase.
+- **No data-analysis environment.** No Python, no notebook, no direct database connection except Supabase and
+  BigQuery (read-only SQL).
+- **Approval covers chats, not running apps.** Once a gadget is connected to a service, its writes normally apply without
+  asking, and agents started by a gadget run in Auto mode.
 - **Tied to very new runtime features:** facets (including cloning them), persistent stubs, `ctx.exports`. Any other
   host has to follow workerd closely.
 - **Production self-hosting outside Cloudflare is not documented yet.**
