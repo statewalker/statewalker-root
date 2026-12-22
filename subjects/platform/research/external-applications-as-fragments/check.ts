@@ -5,7 +5,7 @@
 //
 // The arguments are checkouts of the four repositories.
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -92,7 +92,10 @@ function check(app: ExternalApplication, root: string, host: Record<string, unkn
       if (!KNOWN_COMPATIBILITY_FLAGS.includes(flag))
         mistakes.push(`note: ${name}: flag ${flag} unknown to CellB`);
     for (const [binding, target] of Object.entries(worker.bind ?? {}))
-      if (!app.workers[target.worker])
+      if ("module" in target) {
+        if (!existsSync(join(root, target.module)))
+          mistakes.push(`${name}.${binding}: no file ${target.module}`);
+      } else if (!app.workers[target.worker])
         mistakes.push(`${name}.${binding}: no Worker ${target.worker}`);
       else if (target.stubs && target.worker !== name)
         // Seen by running it (#1051); CellB's support table does not say it.

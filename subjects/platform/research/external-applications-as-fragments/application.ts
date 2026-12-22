@@ -29,8 +29,8 @@ export interface ApplicationWorker {
   config: string;
   /** Values for its `vars` and secrets. A name left out keeps the configuration's own value. */
   values?: Readonly<Record<string, Value>>;
-  /** Service bindings, added to or replacing the configuration's: another Worker of this
-   * application (or itself). */
+  /** Bindings added to or replacing the configuration's: another Worker of this application (or
+   * itself), or a module of the application that stands in for a product the host lacks. */
   bind?: Readonly<
     Record<
       string,
@@ -42,6 +42,7 @@ export interface ApplicationWorker {
          * separate Workers. */
         stubs?: true;
       }
+      | { module: string }
     >
   >;
   /** Bindings it runs without (its configuration's or those of `bind`), and what is lost: the
@@ -64,8 +65,10 @@ export type Value =
   | { origin: "url" | "host"; path?: string }
   /** The address of one of its `services`. */
   | { service: string }
-  /** Another fragment's application (a fragment this one `requires`). */
-  | { application: string; value: "url" };
+  /** From another fragment's application (one this fragment `requires`): its `url`, or a value the
+   * fragments' own code makes there at setup, such as a tenant's token. Two applications may need
+   * each other's `url`, so a host gives every address before it starts any of them. */
+  | { application: string; value: string };
 
 export interface SideService {
   /** A container image the host may start, where it has an engine. */

@@ -23,8 +23,9 @@ the code. Scripts and the declarations: [`external-applications-as-fragments/`](
   is #1040.
 - **A fragment should declare its application by pointing at each Worker's own wrangler file**, and
   add only what that file cannot say. This shape describes all four applications Mikhail named.
-  EmDash, CamelRun and Cloudflare OS (without its connectors) can then start on CellB. camelAI's committed files ask
-  for three things CellB does not have, so its fragment has to declare its self-host build instead.
+  EmDash, CamelRun and Cloudflare OS (without its connectors) can then start on CellB. camelAI
+  can too, from its self-host build and with its own stand-ins for two bindings, but without building
+  or serving the apps it is for.
 
 ## The UIs
 
@@ -60,7 +61,7 @@ workbench view needs them, since that code still changes quickly.
 ### What the four applications showed
 
 1. **One application is often several Workers.** Cloudflare OS is a router, a backend and about 21
-   gatekeepers; camelAI has a dispatcher for the apps it publishes, and a Discord bridge.
+   gatekeepers; camelAI has a second Worker that serves the apps it publishes, and a Discord bridge.
 2. **Their wrangler files already hold most of it**: bindings, Durable Object classes, migrations,
    crons, assets. Copying that into the declaration would create a second list to keep in step
    (camelAI's main Worker alone has 40 entries).
@@ -72,8 +73,12 @@ workbench view needs them, since that code still changes quickly.
 5. **Secrets come in two kinds**: ones the host can invent (signing keys, two of which must be equal
    in two Workers) and ones only the owner has (OAuth, model keys).
 6. **Two of the four refuse to be framed**: camelAI, and EmDash's admin (`frame-ancestors 'none'`).
-7. **Some of what they need is not a Worker**: CamelRun's shell daemon, camelAI's git store.
+7. **Some of what they need is not a Worker**: CamelRun's shell daemon, camelAI's git server.
 8. **Most missing bindings only cost a feature**, but only the application's author knows which.
+9. **Applications depend on each other both ways** (#1048). camelAI calls CamelRun, which calls back,
+   so each needs the other's address, and three of camelAI's secrets exist only once CamelRun is up.
+10. **An application may bring its own stand-in for a binding**: camelAI has modules for `AI` and
+    `ARTIFACTS`.
 
 ### The shape
 
@@ -89,19 +94,19 @@ defineFragment({
         config: "wrangler.jsonc",                       // bindings, classes, crons: only here
         values: {
           WORKER_BASE_URL: { origin: "url" },
-          DO_RPC_CAPABILITY_KEY: { generated: "do-rpc" },  // same name, same value
-          AGENT_RUNTIME_URL: { application: "com.camelai.run", value: "url" },
+          TOKEN_SIGNING_SECRET: { generated: "token-signing" },
+          SELFHOST_AI_API_KEY: { secret: "aiKey" },     // the owner gives it
+          AGENT_RUNTIME_V2_API_TOKEN: { application: "com.camelai.run", value: "apiToken" },
         },
-        bind: { DISPATCHER: { worker: "dispatcher" } },
-        optional: { EMAIL: "sending email" },           // what is lost without it
+        bind: { ARTIFACTS: { module: "infra/selfhost/artifacts-binding.worker.js" } },
+        optional: { DISPATCHER: "serving published apps" }, // what is lost without it
       },
-      dispatcher: { config: "workers/dispatcher/wrangler.jsonc", values: { … } },
     },
     ingress: "app",
     origin: { subdomains: true },
-    services: { artifacts: { image: "…" } },
+    services: { artifacts: { url: "artifactsUrl" } },
     frames: { workspace: { path: "/", sandbox: "…", ancestors: "blocked" } },
-    health: "/",
+    health: "/api/selfhost/health",
   },
 })
 ```
@@ -129,41 +134,35 @@ a check.
 | Application | Workers declared | CellB in Node ¹ | CellB in a tab ² |
 |---|---|---|---|
 | EmDash | 1 | yes | yes |
-| CamelRun | 1 | yes; `bash` only with its daemon | yes, without `bash` |
+| CamelRun | 1 | yes; `bash` only with its daemon | yes, without `bash`; needs a CellB fix (statewalker/cellb.dev#655) |
 | Cloudflare OS | 5 (router, backend, 3 connectors) | yes, without its connectors | yes, without connectors or PDF export; needs CellB fixes ³ |
-| camelAI, from its committed files | 2 | **no** | **no** |
+| camelAI ⁴ | 1 | yes, without building or serving apps, notebooks, email | the same; needs CellB fixes ⁵ |
 
 ¹ With a model endpoint and a browser endpoint given to CellB. ² With a model endpoint.
 ³ statewalker/cellb.dev#646 (an app's data is lost when its code changes), #647 and #648 (#1051).
+⁴ With CamelRun and camelAI's git server beside it, and CamelRun's address replaced in its build.
+⁵ statewalker/cellb.dev#652 to #655 (#1048).
 
 Real runs agree where they exist: EmDash (`cellb.dev/examples/emdash`), CamelRun (#1045), Cloudflare
-OS's backend on CellB in Node and in a tab (#1051; its router was not run). #1048 reports camelAI's
-self-host build, not these files, working on CellB in Node, chat included; it is still running and
-will correct the last row.
+OS's backend on CellB in Node and in a tab (#1051; its router was not run). #1048 ran
+camelAI's workspace and chat on CellB in Node and in a tab, with a scripted model and its local sign-in
+bypass. It did not show app building or publishing working on any host, workerd included.
 
 **What stops Cloudflare OS's connectors on CellB (#1051):** each is a Worker that hands live objects
 (RPC stubs) to the backend, and CellB's fragment host refuses those between Workers, on purpose
 (statewalker/cellb.dev#651). They pass on workerd as separate Workers, and on CellB only when bundled
-into the backend, with a fix (#649). So the declaration marks such bindings (`stubs: true`), and
+into the backend, with a fix (statewalker/cellb.dev#649). So the declaration marks such bindings (`stubs: true`), and
 whether CellB should allow them is a decision for #1040. 11 of the 21 also fail to build on CellB until
 statewalker/cellb.dev#650 is fixed.
 
-**What stops camelAI's committed files:**
-
-- its dispatcher uses Durable Objects of the main Worker (`script_name`), which CellB does not
-  support;
-- it needs Cloudflare Artifacts, a git store, which CellB does not know;
-- its dispatcher declares a dispatch namespace, which CellB does not provide.
-
-camelAI's own self-host build replaces the last two and rebuilds the dispatcher, and #1048
-shows that build is the one to declare. How its dispatcher reaches the main Worker's objects there is
-still to be read from #1048. Without containers camelAI also cannot
-build the apps it publishes or run Python analysis, which is much of its purpose.
+**What stops camelAI's published apps on CellB:** the Worker that serves them uses Durable Objects of
+the main Worker (`script_name`), which CellB does not support, and building them needs a Linux
+container, which CellB does not have (#1048).
 
 ### What it does not solve
 
-- **First-run setup.** EmDash has a setup wizard, and camelAI needs an agent definition and a webhook
-  secret created in CamelRun. That is a procedure, so it belongs in the fragment's own code.
+- **First-run setup.** EmDash has a setup wizard, and camelAI needs a tenant and a webhook
+  created in CamelRun. That is a procedure, so it belongs in the fragment's own code.
 - **The owner's secrets.** The vault is opened by the client, and an application's Worker needs its
   secrets without a client present. #1040 must decide where they live (see
   [sealed-fragment-secrets](sealed-fragment-secrets.md)).
@@ -181,8 +180,9 @@ build the apps it publishes or run Python analysis, which is much of its purpose
    `frame-ancestors` for it.
 3. Decide where generated and owner's secrets are kept.
 4. Spike it with **EmDash first** (one Worker, runs on every CellB host), then Cloudflare OS (several
-   Workers). camelAI last.
+   Workers).
 5. Decide whether live objects may cross between an application's Workers on CellB
    (statewalker/cellb.dev#651). Cloudflare OS's connectors depend on it.
-6. Declare camelAI from its self-host build. File Durable Objects of another Worker (`script_name`) as
-   a CellB gap only if #1048 finds that build needs it.
+6. Let applications that depend on each other learn their addresses before either starts, and leave
+   making tokens between them to the fragments' setup code.
+7. Keep camelAI out of the spike: it brings a second application, a git server and containers.

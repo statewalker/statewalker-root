@@ -129,6 +129,8 @@ export const cloudflareOs: ExternalApplication = {
   health: "/",
 };
 
+// As #1048 ran it. Its self-host build is generated from `wrangler.jsonc`, which is named here so
+// that check.ts can read it.
 export const camelai: ExternalApplication = {
   source: {
     repository: "https://github.com/qaml-ai/camelAI",
@@ -142,38 +144,43 @@ export const camelai: ExternalApplication = {
         TOKEN_SIGNING_SECRET: { generated: "token-signing" },
         INTEGRATION_SECRET_KEY: { generated: "integrations" },
         DO_RPC_CAPABILITY_KEY: { generated: "do-rpc" },
+        ADMIN_API_KEY: { generated: "admin" },
+        LOCAL_ARTIFACTS_SECRET: { generated: "artifacts" },
         WORKER_BASE_URL: { origin: "url" },
-        AGENT_RUNTIME_URL: { application: "com.camelai.run", value: "url" },
-        AGENT_RUNTIME_API_TOKEN: { secret: "agentRuntimeToken" },
         LOCAL_ARTIFACTS_BASE_URL: { service: "artifacts" },
+        SELFHOST_AI_PROVIDER: { setting: "aiProvider" },
+        SELFHOST_AI_BASE_URL: { setting: "aiBaseUrl" },
+        SELFHOST_AI_MODEL: { setting: "aiModel" },
+        SELFHOST_AI_API_KEY: { secret: "aiKey" },
+        // CamelRun's address itself is fixed in camelAI's code: the build has to replace it.
+        AGENT_RUNTIME_V2_TENANT: { application: "com.camelai.run", value: "tenant" },
+        AGENT_RUNTIME_V2_API_TOKEN: { application: "com.camelai.run", value: "apiToken" },
+        AGENT_RUNTIME_V2_EVENTS_WEBHOOK_SECRET: {
+          application: "com.camelai.run",
+          value: "webhookSecret",
+        },
       },
       bind: {
         WORKER_SELF_REFERENCE: { worker: "app" },
-        DISPATCHER: { worker: "dispatcher" },
+        AI: { module: "infra/selfhost/ai-binding.worker.js" },
+        ARTIFACTS: { module: "infra/selfhost/artifacts-binding.worker.js" },
       },
       optional: {
-        AI: "models through Workers AI",
+        DISPATCHER: "serving published apps",
+        DISCORD_BRIDGE: "the Discord channel",
         BROWSER: "screenshots of published apps",
         EMAIL: "sending email",
         ERROR_ANALYTICS: "error metrics",
         OBSERVABILITY_EVENTS: "usage metrics",
-        DISCORD_BRIDGE: "the Discord channel",
-        PROJECT_BUILD_SANDBOX: "building published apps",
+        PROJECT_BUILD_SANDBOX: "building apps",
         ANALYSIS_SANDBOX: "Python data analysis",
         DB_QUERY_SANDBOX: "queries on outside databases",
-      },
-    },
-    dispatcher: {
-      config: "workers/dispatcher/wrangler.jsonc",
-      values: {
-        MAIN_APP_URL: { origin: "url" },
-        DO_RPC_CAPABILITY_KEY: { generated: "do-rpc" },
       },
     },
   },
   ingress: "app",
   origin: { subdomains: true },
-  services: { artifacts: { image: "infra/selfhost/local-artifacts.Dockerfile" } },
+  services: { artifacts: { url: "artifactsUrl" } },
   frames: { workspace: { path: "/", sandbox: SANDBOX, ancestors: "blocked" } },
-  health: "/",
+  health: "/api/selfhost/health",
 };
