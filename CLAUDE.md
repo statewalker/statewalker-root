@@ -75,11 +75,11 @@ repository-management tools now live in this repository's `tools/`). The private
 order).
 
 **Package names** put the family first: `@statewalker/{family}.{domain}[.{aspect}]`. The platform's
-libraries are family `core` (`core.kernel`, `core.files`), statewalker-fsm's `fsm` (`fsm.process`); `{domain}` is a hyphenated slug
+libraries are family `core` (`core.sdk`, `core.host`), statewalker-fsm's `fsm` (`fsm.process`); `{domain}` is a hyphenated slug
 (`app-runtime`, never `app.runtime`); `{aspect}` is one segment from a fixed list: none (headless,
 React-free logic), `view` (renderer contracts without React), `view-react`/`view-shadcn` (renderers),
-`browser`/`node`/`workerd` (platform halves). The directory matches the unscoped name
-(`packages/core.kernel.node`). A fragment's own package mirrors its id: `@statewalker/system.<name>`
+`browser`/`node`/`workerd` (platform halves; `core.shell.browser`, the page, may use React). The directory matches the unscoped name
+(`packages/core.host.node`). A fragment's own package mirrors its id: `@statewalker/system.<name>`
 for a core fragment (id `system.<name>`), `@statewalker/fragment.<name>` for another of ours (id
 `org.statewalker.<name>`); every key it declares is `<fragment id>/<local key>`, and its `api.ts`
 exports `ID`. Infrastructure libraries keep their family prefix (`webrun-*`, `vcs-*`, `httpeers-*`,
@@ -142,6 +142,11 @@ harness plans order their work by what it needs.
   left as issues. A new session must be able to rebuild the state from GitHub and the root alone.
   Write a handoff note only for what issues can't hold (`docs/agents/issue-tracker.md`,
   "Checkpoints"; `docs/process/handoffs.md`).
+- **Name every issue you ask the human about.** Wherever you ask the human something (a question
+  in chat, a `Waiting on human:` comment, a decision sent to the orchestrating session), give each
+  issue, pull request and option a one-line description beside its number:
+  `statewalker-fsm#493 (where the original keeps its record of dependent runs)`, never a bare
+  number. The human does not remember issues by number and must know what they are answering.
 - **The root records only what continuation needs.** When a subject advances, update its root
   files only where a new session needs it to continue on its own: dated entry points, ADRs,
   research, a handoff note. Never repeat what the code, a project's docs or a ticket already holds

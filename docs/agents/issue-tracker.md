@@ -159,6 +159,9 @@ be able to rebuild where the work stands from GitHub and the root alone. So, whi
   how to check it, for example the run, the branch or the child session.
 - **When the next step is the human's**, comment `Waiting on human: <exactly what>` at once, and
   set `ready-for-human` (not on Wayfinder tickets). Don't leave it only in a note.
+  Every issue, pull request or option it names carries a one-line description beside its number
+  (`statewalker-fsm#493 (where the original keeps its record of dependent runs)`), here and in
+  any question to the human in chat: the human does not remember issues by number.
 - **File what is left as issues**, with blocking edges, rather than as lists in a comment or a
   note.
 - **Write a handoff note only for what issues can't hold.** That means standing rules, a
