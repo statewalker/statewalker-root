@@ -82,11 +82,9 @@ ask the owner to copy a key by hand, which loses the start with nobody present.
 
 ## For #1040 to decide
 
-1. Whether the four additions stay in the field. This note recommends all four; the ADR lists them as
-   not confirmed by the human yet.
-2. Whether `credentials` and `ctx.application.fetch` are the manager channel for an application's own
-   API, which the ADR leaves open.
-3. Who may use the application through the fragment. The spike has **one tenant per app runtime**,
+The human confirmed the four additions on 2026-12-23; they are point 7 of the ADR. Still to decide:
+
+1. Who may use the application through the fragment. The spike has **one tenant per app runtime**,
    shared by everyone allowed to run its `ask` command. A tenant per person would need a kept
    credential per person, which the shape here does not have.
 
