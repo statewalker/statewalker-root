@@ -26,7 +26,8 @@ The file-based memory tool (`tools/memory/node`) throws a clear error, because W
 What to know when using it:
 
 - **Browser:** set `dangerouslyAllowBrowser: true`. The SDK's own guard does not fire in a Dedicated Worker (there is no `window`), so without the option it sends no `anthropic-dangerous-direct-browser-access` header. The fake endpoint refused such cross-origin requests, copying the real API's rule as we know it, and every call failed with "Failed to fetch". The key is then readable in the page, so use the user's own key or a proxy.
-- **Key:** pass `apiKey` from `env`. Reading it from `process.env` needs `nodejs_compat`. workerd turns that on by itself from compatibility date 2026-08-04; CellB 0.24.2 needs the flag. cellb.dev PR 520 already changes this.
+- **Key:** pass `apiKey` from `env`. Reading it from `process.env` needs `nodejs_compat`. workerd turns that on by itself from compatibility date 2026-08-04; CellB 0.24.2 needs the flag. cellb.dev PR 520, merged on 2026-12-22 after this check, makes CellB follow the project's date.
+- **Credential files:** the `profile` option and the default credential chain (config, OAuth and identity-token files) read files through a module that Worker bundles replace with a stand-in whose functions are unavailable. Pass `apiKey`, `authToken` or your own `credentials` provider instead (read, not run).
 - **SDK 1.x changed the wire format:** it sends `anthropic-version: 2026-10-21` and the key as `Authorization: Bearer`. SDK 0.129 sends `2023-06-01` and `x-api-key`. A proxy or a compatible endpoint must accept both.
 - **Own transport:** the `fetch` option takes a Durable Object stub's `fetch`. A client in a Worker drove a Durable Object that passed the Messages API through, streaming included, on all three hosts.
 
