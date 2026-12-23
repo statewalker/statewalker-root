@@ -6,7 +6,8 @@ part of [#1040](https://github.com/statewalker/statewalker-root/issues/1040) (ap
 contain and start existing Workers applications); what stays open there is listed below. Points 5
 and 6 were confirmed by the human the same day, in answer to a message, after the Matrix spike
 ([#1066](https://github.com/statewalker/statewalker-root/issues/1066)). So was point 7, after the
-CamelRun spike ([#1065](https://github.com/statewalker/statewalker-root/issues/1065)).
+CamelRun spike ([#1065](https://github.com/statewalker/statewalker-root/issues/1065)) and, for
+`encoding`, the Matrix one.
 
 ## Context
 
@@ -48,8 +49,9 @@ host then started EmDash from it
 6. **A fragment declares the setup steps its application needs in its own database**: a fixed list of
    changes, such as making the first administrator, which the Matrix server offers no other way to do.
    They are part of the declaration, so they can be read before the application runs.
-7. **Four additions from the CamelRun trial are part of the field**
-   ([camelrun-application-fragment](../research/camelrun-application-fragment.md)):
+7. **Five additions from the trials are part of the field**, the first four from CamelRun
+   ([camelrun-application-fragment](../research/camelrun-application-fragment.md)), the last from
+   Matrix ([matrix-application-fragment](../research/matrix-application-fragment.md)):
    - `main` names a Worker's built entry, when its configuration names another;
    - `{ generated, as: "ed25519-jwk" }` makes a signing key with a `kid`, where random bytes will not
      do;
@@ -58,14 +60,13 @@ host then started EmDash from it
    - `credentials` names how the fragment signs in to the application's own API. The host adds the
      credential to the fragment's request (`ctx.application.fetch`), and keeps a key the application
      issues. The fragment gives such a key once and cannot read it back, as point 4 says. It can still
-     do whatever that API allows.
+     do whatever that API allows;
+   - a generated secret may have an `encoding`, `base64` or `base64url`, since the Matrix server cannot
+     decode the base64url the host generates otherwise.
 
 **Provisional:** `bind`, `services`, values from another fragment's application, and applications of
 several Workers. They are part of the proposed shape, but no host has started an application that
 uses them.
-
-**Not confirmed by the human:** `encoding` (`base64` or `base64url`) on a generated secret. The Matrix
-trial needed it, since the Matrix server cannot decode base64url.
 
 ## Consequences
 
