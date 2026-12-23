@@ -3,7 +3,7 @@
 Research for `statewalker/statewalker-root#1048`, 2026-12-22. Read and run:
 [camelAI](https://github.com/qaml-ai/camelAI) (MIT) at `9af7ab6e4363155edf066d3408bc0956b3a7a61a` (2026-12-18), with
 [CamelRun](https://github.com/statewalker/statewalker-root/pull/1046) at `d781d273` as its agent runtime; `@statewalker/cellb` 0.30.0; workerd 2026-09-30 (the
-one camelAI pins); Node 24; Chrome 159. The scripts are in [`camelai-on-cellb/`](camelai-on-cellb/README.md).
+one camelAI pins); Node 24 (22 for the restart check); Chrome 159. The scripts are in [`camelai-on-cellb/`](camelai-on-cellb/README.md).
 **(read)** marks what the code or its docs say and was not run; **(inference)** marks this note's reasoning.
 
 ## Short answer
