@@ -24,6 +24,11 @@ host then started EmDash from it
    cannot say: the source and its revision, which Worker takes outside requests, where each value
    comes from, which bindings are optional and what is lost without them, the framed pages, and a
    health path.
+   The rules for a fragment's own code are unchanged: it declares no Durable Object class of its own
+   when loaded from a store
+   ([generic-fragment-do-and-run-time-loaded-code](2026-12-20-generic-fragment-do-and-run-time-loaded-code.md),
+   point 7; [keyed-fragment-instances](2026-12-19-keyed-fragment-instances.md), point 1). These
+   classes belong to the application, in Workers of its own beside the host's one Worker.
 3. **Four corrections from the spike are part of the field:**
    - `config` names the **built** configuration, since a build adds bindings;
    - a generated secret may have a `prefix`, since an application may check its key's form;
@@ -31,8 +36,8 @@ host then started EmDash from it
    - where a frame is declared `blocked`, the host names the workbench in `frame-ancestors`, and
      removes `X-Frame-Options`, **only under that frame's path**. Every other page keeps its defence.
 4. **An application's secrets are kept on the host, encrypted**: those the host generates and those
-   the owner gives. The declaration names a secret and never holds its value. A fragment can give a
-   secret and cannot read one back.
+   the owner gives. The declaration names a secret and never holds its value. As in the spike, a
+   fragment can give a secret and cannot read one back.
 
 **Provisional:** `bind`, `services`, values from another fragment's application, and applications of
 several Workers. They are part of the proposed shape, but no host has started an application that
@@ -63,8 +68,14 @@ uses them.
 
 - Where the host's key comes from on each host, and how it is rotated.
 - Whether the fragment's package carries the application's build or refers to it.
-- How each host starts it: only Node was tried, not a tab, workerd or Cloudflare.
+- How each host starts it: only Node was tried, not a tab, workerd or Cloudflare. How
+  Cloudflare gets an application's Workers beside the host's one is part of it.
 - Origins and routing. The spike gave each application an origin of its own under the workbench's
   host, per app runtime; that worked, but was not put to the human.
+- Authentication. The spike passed the application's own cookies and `Authorization` untouched, and
+  never the platform's token; not put to the human either.
+- The manager channel. The spike's is `ctx.application` (status, start, stop, give a secret, log);
+  not put to the human either. Metrics and configuration are not covered.
+- WebSockets, and the matrix-workers spike that ticket asks for.
 - Isolation and budgets, upgrades, backups, and removing an application's data.
 - Live objects between an application's Workers on CellB (statewalker/cellb.dev#651).
