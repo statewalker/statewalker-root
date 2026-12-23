@@ -6,6 +6,10 @@ CamelRun pins (2026-11-03); Node 24.24 for CellB; Chrome 159. The scripts are in
 [`camelrun-on-cellb/`](camelrun-on-cellb/README.md). **(inference)** marks this note's own reasoning; **(read)** marks
 what CamelRun's or our documents say and was not run here.
 
+**Since this check** (2026-12-23): gap 1 is fixed in CellB (statewalker/cellb.dev#655, in the release after 0.30.0), so
+the workaround is no longer needed there, and option A is the example of statewalker/cellb.dev#661. Its tests
+are the maintained form of the scripts here.
+
 ## Short answer
 
 - **It runs on all three.** CamelRun's own self-host bundle runs unchanged on workerd and on CellB in Node, where its
@@ -54,6 +58,8 @@ voice, channels, webhooks, browser tools, workflows, a real model provider, seve
 1. **Chromium refuses `additionalData: undefined`** in `crypto.subtle.encrypt` and `decrypt` ("Not a BufferSource").
    workerd and Node accept it. CamelRun passes it when it seals a secret, so creating an agent fails. CellB could drop
    the undefined field in browsers, to answer as workerd does; CamelRun could leave it out. Either is a few lines.
+   Chromium refuses every optional algorithm member given as `undefined`, not this one only: AES-GCM's `tagLength`,
+   RSA-OAEP's `label` and HMAC's `length` too. The CellB fix covers them all.
 2. **No Linux container on CellB.** CellB's engines (Wasmer, Lifo) do not run a Linux image, and CamelRun's needs FUSE
    and `SYS_ADMIN`. Options **(inference)**: keep the external daemon on Node (trusted use only: commands run on the
    host); or put CamelRun's documented `camelfsd` HTTP contract (`v2/docs/CAMELFS_CONTRACT.md`) in front of a CellB
@@ -82,8 +88,8 @@ Worth borrowing, whatever the option (MIT):
 
 ## Recommendation
 
-1. Fix gap 1 in CellB (a cellb.dev issue, with a Chromium test).
-2. Add `examples/camelrun` to cellb.dev (option A), without `bash` in the browser.
+1. Fix gap 1 in CellB (done, above).
+2. Add `examples/camelrun` to cellb.dev (option A), without `bash` in the browser (statewalker/cellb.dev#661).
 3. Name CamelRun as a workload in #1040 (option B). Keep statewalker-ai as the platform's agent engine.
 4. Leave the shell (gap 2) until someone needs it in a tab.
 
