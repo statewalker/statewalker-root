@@ -21,9 +21,10 @@ the code.
   **(run)**.
 - **The shape holds, with four corrections**, listed below. None changes its principle: the wrangler
   file is the one source of bindings, and the declaration adds only what that file cannot say.
-- **Secrets have to be readable by the host with nobody present.** After a restart EmDash came back
-  by itself with its encryption key. A vault that only the owner's page can open could not have done
-  that.
+- **EmDash does not settle where secrets live.** It came back by itself after a restart, but it would
+  have done so without its secrets too: none is required, and it only loses features. An application
+  with a required secret, such as camelAI or CamelRun, can start with nobody present only if the host
+  can read that secret **(inference)**.
 
 ![EmDash's admin framed in the workbench, under the manager's line](emdash-application-fragment/emdash-in-the-workbench.png)
 
@@ -64,7 +65,7 @@ The passkey came from Chromium's virtual authenticator, not a real device.
 | # | Proposed | What running it showed | Correction |
 |---|---|---|---|
 | 1 | `config` names the sources' wrangler file | EmDash's build adds the sessions' KV, the assets and the Images binding. The sources' file has none of them | `config` names the **built** configuration |
-| 2 | `{ generated }` makes random bytes | EmDash refuses an encryption key that does not start with `emdash_enc_v1_`. The earlier declaration of EmDash left this key out | `generated` takes a `prefix` |
+| 2 | `{ generated }` makes random bytes | EmDash rejects an encryption key that does not start with `emdash_enc_v1_`: it still runs, but plugins cannot keep secret settings. The earlier declaration of EmDash left this key out | `generated` takes a `prefix` |
 | 3 | A frame has a path, a sandbox and its ancestors | The browser refuses passkeys in a frame of another origin unless the frame allows them **(run)** | A frame has an `allow` |
 | 4 | The host rewrites `frame-ancestors` for the application | EmDash's OAuth consent page forbids framing too, as a defence worth keeping. Its public pages send `X-Frame-Options` instead of a policy | Rewrite only under the framed `path`, and remove `X-Frame-Options` there |
 
@@ -82,8 +83,8 @@ another's address. Those parts of the shape stay on paper until Cloudflare OS is
 | Option | Starts with nobody present | At rest | Cost |
 |---|---|---|---|
 | **The host keeps them**, encrypted with a key of the host's own (recommended) | Yes | Encrypted. Whoever holds both the host's key and its data reads them | A host key to provide and back up. On Cloudflare, Workers secrets |
-| The owner's vault keeps them | No: EmDash would stay down after a restart until the owner opens the workbench | Encrypted under the owner's password or passkey | The vault stays the only place |
-| Both: generated ones on the host, the owner's in the vault | EmDash yes, without GitHub sign-in until the owner comes | Split | Two places, and an application that changes when its owner arrives |
+| The owner's vault keeps them | EmDash: yes, without plugins' secret settings and GitHub sign-in until the owner comes. An application with a required secret: no | Encrypted under the owner's password or passkey | The vault stays the only place |
+| Both: generated ones on the host, the owner's in the vault | EmDash: yes, without GitHub sign-in until the owner comes. An application that requires a secret only its owner has: no | Split | Two places, and an application that changes when its owner arrives |
 
 The spike does the first **without the encryption**: `secrets.json`, readable by the host's user only.
 The fragment gives a secret and can never read one back. [sealed-fragment-secrets](sealed-fragment-secrets.md)
