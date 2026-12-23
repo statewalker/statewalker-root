@@ -99,7 +99,8 @@ callbacks, passkeys) breaks if it moves **(inference)**.
 
 ## For #1040
 
-The matrix-workers criterion is met on Node. Still to decide there, besides the ADR's own list:
+The matrix-workers criterion is met on Node. This spike put two questions to the human, who agreed to
+both on 2026-12-23; they are points 5 and 6 of the ADR, which also lists what stays open about them:
 
 1. **Permanent addresses.** Suggested: the host fixes an application's address at its first start and
    never derives it again from the port or the runtime's name **(inference)**.
