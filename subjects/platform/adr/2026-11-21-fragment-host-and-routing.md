@@ -55,3 +55,10 @@ On Cloudflare, Dynamic Workers can't take DO namespaces.
 ## Amendment, 2026-12-20: fragment code loaded at run time
 
 Amended by [generic-fragment-do-and-run-time-loaded-code](2026-12-20-generic-fragment-do-and-run-time-loaded-code.md): the rejection of Dynamic Workers is reversed: the supervisor passes `ctx.exports` stubs in place of namespaces, and each object runs its fragment's server half from a Worker Loader dynamic worker in a facet.
+
+## Amendment, 2026-12-23: live objects between Workers of one runtime
+
+The human decided on [cellb.dev#651](https://github.com/statewalker/cellb.dev/issues/651) that Cloudflare's platform, and workerd in particular, is the reference for all CellB behaviour. That changes point 4:
+
+- **In one runtime**, a binding carries what it carries on workerd: functions, `RpcTarget`s, stubs, class handles, Requests and Responses too. A stored stub reaches the Worker it came from. Existing applications made of several Workers need this (Cloudflare OS and its connectors).
+- **Across hosts**, the engine still carries only cloneable values and one stream per call and per answer, and refuses the rest by name. So the contract of a fragment that may be placed on another host still keeps to those values; the engine no longer enforces it while both run in one runtime.

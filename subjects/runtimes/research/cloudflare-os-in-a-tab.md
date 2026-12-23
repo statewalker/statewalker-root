@@ -91,6 +91,20 @@ What this asks of the declaration **(inference)**:
 - **A value only the host knows** (`PUBLIC_BASE_URL`), and optional parts that are off until their secrets are set.
 - **Access as the way in:** a host that signs a JWT for its user replaces the login without changing the application.
 
+## Update, 2026-12-23: the gaps are closed
+
+The six gaps are fixed on cellb.dev's `main`, not yet released (0.30.0 still has the gaps): #646 and #647 by statewalker/cellb.dev#669, #651
+by statewalker/cellb.dev#670; #648, #649 and #650 were already fixed there by statewalker/cellb.dev#520. Checked again on builds of these changes:
+
+- **In a tab**, with the default OPFS storage and no shim or patch, everything above passes, the two connectors bundled into the
+  backend's script included, and a deep link reloads.
+- **On Node**, the two connectors run as Workers of their own, as fragments of one host or as projects loaded side by side.
+  This needed one more fix, in #670: a facet of another Worker's class had its parent's `ctx.exports`.
+- The host now has to allow private addresses (`network`) for a model on the same machine, as CellB's `fetch` reaches public
+  addresses only.
+
+Connectors as Workers of their own were not run in a tab.
+
 ## Recommendation
 
 1. Fix cellb.dev#646 first: it loses data, and affects any application that updates loaded code in a tab.
