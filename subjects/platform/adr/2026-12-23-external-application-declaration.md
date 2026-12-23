@@ -52,7 +52,8 @@ them because the trial needed each one. **The human has not confirmed them**, so
 provisional too:
 
 - `main` names a Worker's built entry, when its configuration names another;
-- `{ generated, as: "p256-jwk" }` makes a signing key, where random bytes will not do;
+- `{ generated, as: "ed25519-jwk" }` makes a signing key with a `kid`, where random bytes will
+  not do;
 - `optional` also takes a compatibility flag, and a binding there covers the container of its Durable
   Object's class;
 - `credentials` names how the fragment signs in to the application's own API. The host adds the

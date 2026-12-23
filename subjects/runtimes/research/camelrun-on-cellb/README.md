@@ -6,8 +6,9 @@ Throwaway scripts, kept so the run can be repeated. In a scratch folder holding 
    `node self-host/workerd/build.mjs` (the workerd config and the bundle, `dist/self-host`).
 2. `npm i @statewalker/cellb@0.30.0 esbuild ws playwright`; copy `serve-node.ts` from cellb.dev's
    `examples/cloudflare-os/src`; copy `index.js` and the `.wasm` of `camelrun/v2/dist/self-host` to `./project`.
-3. Write `env.json`: `ADMIN_SECRET`, `VAULT_SECRET` (random) and `TOOL_IDENTITY_PRIVATE_JWK` (a P-256 private JWK, as
-   a string). Export `ADMIN_SECRET` for the check scripts.
+3. Write `env.json`: `ADMIN_SECRET`, `VAULT_SECRET` (random) and `TOOL_IDENTITY_PRIVATE_JWK` (an Ed25519
+   private JWK with a `kid`, as a string; the run used a P-256 one, which CamelRun refuses
+   when it signs). Export `ADMIN_SECRET` for the check scripts.
 4. For `bash`: `go build ./cmd/camelfsd` in `camelrun/v2/camelfsd`, run it with an **absolute** `--data-dir` and
    `--public-keys k1:<x>`, and export `CAMELFS_SIGNING_KEY=k1:<d>` (an Ed25519 pair). Commands run unisolated.
 5. `node fake-llm.mjs` (an OpenAI-compatible model on 9100).

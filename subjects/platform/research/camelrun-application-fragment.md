@@ -8,7 +8,7 @@ without, WebSockets, and an API whose keys its manager needs.
 
 - **Code:** branch
   [`1065-camelrun-application-fragment`](https://github.com/statewalker/statewalker-platform/tree/1065-camelrun-application-fragment)
-  of statewalker-platform at `3f2a7cc`, on the EmDash spike's `4a19271`. Not for merging.
+  of statewalker-platform at `d7bf358`, on the EmDash spike's `4a19271`. Not for merging.
 - **CamelRun:** `d781d27`, its own self-host bundle, unchanged, on CellB 0.30.0 from npm, on Node 24,
   with its scripted model (`mock/default`), offline.
 
@@ -35,8 +35,8 @@ code.
 1. The view's Start button starts CamelRun, and the fragment makes the workbench a tenant in it.
 2. In the workbench, one of CamelRun's agents runs JavaScript in its code mode and answers.
 3. None of the keys is in the page, and the tenant's key is nowhere in the platform's own data.
-4. From outside, on CamelRun's own origin: an agent's event stream, and an agent that calls a tool on
-   the caller's side of a WebSocket.
+4. From outside, on CamelRun's own origin: the public half of the signing key the host made, an
+   agent's event stream, and an agent that calls a tool on the caller's side of a WebSocket.
 5. The whole host closes with that WebSocket open and a schedule not yet due, and starts again after
    it was. CamelRun runs again with nobody asking, the agent's history is there, the schedule runs
    late, and the agent still answers in the workbench.
@@ -49,7 +49,7 @@ code.
 | # | Before | What CamelRun showed | Addition |
 |---|---|---|---|
 | 1 | `config` names the built configuration | CamelRun ships a bundle (`v2/dist/self-host/index.js`) and, in another folder, a commented configuration that names its TypeScript sources | `main`: the built entry, when the configuration names another. The host reads JSONC |
-| 2 | `generated` makes random bytes | It signs its tools' identity with a P-256 private key, given as a JWK, which random bytes cannot be | `{ generated, as: "p256-jwk" }` |
+| 2 | `generated` makes random bytes | It signs its tools' identity with an Ed25519 private key, given as a JWK with a `kid`, which random bytes cannot be. It starts with a wrong key too, and only refuses when it signs | `{ generated, as: "ed25519-jwk" }`, its `kid` the key's thumbprint |
 | 3 | `optional` lists bindings | CellB names a missing container by its Durable Object's **class**, the declaration by its **binding**, so CamelRun's `bash` was not recognised as optional. CellB 0.30.0 also reports a compatibility flag, which is no binding | The host resolves a binding to its class, and `optional` also takes a flag |
 | 4 | A fragment gives secrets and starts the application | CamelRun has no pages, so its fragment is its whole face in the workbench, and must call its API: once with the admin key to make a tenant, then with that tenant's key | `credentials`, below |
 
