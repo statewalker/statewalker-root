@@ -1,0 +1,11 @@
+import { createServer } from "node:http"; import { readFileSync, existsSync } from "node:fs"; import { createRequire } from "node:module";
+const { chromium } = createRequire(import.meta.url)("playwright");
+const PORT = +process.argv[2], APP = process.argv[3];
+const T = { html: "text/html", js: "text/javascript", json: "application/json", wasm: "application/wasm" };
+const s = createServer((q, r) => { const p = new URL(q.url, "http://x").pathname; if (p === "/") { r.setHeader("content-type", "text/html"); return r.end("<!doctype html><title>lab</title>"); } const f = "web" + p; if (!existsSync(f)) { r.statusCode = 404; return r.end(); } r.setHeader("content-type", T[f.split(".").pop()] ?? "application/octet-stream"); r.end(readFileSync(f)); });
+await new Promise((k) => s.listen(PORT, "127.0.0.1", k));
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox", "--no-proxy-server"] }); console.log("chrome", b.version()); const pg = await b.newPage(); pg.on("pageerror", (e) => console.log("pageerror", e.message));
+await pg.exposeFunction("report", (m) => { if (m.log) console.log(m.log); if (m.done) { console.log("console warnings/errors:", m.problems.length); for (const x of [...new Set(m.problems)].slice(0, 12)) console.log("  ", x); fin(); } });
+let fin; const done = new Promise((k) => (fin = k)); await pg.goto(`http://localhost:${PORT}/`);
+await pg.evaluate((a) => { const w = new Worker("/worker.js", { type: "module" }); w.onmessage = (e) => window.report(e.data); w.onerror = (e) => window.report({ log: "worker error " + e.message + " " + e.filename + ":" + e.lineno, done: true, problems: [] }); w.postMessage(a); }, { adminKey: process.env.ADMIN_SECRET, app: APP, run: Date.now().toString(36) });
+await Promise.race([done, new Promise((k) => setTimeout(k, 170000))]); await b.close(); process.exit(0);

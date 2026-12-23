@@ -1,0 +1,4 @@
+import { createFragmentHost } from "@statewalker/cellb/node"; import { rmSync, readFileSync, cpSync, writeFileSync } from "node:fs"; import { serveNode } from "./serve-node.ts";
+rmSync("fdata", { recursive: true, force: true }); rmSync("project-f", { recursive: true, force: true }); cpSync("project", "project-f", { recursive: true });
+const c = JSON.parse(readFileSync("project-f/wrangler.json")); c.vars.CAMELFS_BACKEND = "http"; c.vars.CAMELFS_URL ??= "http://127.0.0.1:8790"; if (process.argv[2]) c.services.forEach((s) => (s.service = process.argv[2])); writeFileSync("project-f/wrangler.json", JSON.stringify(c));
+const h = createFragmentHost({ data: "./fdata", ingress: "org.example.front" }); const f = await h.add("org.example.front", "./front"); const m = await h.add("org.example.camelrun", "./project-f"); console.log("unsupported", f.unsupported, m.unsupported); await serveNode((r) => h.fetch(r), { port: 8791 }); console.log("up");
