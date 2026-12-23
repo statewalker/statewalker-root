@@ -1,0 +1,2 @@
+eval "$(node -e 'const e=JSON.parse(require("fs").readFileSync("/home/user/lab/env.json"));for(const[k,v]of Object.entries({...e.camelrun,...e.camelai,...(e.v2??{})}))console.log(`export ${k}=\x27${v}\x27`)')"
+export CAMELFS_SIGNING_KEY=k1:$(node -p 'JSON.parse(require("fs").readFileSync("/home/user/lab/env.json")).fs.d') CAMELFSD_PUBLIC_KEYS=k1:$(node -p 'JSON.parse(require("fs").readFileSync("/home/user/lab/env.json")).fs.x')

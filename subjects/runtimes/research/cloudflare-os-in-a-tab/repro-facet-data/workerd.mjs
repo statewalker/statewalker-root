@@ -1,0 +1,2 @@
+import { createRequire } from "node:module"; import { readFileSync } from "node:fs"; const { createTestHarness } = createRequire("/home/user/cloudflare/cloudflare-os/package.json")("wrangler");
+const c = JSON.parse(readFileSync("p/wrangler.json", "utf8")); c.main = process.cwd() + "/p/index.js"; const h = createTestHarness({ root: process.cwd(), workers: [{ config: c }] }); const { url } = await h.listen(); console.log("workerd:      ", await (await fetch(url)).text()); await h.dispose?.(); process.exit(0);

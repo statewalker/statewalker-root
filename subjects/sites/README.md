@@ -58,6 +58,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [notebook-cell-transpile-and-source-maps](research/notebook-cell-transpile-and-source-maps.md): Can webrun-modules compile notebook cells, and how do source maps reach the Markdown?
 - [notebook-cell-validation](research/notebook-cell-validation.md): What can validate notebook cells at build time, other than the TypeScript 5 compiler API?
 - [notebook-site-pipeline](research/notebook-site-pipeline.md): How far are notebook-build and cellb.dev's notebooks theme from a static site build in CI?
+- [platform-site-review](research/platform-site-review.md): What stops a developer from understanding and using the platform through its docs and site, and what was fixed? (procedure: [`docs/process/site-review.md`](../../docs/process/site-review.md))
 - [project-site-hosting](research/project-site-hosting.md): What are the hosting options for every project site and its demos?
 - [project-sites-inventory](research/project-sites-inventory.md): What do the statewalker sites look like today?
 - [site-analytics](research/site-analytics.md): Which visitor-statistics tools fit static project sites on the httpeers host?

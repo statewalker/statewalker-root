@@ -112,3 +112,7 @@ address with parameters, and there are no view adapters. The view itself is now 
 ## Amendment, 2026-12-17: projects, natures, builders and history
 
 Amended by [projects-natures-builders-and-history](2026-12-17-projects-natures-builders-and-history.md) (#706). Decision 2: natures, builders, search and history return, as fragments: natures detected through the registry, builders on webrun-builder, a search fragment and a `git` fragment. Decision 4: a project is a folder with `.project/manifest.json` in the one composite file system; declared projects stay for storages that cannot hold `.project/`, and the declaration wins. Decision 12: the project scope of settings is the manifest's `settings`.
+
+## Amendment, 2026-12-22: the porcelain's package is `core.sdk`
+
+By [package-names-and-boundaries](2026-12-22-package-names-and-boundaries.md) (#952): `core.kernel` is `core.sdk`. The porcelain itself is unchanged.

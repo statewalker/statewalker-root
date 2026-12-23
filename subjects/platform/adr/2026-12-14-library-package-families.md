@@ -114,3 +114,7 @@ which no application loads at run time (`@statewalker/devkit.app-shell.node`, re
 unpublished `core.app-shell.node` by statewalker/statewalker-platform#293). `core` stays the
 family of every library the platform ships for applications to load; the core itself is the
 subset minimal-core lists.
+
+## Amendment, 2026-12-22: the core names before the first publish
+
+By [package-names-and-boundaries](2026-12-22-package-names-and-boundaries.md) (#952): `core.kernel` is `core.sdk`, `devkit.app-shell.node` is `devkit.app.node`, and `core.shell.browser` may use React although its aspect is `browser`, outside its `src/connection` and `src/vault`. The grammar and the aspects are unchanged.

@@ -90,7 +90,7 @@ An **Example** (above) shown on a site is a runnable package, not a page cell.
 
 **Fragment**: the unit of extension and of distribution of the platform: one
 `defineFragment({ id, version, … })` object, with no manifest files. It declares its settings,
-the tokens it `requires` from other fragments, an optional server half (methods run in the
+the tokens it `requires` from other fragments, an optional server part (methods run in the
 fragment instance, its own Durable Object), an optional client half (UI components), and what it
 `contributes` to the app runtime (`provide` of tokens, `command` handlers). Fragments meet only
 through tokens the app runtime resolves; only the runtime calls a fragment's server methods. It
@@ -102,9 +102,10 @@ Eclipse calls this a plug-in; an Eclipse "fragment" (a partial bundle attached t
 different thing.
 _Avoid_: plug-in, module (informal synonyms at most; never as names in code or docs).
 
-**Server half**: the `server` methods of a fragment's definition, run in its fragment instance
+**Server part**: the `server` methods of a fragment's definition, run in its fragment instance
 (one Durable Object per app runtime and fragment, with its own SQLite storage). Only the app
 runtime calls them, from the fragment's contributions. A fragment has no other kind of server code.
+_Avoid_: server half.
 
 **Agent half**: the agent plugins a fragment carries, if any; they come and go with the fragment.
 Not in the code on statewalker-platform main (2026-12-18): a fragment reaches agents through its
@@ -137,7 +138,7 @@ platform's code base has no extension points; fragments make **contributions** w
 **Contribution**: what a fragment registers with the kernel's registry from its `contributes`: a
 provider (`provide(token, …)`), a command or a view type; removed together with the fragment.
 
-**Porcelain**: the programming surface fragments and views use, the library `core.kernel`:
+**Porcelain**: the programming surface fragments and views use, the library `core.sdk`:
 the workspace, its projects and resources, their adapters, the tokens and the fragment format.
 Everything but storage sits above it.
 _Avoid_: workspace API (ambiguous).
@@ -236,7 +237,7 @@ upgrade and install, and the result is stored in its runtime configuration's `re
 _Avoid_: runtime (the software, not the place), target.
 
 **Surface**: a piece of UI described by an A2UI message stream, usually from outside the client
-(an agent or a server half) and rarely declared statically by a client half, rendered only from
+(an agent or a server part) and rarely declared statically by a client half, rendered only from
 catalog components.
 _Avoid_: generated UI (fine in prose), spec.
 
@@ -286,7 +287,7 @@ _Avoid_: container (one possible implementation), playground.
 **Kernel**: the minimal part of the platform that loads fragments, routes extensions to the
 extension points' owners, runs the lifecycle and places fragments on hosts; it declares no
 extension points of its own. Since 2026-12-16, in the platform's code base, the library
-`core.kernel` (the porcelain, its registry of contributions and the fragment format).
+`core.sdk` (the porcelain, its registry of contributions and the fragment format).
 _Avoid_: platform (the whole), core (alone, ambiguous).
 
 **Core fragment**: a fragment that ships with the platform as system code, under the reserved
@@ -336,7 +337,7 @@ fragment may opt in to eager activation.
 _Avoid_: Fragment DO (the earlier model: one Durable Object per fragment), main DO, root object.
 
 **Fragment supervisor**: the generic Durable Object class (`FragmentDO`) every host deploys once; each
-of its objects is one fragment instance, which loads its fragment's server half from the archive
+of its objects is one fragment instance, which loads its fragment's server part from the archive
 store as one dynamic worker and runs it in a facet, and keeps the alarm, the envelope, access and
 the key registry itself (ADR generic-fragment-do-and-run-time-loaded-code). The app runtime's object
 is the runtime supervisor (`AppRuntimeDO`), loading the runtime halves the same way.
