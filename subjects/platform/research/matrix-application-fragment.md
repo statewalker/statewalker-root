@@ -35,6 +35,7 @@ code.
 2. Alice, in the workbench's frame, and Bob, in a separate browser profile, register. Alice invites Bob
    to a room, and messages go both ways. This is the scenario of `apps/matrix`'s own browser test, with
    its client.
+   Each message starts the application's push-notification Workflow, which runs to its end.
 3. A file is uploaded and read back (R2).
 4. A page opens a WebSocket to one of the application's Durable Objects, through the host, and gets
    its answers. This needed a change by hand in the database (below).
@@ -87,8 +88,9 @@ callbacks, passkeys) breaks if it moves **(inference)**.
 ## What it does not show
 
 - **Other hosts:** a browser tab, workerd or Cloudflare, started from a fragment.
-- **Workflows and federation.** The two Workflows load, but nothing here starts one, and a `localhost`
-  server cannot be reached by others.
+- **Federation**, and with it the Workflow that joins remote rooms: a `localhost` server cannot be
+  reached by others.
+- **Push notifications sent.** Nobody had registered a device for them.
 - **Real calls**, which need Cloudflare's media service and its keys. The keys used were made up.
 - **Several Workers**, `bind` and `services`, still provisional in the ADR.
 - **Encrypted secrets.** The spike's host still keeps them unencrypted, which the ADR does not allow in
