@@ -45,6 +45,7 @@ Decisions that span several of this subject's projects. Name each file `adr/YYYY
 One cited note per question, `research/<slug>.md`, linked from the ticket that asked it.
 
 - [almostnode-on-do-runtimes](research/almostnode-on-do-runtimes.md): Does almostnode run on CellD and workerd?
+- [camelai-on-cellb](research/camelai-on-cellb.md): Can camelAI run on CellB (browser, Node) and workerd? What runs, the gaps, and the host configuration it needs
 - [camelrun-on-cellb](research/camelrun-on-cellb.md): Can CamelRun (camelAI's durable agent runtime) run on CellB and workerd, and how could the platform use it? It runs on all three; no `bash` in a browser; host it, don't adopt it as the engine
 - [cellb-performance-and-logs](research/cellb-performance-and-logs.md): CellB under load against workerd, what limits it (fsyncs on the event loop, async_hooks, OPFS calls), measured fixes, and how celld keeps logs in the bucket as Parquet
 - [cellb-frame-nodes](research/cellb-frame-nodes.md): Can CellB spread Durable Objects over more workers, frames and threads, with the host's FilesApi as their store?
