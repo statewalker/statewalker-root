@@ -8,6 +8,9 @@ repository (`github.com/cloudflare/cloudflare-os`, Apache-2.0) at
 example `examples/cloudflare-os` in statewalker/cellb.dev (statewalker/cellb.dev#389). Statements marked **(inference)** are
 this note's own reasoning, not a source's claim or a run's output.
 
+> Continued on 2026-12-22 by [cloudflare-os-in-a-tab](cloudflare-os-in-a-tab.md): a newer revision, a browser tab, the
+> connectors, and the configuration the application needs.
+
 ## Question
 
 Can Cloudflare OS (its backend "workshop-backend", router and gatekeepers) run on workerd and on
