@@ -15,6 +15,14 @@ type the command instead.
 
 ## Overrides of the vendored skills
 
+- **`humanizer` and `ui-ux-pro-max` only review**, in the passes of
+  [`docs/process/site-review.md`](../process/site-review.md). `humanizer` never changes a fact, a
+  term of the glossary or a quoted line of code. `ui-ux-pro-max` never chooses a style, a palette
+  or a font: a site's own design (`site/design/`) wins, and its suggestions for new designs are
+  ignored.
+- **Installing a skill with `npx skills add` reorders `skills-lock.json` and breaks the local
+  source of `followup`**: after an install, restore the file and add only the new entries.
+
 - **ADR file names are `docs/adr/YYYY-MM-DD-<slug>.md`**, not sequential numbers: this overrides
   the numbering in `domain-modeling`'s `ADR-FORMAT.md` (parallel sessions would collide on the next
   number). The same applies inside projects that adopt this convention.
