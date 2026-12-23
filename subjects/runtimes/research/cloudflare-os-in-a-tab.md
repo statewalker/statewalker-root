@@ -93,7 +93,7 @@ What this asks of the declaration **(inference)**:
 
 ## Update, 2026-12-23: the gaps are closed
 
-The six gaps are fixed on cellb.dev's `main`, not yet released (0.30.0 has them): #646 and #647 by statewalker/cellb.dev#669, #651
+The six gaps are fixed on cellb.dev's `main`, not yet released (0.30.0 still has the gaps): #646 and #647 by statewalker/cellb.dev#669, #651
 by statewalker/cellb.dev#670; #648, #649 and #650 were already fixed there by statewalker/cellb.dev#520. Checked again on builds of these changes:
 
 - **In a tab**, with the default OPFS storage and no shim or patch, everything above passes, the two connectors bundled into the
