@@ -43,6 +43,24 @@ host then started EmDash from it
 several Workers. They are part of the proposed shape, but no host has started an application that
 uses them.
 
+## Additions from the CamelRun trial (not confirmed by the human yet)
+
+Added 2026-12-23 after a Node host started CamelRun from its declaration
+([camelrun-application-fragment](../research/camelrun-application-fragment.md),
+[#1065](https://github.com/statewalker/statewalker-root/issues/1065)). The agents working on it chose
+them because the trial needed each one. **The human has not confirmed them**, so treat them as
+provisional too:
+
+- `main` names a Worker's built entry, when its configuration names another;
+- `{ generated, as: "ed25519-jwk" }` makes a signing key with a `kid`, where random bytes will
+  not do;
+- `optional` also takes a compatibility flag, and a binding there covers the container of its Durable
+  Object's class;
+- `credentials` names how the fragment signs in to the application's own API. The host adds the
+  credential to the fragment's request (`ctx.application.fetch`), and keeps a key the application
+  issues. The fragment gives such a key once and cannot read it back, as point 4 says. It can still
+  do whatever that API allows.
+
 ## Consequences
 
 - An application starts again with its host, with nobody present, also when it requires a secret.
@@ -74,8 +92,11 @@ uses them.
   host, per app runtime; that worked, but was not put to the human.
 - Authentication. The spike passed the application's own cookies and `Authorization` untouched, and
   never the platform's token; not put to the human either.
-- The manager channel. The spike's is `ctx.application` (status, start, stop, give a secret, log);
-  not put to the human either. Metrics and configuration are not covered.
-- WebSockets, and the matrix-workers spike that ticket asks for.
+- The manager channel. The spike's is `ctx.application` (status, start, stop, give a secret, log, and
+  the additions' `fetch`); not put to the human either. Metrics and configuration are not covered.
+- The matrix-workers spike that ticket asks for. WebSockets worked through the Node host's front
+  server in the CamelRun trial.
+- Who uses an application through its fragment: the CamelRun trial has one account per app runtime,
+  shared by everyone allowed to run the fragment's commands.
 - Isolation and budgets, upgrades, backups, and removing an application's data.
 - Live objects between an application's Workers on CellB (statewalker/cellb.dev#651).
