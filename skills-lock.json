@@ -70,6 +70,14 @@
       "computedHash": "f60a2c3688379b7a306b3a7b8dd4120eab39da44c74fa2cb62d6424935f04aa7",
       "installMode": "copy"
     },
+    "humanizer": {
+      "source": "blader/humanizer",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "5ecbacbfa039a4549479be8cf2e9c52ad051d6d8b615be862aa706e3d9c5c380",
+      "installMode": "copy",
+      "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b"
+    },
     "implement": {
       "source": "mattpocock/skills",
       "sourceType": "github",
@@ -160,6 +168,14 @@
       "skillPath": "skills/engineering/triage/SKILL.md",
       "computedHash": "4342a07c9ebe0696713ec93a883c46e56503a587a34d824fabab5ca61e3bdfbb",
       "installMode": "copy"
+    },
+    "ui-ux-pro-max": {
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "computedHash": "1fe420a2f39603711026ddd37c2adb38675be03c77f8ec8afc249ad492413d04",
+      "installMode": "copy",
+      "commit": "8b5fb8cac306bca82d2842e99231f3ff561955ef"
     },
     "wait-what": {
       "source": "mattpocock/skills",
