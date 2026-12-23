@@ -44,6 +44,7 @@ Decisions that span several of this subject's projects. Name each file `adr/YYYY
 One cited note per question, `research/<slug>.md`, linked from the ticket that asked it.
 
 - [agent-memory-models](research/agent-memory-models.md): How do agent harnesses keep memory across sessions?
+- [anthropic-sdk-on-cellb](research/anthropic-sdk-on-cellb.md): Can the Anthropic SDK be used, and its API offered, on CellB and workerd?
 - [external-wasmer-executor-pools](research/external-wasmer-executor-pools.md): Can a pool of external Wasmer-based executors serve Durable Objects?
 - [flue-capfs-do-inventory](research/flue-capfs-do-inventory.md): What in flue-capfs-do maps to which harness module?
 - [flue-full-runtime-on-capabilities](research/flue-full-runtime-on-capabilities.md): How far can Flue's full runtime run on the capability environment?
