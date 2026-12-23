@@ -5,7 +5,8 @@
 part of [#1040](https://github.com/statewalker/statewalker-root/issues/1040) (app fragments that
 contain and start existing Workers applications); what stays open there is listed below. Points 5
 and 6 were confirmed by the human the same day, in answer to a message, after the Matrix spike
-([#1066](https://github.com/statewalker/statewalker-root/issues/1066)).
+([#1066](https://github.com/statewalker/statewalker-root/issues/1066)). So was point 7, after the
+CamelRun spike ([#1065](https://github.com/statewalker/statewalker-root/issues/1065)).
 
 ## Context
 
@@ -47,31 +48,24 @@ host then started EmDash from it
 6. **A fragment declares the setup steps its application needs in its own database**: a fixed list of
    changes, such as making the first administrator, which the Matrix server offers no other way to do.
    They are part of the declaration, so they can be read before the application runs.
+7. **Four additions from the CamelRun trial are part of the field**
+   ([camelrun-application-fragment](../research/camelrun-application-fragment.md)):
+   - `main` names a Worker's built entry, when its configuration names another;
+   - `{ generated, as: "ed25519-jwk" }` makes a signing key with a `kid`, where random bytes will not
+     do;
+   - `optional` also takes a compatibility flag, and a binding there covers the container of its
+     Durable Object's class;
+   - `credentials` names how the fragment signs in to the application's own API. The host adds the
+     credential to the fragment's request (`ctx.application.fetch`), and keeps a key the application
+     issues. The fragment gives such a key once and cannot read it back, as point 4 says. It can still
+     do whatever that API allows.
 
 **Provisional:** `bind`, `services`, values from another fragment's application, and applications of
 several Workers. They are part of the proposed shape, but no host has started an application that
 uses them.
 
-## Additions from the CamelRun and Matrix trials (not confirmed by the human yet)
-
-Added 2026-12-23 after a Node host started CamelRun from its declaration
-([camelrun-application-fragment](../research/camelrun-application-fragment.md),
-[#1065](https://github.com/statewalker/statewalker-root/issues/1065)). The agents working on it chose
-them because the trial needed each one. **The human has not confirmed them**, so treat them as
-provisional too:
-
-- `main` names a Worker's built entry, when its configuration names another;
-- `{ generated, as: "ed25519-jwk" }` makes a signing key with a `kid`, where random bytes will
-  not do;
-- `optional` also takes a compatibility flag, and a binding there covers the container of its Durable
-  Object's class;
-- `credentials` names how the fragment signs in to the application's own API. The host adds the
-  credential to the fragment's request (`ctx.application.fetch`), and keeps a key the application
-  issues. The fragment gives such a key once and cannot read it back, as point 4 says. It can still
-  do whatever that API allows.
-
-The Matrix trial needed one more, not confirmed either: `encoding` (`base64` or `base64url`) on a
-generated secret, since the Matrix server cannot decode base64url.
+**Not confirmed by the human:** `encoding` (`base64` or `base64url`) on a generated secret. The Matrix
+trial needed it, since the Matrix server cannot decode base64url.
 
 ## Consequences
 
@@ -111,7 +105,7 @@ generated secret, since the Matrix server cannot decode base64url.
 - Authentication. The spike passed the application's own cookies and `Authorization` untouched, and
   never the platform's token; not put to the human either.
 - The manager channel. The spike's is `ctx.application` (status, start, stop, give a secret, log, and
-  the additions' `fetch`); not put to the human either. Metrics and configuration are not covered.
+  point 7's `fetch`); only `fetch` was put to the human. Metrics and configuration are not covered.
 - Who uses an application through its fragment: the CamelRun trial has one account per app runtime,
   shared by everyone allowed to run the fragment's commands.
 - Isolation and budgets, upgrades, backups, and removing an application's data.
