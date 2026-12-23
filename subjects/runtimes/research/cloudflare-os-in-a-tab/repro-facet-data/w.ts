@@ -1,0 +1,2 @@
+import sqlite3InitModule from "@sqlite.org/sqlite-wasm"; import { loadProject } from "@statewalker/cellb/browser";
+self.onmessage = async () => { try { const sqlite3 = await (sqlite3InitModule as any)({ locateFile: (n: string) => "/" + n, print() {}, printErr() {} }); const p = await loadProject("/app/", { sqlite3, data: "repro", isolateScript: new URL("/isolate-worker.js", location.href) } as any); (self as any).postMessage(await (await p.fetch(new Request("http://x/"))).text()); } catch (e: any) { (self as any).postMessage("ERR " + e.stack); } };

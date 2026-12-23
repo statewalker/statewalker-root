@@ -1,0 +1,1 @@
+import { loadProject } from "@statewalker/cellb/node"; const p = await loadProject("p", { data: process.argv[2] }); console.log("CellB Node:   ", await (await p.fetch(new Request("http://x/"))).text()); await p.close(); process.exit(0);
