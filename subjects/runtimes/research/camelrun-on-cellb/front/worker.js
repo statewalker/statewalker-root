@@ -1,0 +1,1 @@
+export default { fetch(req, env) { const u = new URL(req.url); if (u.pathname.startsWith("/camel/")) { u.pathname = u.pathname.slice(6); return env.CAMEL.fetch(new Request(u, req)); } return new Response("platform front: " + u.pathname); } };

@@ -1,0 +1,1 @@
+for (const m of ["encrypt", "decrypt"] as const) { const r = crypto.subtle[m].bind(crypto.subtle) as any; (crypto.subtle as any)[m] = (a: any, ...x: any[]) => { if (a && "additionalData" in a && a.additionalData === undefined) { a = { ...a }; delete a.additionalData; } return r(a, ...x); }; }
