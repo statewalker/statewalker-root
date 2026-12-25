@@ -47,6 +47,8 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [managed-stack-pricing](research/managed-stack-pricing.md): How do comparable managed stacks price and package their services, free tiers, units, price points and on-premise terms? (#459)
 - [billing-provider](research/billing-provider.md): Which billing provider fits subscriptions plus metered usage? (#199)
 - [community-channels](research/community-channels.md): How do Cloudflare, celld and the Astro ecosystem accept community runtimes and integrations? (#200)
+- [business-models](research/business-models.md): Which business models fit the StateWalker platform, what can be taken from Figma, Adobe, office, maps and data products, and when does a fragment marketplace make sense?
+- [technical-differentiation](research/technical-differentiation.md): What is technically different about StateWalker, beside rich applications and the closest platforms, and what is it worth commercially?
 
 ## Handoffs
 
