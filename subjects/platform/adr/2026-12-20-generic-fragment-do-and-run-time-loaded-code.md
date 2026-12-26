@@ -18,7 +18,8 @@ It changes no fragment's source: the declaration API is decided apart, on
 [#960](https://github.com/statewalker/statewalker-root/issues/960). It settles the Cloudflare and
 Workflows parts of [#968](https://github.com/statewalker/statewalker-root/issues/968); the rest of
 #968 (an app's catalog as references, which fragments stay bundled, caching, offline installs) stays
-there. Point 10 amended 2026-12-20 with #978's design (below).
+there. Point 10 amended 2026-12-20 with #978's design (below). Point 5 amended 2026-12-26 by the
+human: which imports an archive's halves keep (below).
 
 ## Context
 
@@ -98,8 +99,13 @@ kept across code changes.
    A **repository version** is the set of hashes an app runtime has installed. Install, upgrade
    and remove change the runtime configuration's resolved section and the repository version; none
    rebuilds or redeploys the host. This ADR fixes only what the hosts need from an archive: the id,
-   the version, and a content hash and a module per half (server, runtime, client), each built alone
-   with every bare import left external. The archive's layout, manifest and signing stay with
+   the version, and a content hash and a module per half (server, runtime, client), each built
+   alone. (Amended 2026-12-26, was "with every bare import left external".) The server and runtime
+   halves import only the platform's own modules (`@statewalker/core.*`, and the `/api` entries of
+   `system.*` and `fragment.*`) and the runtime's built-ins (`node:*`, `cloudflare:*`). They bundle
+   every other library, another fragment's non-API entries included, so that point 8's shared
+   modules stay small: `fragment.git/repo` alone would make them 9.3 MB. The client half still
+   leaves every bare import to the page. The archive's layout, manifest and signing stay with
    [#965](https://github.com/statewalker/statewalker-root/issues/965),
    [#963](https://github.com/statewalker/statewalker-root/issues/963) and
    [#211](https://github.com/statewalker/statewalker-root/issues/211); versions and rollback with
