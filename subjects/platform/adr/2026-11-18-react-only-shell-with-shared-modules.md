@@ -1,6 +1,7 @@
 # The shell is React only, with shared modules and per-fragment CSS
 
-**Status**: accepted, 2026-11-18. Decided in
+**Status**: accepted, 2026-11-18; amended 2026-12-26 by the human to match the platform's code
+(below, "Amendment"). Decided in
 [Shell chrome: dockview-react with shadcn, or dockview-core with Basecoat?](https://github.com/statewalker/statewalker-root/issues/116),
 on the map [statewalker-root#112](https://github.com/statewalker/statewalker-root/issues/112).
 
@@ -31,3 +32,24 @@ Fragments are installed while the platform runs ([fragment-manifest-and-extensio
 - A non-React UI, such as a Theia or VS Code view, enters only as an iframe app.
 - Upgrading React, shadcn or dockview in the shell is a platform version change that fragments declare against.
 - The shell gains shadcn's Menubar, DropdownMenu, ContextMenu, Command and Sonner pieces. They are rendered from extension points that [the core fragments](https://github.com/statewalker/statewalker-root/issues/150) declare.
+
+## Amendment (2026-12-26)
+
+The human accepted Q5 of [statewalker-root#854](https://github.com/statewalker/statewalker-root/issues/854)
+([fragment-ui-delivery](../research/fragment-ui-delivery.md) §5): the record follows the code, as
+[prototype-is-the-platform](2026-12-14-prototype-is-the-platform.md) decision 2 says. For the
+fragments of an application's catalog, each point of the decision now reads:
+
+1. **React stays the shell's view technology, with a plain-DOM path beside it.** A client half
+   defines a component with `define` (it returns an HTML element, which the page wraps) or with
+   `component` (a React component). This replaces "no framework-neutral `mount(el)` adapter".
+2. **One build per application, no import map.** The page and the catalog's client halves are built
+   together, and what they share (React included) goes into common chunks, loaded once.
+3. **One Tailwind build per application**, instead of prebuilt CSS per fragment.
+
+**Still open: fragments installed while the platform runs.** They are not in the application's
+build. Their archive's client half leaves its bare imports to the page
+([generic-fragment-do-and-run-time-loaded-code](2026-12-20-generic-fragment-do-and-run-time-loaded-code.md)
+point 5), which has no import map today, and it carries no CSS. How the page provides both is part
+of [#965](https://github.com/statewalker/statewalker-root/issues/965) (the archive and how a host
+resolves bare imports).
