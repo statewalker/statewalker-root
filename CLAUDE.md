@@ -108,7 +108,7 @@ harness plans order their work by what it needs.
   open a "version packages" pull request, and merging it, through the merge gate like any other,
   publishes (`docs/process/README.md` §4). Never `npm publish` or `pnpm publish` by hand, from any
   machine: a publish outside the standard `publish` job is a release-path bypass, a critical
-  finding. The one exception (a package's first version is published once by a human): §4.
+  finding. The one exception (a human publishes a new package's empty placeholder once): §4.
 - **Lower layers first.** A change spanning layers merges and releases bottom-up: the lower
   project's version pull request merges and publishes before the upper project moves to the new
   version (`docs/process/README.md` §3).

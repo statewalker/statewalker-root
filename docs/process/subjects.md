@@ -106,8 +106,8 @@ existing subject. One root pull request:
    `subjects.json`.
 6. **Bring it to the conventions:** `node tools/adopt.mjs <dir>` sets up the shared CI,
    Dependabot, changesets and lockfile updates.
-   - The human adds the npm trusted publisher for the project's first package and publishes its
-     first version once (`docs/process/README.md` §4).
+   - The human publishes a placeholder of the project's first package once and adds its npm trusted
+     publisher; CI publishes the first real version (`docs/process/README.md` §4, "A new package").
 7. Run `node tools/check-docs.mjs`. It fails when a project in `repos.json` has no subject, or
    when `repos.json` and `docs/projects.md`'s project table differ in projects or descriptions.
 
