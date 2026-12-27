@@ -4,4 +4,4 @@ The notes of work still in progress on this subject, one line per note, newest l
 
 ## Notes
 
-- [2026-12-04.70-flue-on-do-finish-0813](2026-12-04.70-flue-on-do-finish-0813.md): #70, AI harness on CellB, CellD and Workers
+- [2026-12-27-2230.70-code-execution-left](2026-12-27-2230.70-code-execution-left.md): #70, AI harness on CellB, CellD and Workers

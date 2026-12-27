@@ -507,5 +507,5 @@ request.
   [S for Zuul and Gerrit]
 - This repository [R]:
   - `subjects/vcs/handoffs.archive/` (webrun-vcs parity batches 5–10)
-  - `subjects/runtimes/handoffs/2026-12-04.cellb-dev-state-0734.md`
+  - `subjects/runtimes/handoffs.archive/2026-12-04.cellb-dev-state-0734.md`
   - `docs/handoffs.archive/2026-11-27.444-followup-skill.md`
