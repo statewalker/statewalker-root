@@ -1,0 +1,34 @@
+# Receive: take over the works
+
+You have a transfer ticket and GitHub. Links to the other account's sessions, threads and artifacts do not open for you; what you need is meant to be on GitHub.
+
+## 1. Check that you can work
+
+1. Read the transfer ticket with its comments. If a comment says the works were recorded but not released, stop: they still belong to the other account. Ask the human to finish the transfer there.
+2. Attach every repository it names, with push access. For each that fails, tell the human which one and what it blocks.
+3. Compare "Set up the new account" with what you have: hosts, variable and secret names (`get_environment`), connectors. Ask for everything missing in one message.
+4. For each branch, `git ls-remote https://github.com/statewalker/<repo> refs/heads/<branch>` prints the commit in the ticket. A newer commit means that something still works on it in the old account: ask the human before you take that work.
+
+Done when each work is marked ready, or blocked with its reason. Go on with the ready ones.
+
+## 2. Restore what applies to all works
+
+- Save "Rules for all works" where this account's sessions will read it: the project's memory if there is one. Do the same with a file the human carried over.
+- Recreate the scheduled tasks the human confirms. Each one runs from this account from now on.
+
+## 3. Start one session per work
+
+The ticket gives the order. For each ready work, start a session with its "Start with" line, the works' repositories attached: with `create_session` when you have it, through the coordinator in a project, or by giving the human the lines to paste. At most five run at once, unless the human says otherwise. Take a work yourself only when it is the only one.
+
+Each session does the following:
+
+1. Claims the work's ticket (`docs/agents/issue-tracker.md`). The latest status line must be `Released` or `Resumed`; on `Waiting on human:`, it asks the human the question first.
+2. Continues on the **recorded branch**: `git fetch origin <branch> && git checkout -B <branch> origin/<branch>`. When this account can push only to its own session branch, it starts that branch from the recorded commit, and opens a new pull request that links and replaces the old one.
+3. Runs the checks the ticket names **before** changing anything, and comments `Progress: continued from <commit>; <what the checks show>`. A result that differs from the record goes into the same comment.
+4. Subscribes to its open pull requests. Subscriptions do not move between accounts.
+
+## 4. Close the transfer
+
+Comment on the transfer ticket as works are claimed, one line each: the work and its new session. Put the questions that wait on the human in front of them together, each with its options and recommendation.
+
+When every work is claimed or dropped, close the ticket, and tell the human that the old sessions can be archived and the old scheduled tasks deleted.

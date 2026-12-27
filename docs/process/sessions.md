@@ -149,3 +149,15 @@ dev-server ports.
 4. This repository's PR rebased, through the merge gate, and merged automatically (or left open
    with `Waiting on human` if the gate stopped on a critical finding).
 5. Locally: `node tools/ws.mjs rm <feature>` once the workspace's branches are merged.
+
+## Move the works to another account
+
+Sessions of another Claude account see GitHub, and nothing else of this one. The
+`transfer-of-works` skill (`.claude/skills/transfer-of-works/`) moves the ongoing works there. The
+human writes, in a session on this repository:
+
+- **`transfer of works`** in the old account: the session lists every ongoing work, asks once, has
+  each session push and checkpoint its work, writes one transfer ticket and releases the claims;
+- **`transfer of works: record`** to save the state the same way, while the sessions here go on;
+- **`transfer of works: #<transfer ticket>`** in the new account: the session checks the access,
+  and starts one session per work from the recorded branches.
