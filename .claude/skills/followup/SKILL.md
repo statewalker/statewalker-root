@@ -80,7 +80,7 @@ A lane's last step hands back its repository's version pull request ("version pa
 1. **You** merge it, then wait for the `publish` job on the merge commit, using a background until-loop.
 2. Confirm the new versions with `npm view`. A green job is not proof that npm serves the versions.
 3. **A brand-new package:** a human must publish an empty placeholder and add its npm trusted publisher; CI then publishes the first real version. Leave the version pull request that would release it open until then, because its publish would 404. Follow `docs/process/README.md` §4, "A new package", and comment `Waiting on human: first publish of <package>` with its commands.
-4. **A 404 for a package that already exists** means npm has no trusted publisher for this repository, or an expired one. The job holds back that package's dependents too. Comment the `npm trust github …` commands and "re-run the failed publish job". No code change is needed.
+4. **A 404 for a package that already exists** means npm has no trusted publisher for this repository, or an expired one. The job holds back that package's dependents too. Comment the `npm trust github …` commands (and how to remove an expired one, `docs/process/README.md` §4) and "re-run the failed publish job". No code change is needed.
 
 ### 6. Hand off
 

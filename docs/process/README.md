@@ -102,8 +102,8 @@ the merge gate on the version pull request is the release decision.
 
 - **Never publish by hand**, from any machine, and never add a publish step outside the standard
   `publish` job: the shared CI fails such a pull request, and the merge gate grades it a
-  release-path bypass (critical). **One exception: a new package's placeholder**, published once
-  by a human ("A new package", below).
+  release-path bypass (critical). **One exception: creating a new package on npm**, once, by a
+  human, as "A new package" (below) says.
 - To check what a project has not published, or which references are behind npm:
   `node tools/packages.mjs status [project…]` over the clones in `repos/`
   (`node tools/repos.mjs clone`, later `pull`).
@@ -130,15 +130,24 @@ human creates the package with an empty placeholder, and **CI publishes the firs
    ```
 
    A 404 on the second command means npm does not know the package yet: wait a few minutes, retry.
-3. **The session** merges the version pull request at once. If it was already merged and its
-   `publish` job failed, re-run that job instead (`gh run rerun <run> --failed`).
+3. **The session** merges the version pull request, within the two days below. CI regenerates that
+   pull request after each merge to `main`: if its head moved since the gate's record, pass the gate
+   on the new head first. If it was already merged and its `publish` job failed, re-run that job
+   instead (`gh run rerun <run> --failed`).
 4. **The session** checks with `npm view` that the real version is `latest`. npm can take some
    minutes to list it after a green job.
 
 **Add the trusted publisher only when a release is ready.** npm drops one that has published nothing
 within about two days, and the package's settings on npmjs.com then show it as expired. That is why
 the first real version is not published by hand: CI would have nothing to publish. An expired
-publisher also gives a 404 on publish: add it again and re-run the failed job.
+publisher also gives a 404 on publish: add it again and re-run the failed job. If npm refuses a
+second one, remove the expired one first (`npm trust list <package>`, then
+`npm trust revoke <package> --id <id>`, or **Delete** in the package's settings).
+
+**The platform's first publish keeps its own steps** until the human changes them: decision 10 of
+[packaging-and-first-publish](../../subjects/platform/adr/2026-12-19-packaging-and-first-publish.md)
+has the human publish the 15 packages' first real versions
+([#952](https://github.com/statewalker/statewalker-root/issues/952)).
 
 ## 5. Conventions inside each project
 
