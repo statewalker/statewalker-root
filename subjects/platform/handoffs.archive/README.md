@@ -34,3 +34,6 @@ Notes of finished work, and notes replaced by a newer one, moved here unchanged 
 - [2026-12-17-0411.763-migrate-applications](2026-12-17-0411.763-migrate-applications.md): #763, Migrate the applications to the platform as fragment apps
 - [2026-12-17-0714.763-migrate-applications](2026-12-17-0714.763-migrate-applications.md): #763, Migrate the applications to the platform as fragment apps
 - [2026-12-21-1507.1003-declaration-api-orchestration](2026-12-21-1507.1003-declaration-api-orchestration.md): #1003, Spec: the fragment declaration API, built and every fragment migrated
+- [2026-12-04.245-migrate-shell-react-integration-views](2026-12-04.245-migrate-shell-react-integration-views.md): #245, Platform: migrate statewalker-shell-react's packages into packages-react/ and archive shell-react
+- [2026-12-14-0115.747-platform-next-steps](2026-12-14-0115.747-platform-next-steps.md): #747, Spike: one platform model (adapters, fragments, app runtime, profile, storages, A2UI) as a working prototype
+- [2026-12-17-0820.763-migrate-applications](2026-12-17-0820.763-migrate-applications.md): #763, Migrate the applications to the platform as fragment apps

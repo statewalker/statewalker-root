@@ -36,7 +36,7 @@ propose deleting it.
   could not be read (GitHub access to those repositories is not enabled for this session), so
   the states of statewalker/statewalker-shell-react#53, statewalker/sandclaw#90 and any open
   platform version pull request are **not checked**.
-- **Handoff** [2026-12-04.245-migrate-shell-react-integration-views](../handoffs/2026-12-04.245-migrate-shell-react-integration-views.md).
+- **Handoff** [2026-12-04.245-migrate-shell-react-integration-views](../handoffs.archive/2026-12-04.245-migrate-shell-react-integration-views.md).
 - **Research** [lunora.md](lunora.md) (recommendation: don't adopt Lunora).
 - **knip** (`npx knip@latest`, no configuration) on a scratch copy of the platform at `068e0a5`
   after `pnpm install --frozen-lockfile`. Without a configuration knip doesn't know the fragments'
