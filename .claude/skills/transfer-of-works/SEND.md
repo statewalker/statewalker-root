@@ -10,8 +10,9 @@ Collect from every source below that this session can reach, and join the result
 
 | Source | How | What it gives |
 |---|---|---|
-| GitHub | attach the projects of `repos.json`, then `node tools/status.mjs` | claimed, stale and waiting tickets, live notes, open pull requests |
-| Sessions | `list_sessions`, page after page with `after_id` until `has_more` is false or a whole page is older than the oldest open claim; then `get_session` on every session that is not finished, that a ticket names, or that has children | `status_bucket`, `external_metadata.unpushed_work`, `open_ask`, `task_list`, and `outcomes` (repositories and branches) |
+| GitHub | attach the projects of `repos.json`, then `node tools/status.mjs` | claimed, stale and waiting tickets **of `statewalker-root` only**, live notes, each project's open pull requests |
+| Project trackers | for each project: `gh api 'repos/statewalker/<repo>/issues?state=open&assignee=*&per_page=100'` and the same with `labels=ready-for-human`, page by page; then each one's latest status line | claimed and waiting tickets of the projects, which `status.mjs` does not show |
+| Sessions | `list_sessions`, page after page with `after_id` until `has_more` is false or a whole page is older than the oldest open claim in either tracker source above; then `get_session` on every session that is not finished, that a ticket names, or that has children | `status_bucket`, `external_metadata.unpushed_work`, `open_ask`, `task_list`, and `outcomes` (repositories and branches) |
 | Project threads | `list_threads`, then `read_thread` on each open one | questions the human has not answered |
 | Project memory | `memory_list`, `memory_read` | the human's standing rules and decisions |
 | Project files, artifacts | the project's file folder, `list_project_artifacts` | results that exist only in this account |
@@ -42,9 +43,10 @@ Only a session can save what is in its own container. Send each unfinished one t
 ```text
 The human asked for a transfer of works to another account, which will see only GitHub. Please save your state now and start nothing new:
 1. Commit everything unfinished, untracked files and stashes included, and push it to your own branch (never main; no force-push; no secrets). Say in the commit message what does not work yet. Keep each branch of parallel worktrees apart.
-2. Copy results that exist only in your container, in this chat or in this account's files to where the repository keeps them (docs/process/sessions.md, "Where each artifact goes").
-3. Comment on your ticket: a `Progress:` line with the branch and its commit, what is done, what is left in order, what failed and why, and how to check it. For a question the human has not answered, a `Waiting on human:` line with the options and your recommendation in full.
-4. Reply with: ticket, each repository + branch + commit, open pull requests, child sessions, scheduled tasks, rules the human gave you that are not in the repositories, and anything you could not save.
+2. Tickets and most repositories are public: put nothing there from a private repository, no personal detail and no secret. Name the private place instead, and list such items in your reply.
+3. Copy results that exist only in your container, in this chat or in this account's files to where the repository keeps them (docs/process/sessions.md, "Where each artifact goes").
+4. Comment on your ticket: a `Progress:` line with the branch and its commit, what is done, what is left in order, what failed and why, and how to check it. For a question the human has not answered, a `Waiting on human:` line with the options and your recommendation in full.
+5. Reply with: ticket, each repository + branch + commit, open pull requests, child sessions, scheduled tasks, rules the human gave you that are not in the repositories, and anything you could not save.
 ```
 
 - **An archived session with unpushed work:** `unarchive_session`, then send the message. Its container may be gone. Then read its last events (`list_events`) and record what was lost and how to redo it.
@@ -109,18 +111,19 @@ Done when every work below is claimed by a new session, or dropped by the human.
 
 Then test it: give **one fresh subagent** only the ticket's URL and GitHub, and ask it to state, for each work, the first command it would run, the branch and commit it would start from, and what it is missing. It changes nothing. Fix each gap it finds, on the work's own ticket where possible.
 
-Done when the subagent can start every work that does not wait on the human. **With `record`, stop here:** leave out the line "To take over", comment on the ticket that the works were not released, and give the human its link.
+Done when the subagent can start every work that does not wait on the human. **With `record`, stop here:** leave out the line "To take over", comment on the ticket `Works recorded, not released: <works>`, and give the human its link.
 
 ## 6. Release the works
 
-For each work, in this order:
+For each work on the ticket, those another project recorded included, in this order:
 
-1. Tell its session to stop: "This work is transferred in statewalker-root#<n>. Do nothing more on it, also when a pull request event or a scheduled check wakes you, unless the human writes here."
-2. Turn its scheduled tasks off (`update_trigger`, `enabled: false`). Do not delete them.
-3. Check that its branches still stand at the commits in the ticket. If one moved, correct the ticket.
-4. On its ticket: when the latest status line is `Claimed`, comment `Released: transferred in statewalker-root#<n>` and remove the assignee. When it is `Waiting on human:`, leave it as it is.
+1. Turn its scheduled tasks off (`update_trigger`, `enabled: false`). Do not delete them.
+2. Tell its session to stop, with the human's go-ahead attached as in step 3: "This work is transferred in statewalker-root#<n>. Push what you have not pushed, unsubscribe from its pull requests, and do nothing more on it unless the human writes here. Reply `stopped`, with each branch and its commit, once nothing is uncommitted or unpushed."
+3. Wait for that reply, and check that `get_session` no longer shows the session working. **Without both, the work is not released:** keep its claim, mark it "not released" in the transfer ticket, and give the human the session's link and the sentence to paste. A session whose container is gone, or that is archived with its loss already written down, needs no reply.
+4. Check that its branches stand at the commits in the ticket. If one moved, correct the ticket.
+5. On its ticket: when the latest status line is `Claimed`, comment `Released: transferred in statewalker-root#<n>` and remove the assignee. When it is `Waiting on human:`, leave it as it is.
 
-Then replace the transfer ticket's `ready-for-human` label with `ready-for-agent`.
+Then comment on the transfer ticket `Works released: <works>`, with `Not released: <works and why>` on the next line where there are any, and replace its `ready-for-human` label with `ready-for-agent`. When a work is released later, comment again. The latest of these comments that names a work decides.
 
 Leave the old sessions unarchived until the receiving side has claimed their works: their containers are the only backup.
 

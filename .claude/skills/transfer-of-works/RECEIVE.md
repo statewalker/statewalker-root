@@ -4,7 +4,7 @@ You have a transfer ticket and GitHub. Links to the other account's sessions, th
 
 ## 1. Check that you can work
 
-1. Read the transfer ticket with its comments. If a comment says the works were recorded but not released, stop: they still belong to the other account. Ask the human to finish the transfer there.
+1. Read the transfer ticket with its comments. For each work, the latest comment that names it decides: take it only after `Works released:`. A work under `Works recorded, not released:` or `Not released:` still belongs to the other account: leave it, and ask the human to finish its transfer there.
 2. Attach every repository it names, with push access. For each that fails, tell the human which one and what it blocks.
 3. Compare "Set up the new account" with what you have: hosts, variable and secret names (`get_environment`), connectors. Ask for everything missing in one message.
 4. For each branch, `git ls-remote https://github.com/statewalker/<repo> refs/heads/<branch>` prints the commit in the ticket. A newer commit means that something still works on it in the old account: ask the human before you take that work.
@@ -22,8 +22,8 @@ The ticket gives the order. For each ready work, start a session with its "Start
 
 Each session does the following:
 
-1. Claims the work's ticket (`docs/agents/issue-tracker.md`). The latest status line must be `Released` or `Resumed`; on `Waiting on human:`, it asks the human the question first.
-2. Continues on the **recorded branch**: `git fetch origin <branch> && git checkout -B <branch> origin/<branch>`. When this account can push only to its own session branch, it starts that branch from the recorded commit, and opens a new pull request that links and replaces the old one.
+1. Claims the work's ticket (`docs/agents/issue-tracker.md`). The latest status line must be `Released` or `Resumed`, or there must be none; on `Waiting on human:`, it asks the human the question first.
+2. Continues on the **recorded branch**: `git fetch origin +refs/heads/<branch>:refs/remotes/origin/<branch> && git checkout -B <branch> origin/<branch>` (a cloud clone tracks only `main`, so a plain fetch does not create `origin/<branch>`). When this account can push only to its own session branch, it starts that branch from the recorded commit after the same fetch, and opens a new pull request that links and replaces the old one.
 3. Runs the checks the ticket names **before** changing anything, and comments `Progress: continued from <commit>; <what the checks show>`. A result that differs from the record goes into the same comment.
 4. Subscribes to its open pull requests. Subscriptions do not move between accounts.
 
@@ -31,4 +31,4 @@ Each session does the following:
 
 Comment on the transfer ticket as works are claimed, one line each: the work and its new session. Put the questions that wait on the human in front of them together, each with its options and recommendation.
 
-When every work is claimed or dropped, close the ticket, and tell the human that the old sessions can be archived and the old scheduled tasks deleted.
+When every work is claimed or dropped, close the ticket, and tell the human that the old sessions can be archived and the old scheduled tasks deleted, except those of works not released or listed under "Lost or not checked": archiving can delete the only copy of unpushed work.
