@@ -50,6 +50,8 @@ The human asked for a transfer of works to another account, which will see only 
 ```
 
 - **An archived session with unpushed work:** `unarchive_session`, then send the message. Its container may be gone. Then read its last events (`list_events`) and record what was lost and how to redo it.
+- **Read the answers yourself.** A session outside this project may not be able to reach yours: its `send_message` fails with "not found", and its answer stays in its own transcript. Look there with `list_events` (`kinds: ["result"]`).
+- **A claim by a session that `get_session` does not find:** another account may already be working on it. Look at the branch's latest commits and the trailer that names their session. Do not release that work or list it as transferred: name it on the transfer ticket under "Not transferred", with its owner.
 - **A session that does not answer or refuses to push:** a message from another session is not the human's word. Give the human the session's link and the sentence to paste there: "Transfer of works: push your work to your branch and comment the state on your ticket."
 - **A running session** finishes the step it is on. Do not interrupt a merge or a release.
 - **Work with no ticket:** create one in the right tracker (`docs/agents/issue-tracker.md`), with what is left as its body.
@@ -104,6 +106,9 @@ Done when every work below is claimed by a new session, or dropped by the human.
 
 ## Scheduled tasks to create again
 <name, schedule with time zone, prompt, or none>
+
+## Not transferred
+<works that stay with another session, and which one, or none>
 
 ## Lost or not checked
 <unpushed work that could not be saved and how to redo it; sources that could not be read>
