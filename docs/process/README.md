@@ -102,16 +102,52 @@ the merge gate on the version pull request is the release decision.
 
 - **Never publish by hand**, from any machine, and never add a publish step outside the standard
   `publish` job: the shared CI fails such a pull request, and the merge gate grades it a
-  release-path bypass (critical). **One exception: a package's first version.** Trusted publishing
-  needs a package that already exists on npm, so the `publish` job fails on a new package with a
-  404 ("a 404 on publish usually means npmjs.com has no trusted publisher for it") and holds back
-  the packages that depend on it. A human publishes its first version once, with their 2FA, and adds the trusted
-  publisher; a session that adds a package comments `Waiting on human: first publish of <package>`
-  on the ticket.
+  release-path bypass (critical). **One exception: creating a new package on npm**, once, by a
+  human, as "A new package" (below) says.
 - To check what a project has not published, or which references are behind npm:
   `node tools/packages.mjs status [project…]` over the clones in `repos/`
   (`node tools/repos.mjs clone`, later `pull`).
 - To check published packages install and import from npm: `tools/npmverify.sh` (`tools/README.md`).
+
+### A new package
+
+Trusted publishing needs a package that npm already knows and that names our CI as its trusted
+publisher. Without both, the `publish` job fails with a 404 ("a 404 on publish usually means
+npmjs.com has no trusted publisher for it") and holds back the packages that depend on it. So a
+human creates the package with an empty placeholder, and **CI publishes the first real version**:
+
+1. **The session** brings the version pull request that releases the package through the merge gate,
+   leaves it open, and comments `Waiting on human: first publish of <package>` on the ticket with
+   the two commands below. It prepares the placeholder: a folder with a `README.md` and a
+   `package.json` (the package's name, licence and `repository`, version `0.0.0-placeholder.0`,
+   `"publishConfig": { "access": "public" }`), and no code. npm refuses the version `0.0.0-stage`,
+   a name it reserves.
+2. **The human** runs, signed in to npm, with their 2FA:
+
+   ```sh
+   npm publish <placeholder folder> --access public --tag placeholder
+   npm trust github @statewalker/<package> --repo statewalker/<project> --file ci.yml --env npm --allow-publish
+   ```
+
+   A 404 on the second command means npm does not know the package yet: wait a few minutes, retry.
+3. **The session** merges the version pull request, within the two days below. CI regenerates that
+   pull request after each merge to `main`: if its head moved since the gate's record, pass the gate
+   on the new head first. If it was already merged and its `publish` job failed, re-run that job
+   instead (`gh run rerun <run> --failed`).
+4. **The session** checks with `npm view` that the real version is `latest`. npm can take some
+   minutes to list it after a green job.
+
+**Add the trusted publisher only when a release is ready.** npm drops one that has published nothing
+within about two days, and the package's settings on npmjs.com then show it as expired. That is why
+the first real version is not published by hand: CI would have nothing to publish. An expired
+publisher also gives a 404 on publish: add it again and re-run the failed job. If npm refuses a
+second one, remove the expired one first (`npm trust list <package>`, then
+`npm trust revoke <package> --id <id>`, or **Delete** in the package's settings).
+
+**The platform's first publish keeps its own steps** until the human changes them: decision 10 of
+[packaging-and-first-publish](../../subjects/platform/adr/2026-12-19-packaging-and-first-publish.md)
+has the human publish the 15 packages' first real versions
+([#952](https://github.com/statewalker/statewalker-root/issues/952)).
 
 ## 5. Conventions inside each project
 

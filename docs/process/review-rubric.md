@@ -27,7 +27,7 @@ A finding is critical only if it falls into one of these seven classes:
 | g. Destructive instructions | changes agent instructions (`CLAUDE.md`, skills, process docs) so that agents would do something destructive or irreversible |
 
 The exception in `docs/process/README.md` §4 is not a bypass of the release path: a human
-publishing a package's first version once.
+creating a new package on npm once, as that section describes.
 
 Not critical, whatever the reviewer proposes: bugs in normal or edge paths, missing tests,
 performance regressions, wrong docs. These are high or lower.
