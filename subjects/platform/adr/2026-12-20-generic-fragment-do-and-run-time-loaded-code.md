@@ -19,7 +19,10 @@ It changes no fragment's source: the declaration API is decided apart, on
 Workflows parts of [#968](https://github.com/statewalker/statewalker-root/issues/968); the rest of
 #968 (an app's catalog as references, which fragments stay bundled, caching, offline installs) stays
 there. Point 10 amended 2026-12-20 with #978's design (below). Point 5 amended 2026-12-26 by the
-human: which imports an archive's halves keep (below).
+human: which imports an archive's halves keep (below); amended again 2026-12-27 by
+[fragment-archives-in-git-repositories](2026-12-27-fragment-archives-in-git-repositories.md): only
+the `/api` modules of the `system.*` fragments bundled with the host stay imports, other fragments'
+are packed in, and the page gives client halves a fixed list of shared modules.
 
 ## Context
 

@@ -4,6 +4,8 @@
 [Fragment lifecycle: install, enable, per-aspect activation, dormant extensions, versions and upgrade](https://github.com/statewalker/statewalker-root/issues/151),
 on the map [statewalker-root#112](https://github.com/statewalker/statewalker-root/issues/112).
 It amends [fragment-manifest-and-extension-points](2026-11-18-fragment-manifest-and-extension-points.md) (no manifest namespace).
+Amended 2026-12-27 by [fragment-installation](2026-12-27-fragment-installation.md): no enabled and
+disabled states, the commands and who may run them, and rollback decided by `dataVersion`.
 
 ## Context
 
