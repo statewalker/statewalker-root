@@ -17,3 +17,4 @@ Notes of finished work, and notes replaced by a newer one, moved here unchanged 
 - [2026-12-01.232-project-sites-one-standard](2026-12-01.232-project-sites-one-standard.md): #232, Project sites: one standard for every statewalker site
 - [2026-12-01.490-spec-project-site-standard](2026-12-01.490-spec-project-site-standard.md): #490, Spec: the project site standard (site kit, isomorphic site generator, rollout)
 - [2026-12-06.564-sites-state-after-astro-decision](2026-12-06.564-sites-state-after-astro-decision.md): #564 (continues plan #490), Spec: project sites on Astro + Starlight with Observable cells
+- [2026-12-06.564-sites-state-after-astro-decision-0812](2026-12-06.564-sites-state-after-astro-decision-0812.md): #564 (continues plan #490), Spec: project sites on Astro + Starlight with Observable cells
