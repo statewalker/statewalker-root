@@ -78,7 +78,7 @@ Create it with the labels `area:root` and `ready-for-human`. If one is still ope
 
 ```md
 Transfer of works from the sessions of one Claude account to another. To take over: in a session
-on statewalker/statewalker-root in the new account, write `transfer of works: #<this ticket>`.
+on statewalker/statewalker-root in the new account, write `restore of works`.
 Done when every work below is claimed by a new session, or dropped by the human.
 
 ## Set up the new account (human)
@@ -129,4 +129,4 @@ Leave the old sessions unarchived until the receiving side has claimed their wor
 
 ## 7. Report to the human
 
-Lead with the transfer ticket's link and the sentence to write in the new account. Then: what they must set up or carry over, what was lost, and what was not checked.
+Lead with the transfer ticket's link and how to restore: in the new account, connect GitHub, start a session on `statewalker/statewalker-root` and write `restore of works`. Then: what they must set up or carry over, what was lost, and what was not checked.

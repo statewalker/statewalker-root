@@ -159,5 +159,14 @@ human writes, in a session on this repository:
 - **`transfer of works`** in the old account: the session lists every ongoing work, asks once, has
   each session push and checkpoint its work, writes one transfer ticket and releases the claims;
 - **`transfer of works: record`** to save the state the same way, while the sessions here go on;
-- **`transfer of works: #<transfer ticket>`** in the new account: the session checks the access,
-  and starts one session per work from the recorded branches.
+- **`restore of works`** in the new account: the session finds the transfer ticket, checks the
+  access, and starts one session per work from the recorded branches.
+
+**To restore, in the new account** (the human's part):
+
+1. Connect GitHub at claude.ai with an account that can push to the `statewalker` repositories.
+2. Start a cloud session with `statewalker/statewalker-root` selected, and the repositories the
+   transfer ticket names, the private ones included. In a claude.ai project, add them to the
+   project's repositories instead.
+3. Write `restore of works` (or `restore of works: #<transfer ticket>`). The session lists what is
+   still missing in the new account (hosts, secrets, connectors), then starts the works.
