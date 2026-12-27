@@ -1,7 +1,7 @@
 ---
 name: transfer-of-works
-description: "Record the state of all ongoing works and move them to sessions in another account. Use when the human asks for a \"transfer of works\" (sending side), or gives a transfer ticket to take over (receiving side)."
-argument-hint: "nothing or \"record\" to send; the transfer ticket to receive"
+description: "Record the state of all ongoing works and move them to sessions in another account. Use when the human asks for a \"transfer of works\" (sending side), or for a \"restore of works\" in the new account (receiving side), with or without the transfer ticket."
+argument-hint: "nothing or \"record\" to send; \"restore\" to receive"
 ---
 
 # Transfer of works
@@ -18,7 +18,7 @@ One GitHub issue carries the transfer: the **transfer ticket**, `Transfer of wor
 |---|---|
 | "transfer of works" | [SEND.md](SEND.md), all steps |
 | "transfer of works: record", or asks only to save the state | [SEND.md](SEND.md), steps 1 to 5: everything is recorded and pushed, and the sessions here keep their works |
-| "transfer of works" with a transfer ticket (`#<n>` or its link) | [RECEIVE.md](RECEIVE.md) |
+| "restore of works", or "transfer of works" with a transfer ticket (`#<n>` or its link) | [RECEIVE.md](RECEIVE.md) |
 
 ## Rules for both sides
 

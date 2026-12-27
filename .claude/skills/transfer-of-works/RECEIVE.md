@@ -1,8 +1,16 @@
-# Receive: take over the works
+# Receive: restore the works in the new account
 
 You have a transfer ticket and GitHub. Links to the other account's sessions, threads and artifacts do not open for you; what you need is meant to be on GitHub.
 
 ## 1. Check that you can work
+
+Find the transfer ticket. The human may give it (`restore of works: #<n>`). Otherwise list the open ones in `statewalker/statewalker-root`:
+
+```sh
+gh api -X GET search/issues -f q='repo:statewalker/statewalker-root is:issue is:open in:title "Transfer of works"' --jq '.items[] | "#\(.number) \(.created_at) \(.title)"'
+```
+
+With one, take it. With several, show them to the human with their dates and works, and ask which. With none, tell the human that nothing was transferred: "transfer of works" has to run in the old account first. If only some works are wanted ("restore of works: the OCR one"), do the steps below for those and leave the ticket open.
 
 1. Read the transfer ticket with its comments. For each work, the latest comment that names it decides: take it only after `Works released:`. A work under `Works recorded, not released:` or `Not released:` still belongs to the other account: leave it, and ask the human to finish its transfer there.
 2. Attach every repository it names, with push access. For each that fails, tell the human which one and what it blocks.
