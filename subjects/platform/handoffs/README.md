@@ -9,3 +9,4 @@ The notes of work still in progress on this subject, one line per note, newest l
 - [2026-12-17-0820.763-migrate-applications](2026-12-17-0820.763-migrate-applications.md): #763, Migrate the applications to the platform as fragment apps
 - [2026-12-21-1520.977-fragment-do-run-time-code](2026-12-21-1520.977-fragment-do-run-time-code.md): #977, Spec: one generic FragmentDO per host, fragment code loaded at run time
 - [2026-12-22-0550.1003-declaration-api-done](2026-12-22-0550.1003-declaration-api-done.md): #1003, Spec: the fragment declaration API, built and every fragment migrated
+- [2026-12-27-0842.1105-formalizer-v3](2026-12-27-0842.1105-formalizer-v3.md): #1105, Formalizer v3: one modelling session, a compiler, code checks
