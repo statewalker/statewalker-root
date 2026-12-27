@@ -18,7 +18,7 @@ build, removed and unloaded in a running host:
 | --- | --- | --- |
 | Node (the in-process host, CellB underneath) | `import()` of the archive's file, bare imports resolved to the host's own packages by a `module.register` hook | all steps pass |
 | workerd | a **supervisor** Durable Object runs the runtime core and the fragments' runtime halves as one Worker Loader dynamic worker in a **facet**; the fragment's server half the same way in its own supervisor | all steps pass, view hub over WebSocket included |
-| CellB on Node | the same supervisor Worker | fails at the first code change: CellB's `facets.abort` doesn't let a later `get()` start a new class. With a 1-line patch all steps pass, with an intermittent `database is locked` |
+| CellB on Node | the same supervisor Worker | fails at the first code change: CellB's `facets.abort` doesn't let a later `get()` start a new class. With a 1-line patch all steps pass, with an intermittent `database is locked`. Fixed since in cellb.dev#555 (2026-12-21, closes cellb.dev#500); these runs predate it |
 | Page | `import()` of the client half by URL; an import map points its bare imports at the page's shared modules | loads and activates; it fetched only its own file |
 
 The registry needed **no change**: install, remove and the hub's pruning already work at run time.
@@ -102,6 +102,8 @@ otherwise: "a later `get()` can restart the facet with a different class". Dropp
 (`running.delete(name)`) made every step pass. It raced once, though: the old isolate's database
 was still open when the new one opened it (`database is locked`). The fix must close the old
 facet's host before the next `get` starts the new one: [cellb.dev#500](https://github.com/statewalker/cellb.dev/issues/500).
+**Update (2026-12-21):** fixed in cellb.dev#555, "Facets take a new class after abort", which
+closes cellb.dev#500. The CellB runs above used CellB 0.29.0, before the fix.
 
 ### How do fragment Workflows fit?
 
@@ -139,7 +141,8 @@ that library, workerd and CellB through our own envelope. This was not prototype
    fragment instance's supervisor runs that fragment's server half in its own facet. This replaces
    the per-fragment Workers of today's Cloudflare build (`buildCloudflare`) and reverses the
    2026-11-21 ADR's rejection ("Dynamic Workers can't take DO namespaces"): stubs stand in for
-   namespaces, and facets give each instance its own SQLite.
+   namespaces, and facets give each instance its own SQLite. Adopted since in the ADR
+   [generic-fragment-do-and-run-time-loaded-code](../adr/2026-12-20-generic-fragment-do-and-run-time-loaded-code.md).
 5. **Upgrade = new code id.** The supervisor aborts the facet and starts it on the new code; the
    data stays. In the prototype each supervisor checks the store on every call. A real host would
    push invalidations, and run the lifecycle ADR's migrations before the new code serves.
@@ -180,4 +183,6 @@ access probes and parallelism are in [facet-per-fragment](facet-per-fragment.md)
   error text, in `results/`
 - cellb.dev `packages/cellb/src/core/object-host.ts` (`createFacets`), at 4ceff8f
 - ADRs: [fragment-lifecycle](../adr/2026-11-20-fragment-lifecycle.md),
-  [fragment-host-and-routing](../adr/2026-11-21-fragment-host-and-routing.md)
+  [fragment-host-and-routing](../adr/2026-11-21-fragment-host-and-routing.md),
+  [generic-fragment-do-and-run-time-loaded-code](../adr/2026-12-20-generic-fragment-do-and-run-time-loaded-code.md)
+  (the decision that followed this note)
