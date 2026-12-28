@@ -65,7 +65,8 @@ export function sitePolicy(prefixes, bucket = DEFAULT_TARGET.bucket) {
 }
 
 export const USAGE = `Usage: node tools/site-keys.mjs <owner/repo> --domain <host> [--domain <host>...]
-         [--preview-name <name>] [--user <rustfs user>] [--branch main] [--ssh <user@host>] [--variables <github-variables.json>] [--dry-run]`;
+         [--preview-name <name>] [--user <rustfs user>] [--branch main] [--ssh <user@host>] [--dry-run]
+         [--variables <github-variables.json> --environment <GitHub environment> [--preview-environment <GitHub environment>]]`;
 
 /**
  * The storage, bucket and names of another environment, from the file httpeers' `deploy/env` writes
@@ -103,6 +104,8 @@ export function parseArgs(argv) {
     else if (a === "--branch") args.branch = value(i++, a);
     else if (a === "--ssh") args.ssh = value(i++, a);
     else if (a === "--variables") args.variables = value(i++, a);
+    else if (a === "--environment") args.environment = value(i++, a);
+    else if (a === "--preview-environment") args.previewEnvironment = value(i++, a);
     else if (a === "--dry-run") args.dryRun = true;
     else if (a.startsWith("-")) throw new Error(`unknown option ${a}\n${USAGE}`);
     else if (args.repo === undefined) args.repo = a;
@@ -112,6 +115,14 @@ export function parseArgs(argv) {
   if (args.domains.length === 0) throw new Error(`at least one --domain is needed\n${USAGE}`);
   for (const d of args.domains) if (!HOST.test(d)) throw new Error(`not a host name: '${d}'`);
   if (!args.ssh && !args.dryRun) throw new Error(`which server? --ssh <user@host>, or SITE_KEYS_SSH\n${USAGE}`);
+  // GitHub's secrets cannot be read back: another place's keys never replace today's by default.
+  if (args.variables && !args.environment) throw new Error(`--variables needs --environment: which GitHub environment gets the keys?\n${USAGE}`);
+  if (args.variables && args.previewName !== undefined && !args.previewEnvironment) {
+    throw new Error(`--variables with --preview-name needs --preview-environment\n${USAGE}`);
+  }
+  args.environment ??= "site-publish";
+  args.previewEnvironment ??= "site-preview";
+  for (const e of [args.environment, args.previewEnvironment]) if (!NAME.test(e)) throw new Error(`not an environment name: '${e}'`);
   const name = args.repo.split("/")[1].toLowerCase();
   args.user ??= `${name}-site`;
   if (!USER.test(args.user)) throw new Error(`not a RustFS user name: '${args.user}'`);
@@ -127,6 +138,8 @@ export function parseArgs(argv) {
     ...(args.previewUser ? { previewUser: args.previewUser } : {}),
     branch: args.branch,
     ssh: args.ssh,
+    environment: args.environment,
+    previewEnvironment: args.previewEnvironment,
     ...(args.variables ? { variables: args.variables } : {}),
     dryRun: args.dryRun,
   };
@@ -137,7 +150,7 @@ export function setupPlan(args, target = DEFAULT_TARGET) {
   const domains = args.domains.map((domain) => renamed(domain, target.domains));
   const plan = [
     {
-      environment: "site-publish",
+      environment: args.environment,
       branchPolicy: args.branch,
       user: args.user,
       prefixes: domains,
@@ -148,7 +161,7 @@ export function setupPlan(args, target = DEFAULT_TARGET) {
   if (args.previewName !== undefined) {
     const pattern = previewHostPattern(args.previewName, target.previewZone);
     plan.push({
-      environment: "site-preview",
+      environment: args.previewEnvironment,
       user: args.previewUser,
       prefixes: [pattern],
       policy: sitePolicy([pattern], target.bucket),

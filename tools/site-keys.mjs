@@ -22,7 +22,8 @@
 //
 // The server is --ssh or SITE_KEYS_SSH. For another environment, --variables takes the
 // github-variables.json that httpeers' deploy/env writes: its storage, its bucket, and its names in
-// place of ours. How a key is made is lib/site-storage-rustfs.mjs, one such file per S3 service.
+// place of ours. The GitHub environments that get the keys are then named too (--environment,
+// --preview-environment; statewalker-ci's SITES_TARGETS), so that today's keys stay. How a key is made is lib/site-storage-rustfs.mjs, one such file per S3 service.
 //
 //   node tools/site-keys.mjs statewalker/webrun-vcs --domain vcs.statewalker.com --preview-name vcs
 import { execFileSync } from "node:child_process";

@@ -84,6 +84,8 @@ test("arguments: repository, domains, user and preview name", () => {
     previewUser: "webrun-vcs-preview",
     branch: "main",
     ssh: "deploy@server.test",
+    environment: "site-publish",
+    previewEnvironment: "site-preview",
     dryRun: false,
   });
   assert.equal(parseArgs(["statewalker/x", "--domain", "x.com", "--user", "abc", "--dry-run"]).user, "abc");
@@ -127,6 +129,14 @@ test("for another environment, the keys reach its bucket and its names", () => {
   const text = JSON.stringify([publish.policy, preview.policy]);
   assert.ok(text.includes("arn:aws:s3:::pages/vcs.example.com/*"));
   assert.ok(!/statewalker|httpeers|:::sites/.test(text));
+});
+
+test("another environment's keys never replace today's by default", () => {
+  const base = ["a/vcs", "--domain", "vcs.example", "--variables", "v.json"];
+  assert.throws(() => parseArgs(base), /needs --environment/);
+  assert.throws(() => parseArgs([...base, "--environment", "next", "--preview-name", "vcs"]), /needs --preview-environment/);
+  const args = parseArgs([...base, "--environment", "site-publish-next", "--preview-name", "vcs", "--preview-environment", "site-preview-next"]);
+  assert.deepEqual(setupPlan(args).map((k) => k.environment), ["site-publish-next", "site-preview-next"]);
 });
 
 test("the server is never guessed", () => {
