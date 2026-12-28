@@ -14,6 +14,17 @@ records, Cloudflare and the GitHub settings on 2026-12-28. What that look could 
 own reasoning. This repository is public, so no secret, and no server detail that isn't already
 public, belongs here.
 
+## Decided by the human (2026-12-28)
+
+- **Automatic backups come first** ([#1120](https://github.com/statewalker/statewalker-root/issues/1120)).
+- **Nothing migrates now.** What is wanted is a system ready to move every site and service to
+  another place or cloud when needed.
+- **Every domain name, and the settings of the statistics and the applications, are easy to
+  replace.** An environment under other names is a first-class case, not only a rehearsal. This
+  replaces the earlier view of this note, that keeping the names is the case to build for.
+- The recommendations of [section 9](#9-decisions-for-the-human) are accepted. Money, and any
+  change to the server or the DNS, still need the human's go-ahead each time.
+
 ## Answer
 
 - **The design is already portable; the operation is not.** Every site is a folder of files in one
@@ -45,8 +56,8 @@ public, belongs here.
 | `cellb.dev` | cellb.dev `site.yml` | yes |
 | `vcs.statewalker.com` | webrun-vcs `site.yml` | yes |
 | `platform.statewalker.com` | statewalker-platform `site.yml` | yes |
-| `fsm.statewalker.com` | statewalker-fsm `site.yml` | yes; DNS still at Cloudflare Pages (§2) |
-| `statewalker.com` (hub, blog, Dots) | statewalker-sites `hub.yml` | yes; DNS still at Cloudflare Pages (§2) |
+| `fsm.statewalker.com` | statewalker-fsm `site.yml` | yes |
+| `statewalker.com` (hub, blog, Dots) | statewalker-sites `hub.yml` | yes |
 | `peershare.httpeers.net`, `peershare-demo.httpeers.net` | sandclaw `peershare-site.yml`, `peershare-demo-site.yml` | yes |
 | `sandbox.cellb.dev` | cellb.dev `sandbox.yml`, with its own rclone step | yes |
 | `examples`, `emdash`, `astro`, `containers` `.cellb.dev`, and the four `cellb-*.httpeers.net` redirects | cellb.dev `examples-publish.yml`, started by hand | yes |
@@ -89,7 +100,7 @@ Each zone also carries mail records, which must survive any change of provider.
 | `httpeers.com`, `httpeers.org` | Gandi | `@`, `www` | HTTP-01 |
 | `statewalker.org` | Gandi | `vcs` | HTTP-01 |
 | `statewalker.net` | Cloudflare | `@`, `www` and a wildcard, to the old Pages site; mail records. No repository or ticket covers it (decision 7) | Cloudflare's own |
-| `statewalker.com` | Cloudflare | `vcs`, `platform`, `stats` to the server (DNS only); `@`, `www`, `fsm`, `webrun` to Pages; mail records | HTTP-01 on the server, Cloudflare's own for Pages |
+| `statewalker.com` | Cloudflare | `vcs`, `platform`, `stats` to the server (DNS only); since 2026-12-28 also `@`, `www`, `fsm`, `webrun`, `blog`, `dots` (§2); mail records | HTTP-01 on the server |
 
 Two expiry dates can break things silently: the Gandi tokens (certificates stop renewing) and the
 Cloudflare token (2027-03-04, [#509](https://github.com/statewalker/statewalker-root/issues/509)).
@@ -104,13 +115,13 @@ Cloudflare token (2027-03-04, [#509](https://github.com/statewalker/statewalker-
 | variables `DEPLOY_ENABLED`, `EDGE_DEPLOY_FORCED`, `LLM_DEPLOY_ENABLED`, `DEPLOY_KNOWN_HOSTS` | httpeers |
 | secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, variable `DEPLOY_ENABLED` | read by statewalker-sites' old deploy workflows, but not set: those workflows deploy nothing, and can go (#577) |
 
-## 2. The move already in progress
+## 2. A first move, made on 2026-12-28
 
-`fsm.statewalker.com` and `statewalker.com` are leaving Cloudflare Pages for the server
+`fsm.statewalker.com` and `statewalker.com` left Cloudflare Pages for the server
 ([#575](https://github.com/statewalker/statewalker-root/issues/575),
-[#576](https://github.com/statewalker/statewalker-root/issues/576)). **Before** (2026-12-28): both
-are proxied CNAMEs to `*.pages.dev` projects, `blog` and `dots` have no record, and the new sites
-are already in the bucket. **After**: `@`, `www`, `fsm`, `webrun`, `blog` and `dots` are DNS-only
+[#576](https://github.com/statewalker/statewalker-root/issues/576)). The session that
+made the change reported it done on #1117. **Before**: both were proxied CNAMEs to `*.pages.dev`
+projects, `blog` and `dots` had no record, and the new sites were already in the bucket. **After**: `@`, `www`, `fsm`, `webrun`, `blog` and `dots` are DNS-only
 A records to the server, and Cloudflare keeps only the zone. The way back is to restore the old
 records, so the Pages projects stay until the new sites have been checked. The tickets speak of
 *Workers* to retire, but the live sites are three *Pages* projects (`statewalker-site`,
@@ -129,14 +140,14 @@ It is a small rehearsal of this strategy: publish first, route second, DNS last.
 | **The server's address and user** | `tools/lib/site-keys.mjs`, cellb.dev `setup-publish-secrets.sh`, httpeers docs | the environment file |
 | **Gandi** | the ingress image has only Gandi's DNS module; tokens per zone | build in the modules we may need; or delegate the ACME challenge |
 | **Host names in the Caddyfile** | one block per site, edited by hand | generate it |
-| **The statistics host** | default in `@statewalker/site-astro` (`standard.ts`), and each site's Umami id in its `site.json` | keep the name; restoring the database keeps the ids |
-| **The relay, STUN and session zone** `relay.`, `stun.`, `*.p.httpeers.net` | constants in httpeers' libraries and apps, cellb.dev `sandbox-hub`, sandclaw `build-site.mjs`, `apps/session-shell/src/policy.ts` | keep the names. Only an environment under *other* domains needs them configurable |
+| **The statistics host** | default in `@statewalker/site-astro` (`standard.ts`), and each site's Umami id in its `site.json` | a setting (#1124); restoring the database keeps the ids |
+| **The relay, STUN and session zone** `relay.`, `stun.`, `*.p.httpeers.net` | constants in httpeers' libraries and apps, cellb.dev `sandbox-hub`, sandclaw `build-site.mjs`, `apps/session-shell/src/policy.ts` | settings, with today's names as defaults (#1124) |
 | **A build step that installs rclone from the internet** with `curl \| sudo bash` | statewalker-ci's two workflows | pin it, so an old commit still publishes |
 
-**The domain names are ours, so they are not a tie.** If the names stay, the page addresses, the
-statistics, the relay's address and the S3 endpoint all follow the DNS records. That is why a move
-under the same names is much cheaper than a copy under new ones, and why this strategy treats the
-move as the normal case and the copy as a rehearsal.
+**The names must be replaceable** (the human's decision above): each one is written in the
+environment file, and everything that uses it is generated from there or built with it. A move
+under the same names stays the cheaper of the two, because the page addresses, the statistics, the
+relay's address and the S3 endpoint then follow the DNS records.
 
 **What has no automation today:** creating the server, the firewall, the external volumes, copying
 the compose file and the Caddyfile, installing `deploy.sh` and its SSH key, starting Umami and
@@ -299,8 +310,9 @@ all. It is the best end state, but not a condition for moving.
   record. If the new server is lost, use its last off-machine backup, so the backups of step 1 must
   run on the new server from its first day.
 
-**Under other domain names** (a rehearsal, or someone else's installation) the same steps apply,
-plus the names of the relay, STUN, session zone and statistics host must be set at build time.
+**Under other domain names** the same steps apply, with three additions: the sites and applications
+are built with the environment's names (relay, STUN, session zone, statistics host); the folders
+in the bucket, which are host names, are renamed; and the domains in Umami's website list change.
 
 ## 8. How we know it works
 
@@ -315,6 +327,9 @@ plus the names of the relay, STUN, session zone and statistics host must be set 
 
 ## 9. Decisions for the human
 
+All seven recommendations were accepted on 2026-12-28. For the backups (5) the
+human chose Cloudflare R2. Still open: who creates the private repository (1).
+
 | # | Question | Recommendation |
 |---|---|---|
 | 1 | Where do the environment files and secrets live? | The code in public httpeers `deploy/`; the real values in a new private repository, with secrets encrypted by SOPS and `age` |
@@ -327,25 +342,27 @@ plus the names of the relay, STUN, session zone and statistics host must be set 
 
 ## 10. The work, in order
 
-| # | Work | Where | Needs |
-|---|---|---|---|
-| A | Off-machine backups of the state, and one tested restore | httpeers | decision 5 |
-| B | statewalker-ci: target from variables, several targets, `--resolve` check, pinned rclone | statewalker-ci | – |
-| C | Every publishing workflow on the shared ones; workflows for the hand-published sites | cellb.dev, httpeers, sandclaw, statewalker-sites | B |
-| D | The environment file and `env.mjs`: Caddyfile, keys, GitHub variables | httpeers, here (`tools/site-keys.mjs`) | decision 1 |
-| E | DNS as code, imported from the live zones with no change | httpeers | D, decisions 3 and 4 |
-| F | `bootstrap.sh`, and the edge and Umami stacks deployed by commit | httpeers | D |
-| G | S3 provider interface; RustFS 1.0.x; region and endpoint passed through | httpeers, here | D, decision 2 |
-| H | The CI test of a whole environment, and the weekly drift check | httpeers | D, F |
-| I | Rehearsal on a temporary server, then the runbook corrected from it | httpeers | A–H, decision 6 |
+Filed as sub-issues of [#1117](https://github.com/statewalker/statewalker-root/issues/1117), which
+shows their state and what blocks what.
 
-A and B depend on nothing else and help at once.
+| # | Work | Ticket |
+|---|---|---|
+| A | Off-machine backups of the state, and one tested restore | #1120 |
+| B | statewalker-ci: target from variables, several targets, `--resolve` check, pinned rclone | #1121 |
+| C | Every publishing workflow on the shared ones; workflows for the hand-published sites | #1122 |
+| D | The environment file and `env.mjs`: Caddyfile, keys, GitHub variables | #1123 |
+| J | No domain name of ours built into an application or a library | #1124 |
+| E | DNS as code, imported from the live zones with no change | #1125 |
+| F | `bootstrap.sh`, and the edge and Umami stacks deployed by commit | #1126 |
+| G | S3 provider interface; RustFS 1.0.x; region and endpoint passed through | #1127 |
+| H | The CI test of a whole environment, under other names, and the weekly drift check | #1128 |
+| I | Rehearsal on a temporary server, then the runbook corrected from it. Not now | #1129 |
 
 ## Still to check
 
 - The five zones at Gandi, record by record, mail included, before DNS is described as code. Only
   public lookups were made.
 - What the server's provider and its own scheduled jobs already back up.
-- Whether the live Caddyfile equals httpeers `main` again: on 2026-12-28 it was one merge behind
-  (httpeers#236), waiting for the DNS change of §2. The compose files were equal.
+- Whether the live Caddyfile equals httpeers `main` again, now that httpeers#236 went live with the
+  DNS change of §2.
 - The organization's GitHub plan (§5's first limit).
