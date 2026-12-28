@@ -19,8 +19,9 @@ The output lists, for this subject:
 - what waits on the human;
 - the live handoff notes, and each project's open pull requests and bugs.
 
-## Entry points (2026-12-05)
+## Entry points (2026-12-28)
 
+- **Top priority** (the human, 2026-12-28): [statewalker-root#1117](https://github.com/statewalker/statewalker-root/issues/1117), every deployed site and service reproducible in a new environment, with a new S3 service: DNS, storage, server, CI/CD. Inventory, strategy, the human's decisions and the order of the work: [deployment-migration](research/deployment-migration.md).
 - Spec [statewalker-root#564](https://github.com/statewalker/statewalker-root/issues/564): every site on Astro + Starlight with Observable cells, each with its own design (`/implement-spec statewalker-root#564`; the kit tickets first, then the cellb.dev pilot, then the other sites). Decided in [ADR 2026-12-05](adr/2026-12-05-astro-starlight-observable-cells.md).
 - Prototype, the reference the kit copies from: `protos/site-astro/` on statewalker/statewalker-knowledge#75 (open, branch `ccr-cf7a488e-tbzyv7`; not on `main` until it merges). It builds cellb.dev with its 88 conformance pages and the vcs docs.
 - Spec [statewalker-root#490](https://github.com/statewalker/statewalker-root/issues/490) keeps Umami (#509), the deploy keys (#511) and the removal of the prototypes (#518); its rollout tickets are superseded by #564. Its isomorphic kit (`@statewalker/site-generator` family, published) is paused, to be reconsidered later.
@@ -53,6 +54,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 
 - [astro-starlight-observable-cells](research/astro-starlight-observable-cells.md): Can Astro + Starlight with Observable cells build every statewalker site, content separate from design (and isomorphically)?
 - [api-reference-generation](research/api-reference-generation.md): Which tool generates API reference pages from TypeScript exports?
+- [deployment-migration](research/deployment-migration.md): How can every deployed site and service move to a new environment, with a new S3 service?
 - [incremental-build-pregel-and-parallelism](research/incremental-build-pregel-and-parallelism.md): Should webrun-builder converge to Pregel, and how can its build steps run in parallel?
 - [keyless-deploys](research/keyless-deploys.md): Can the httpeers server's RustFS give GitHub Actions keyless deploys through web-identity STS?
 - [notebook-cell-transpile-and-source-maps](research/notebook-cell-transpile-and-source-maps.md): Can webrun-modules compile notebook cells, and how do source maps reach the Markdown?
