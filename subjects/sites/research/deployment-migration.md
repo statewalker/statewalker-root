@@ -37,6 +37,8 @@ from; where they differ, the READMEs linked here are right.
 | A server prepared by one script; the edge, Umami and backup stacks deployed by commit | httpeers [`deploy/server`](https://github.com/statewalker/httpeers/tree/main/deploy/server) |
 | The daily encrypted backup | httpeers [`deploy/backup`](https://github.com/statewalker/httpeers/tree/main/deploy/backup) |
 | A whole server back from its backup with one command, under other names if wanted | httpeers `deploy/server/restore.sh` (httpeers#246) |
+| The sites in any S3 service by settings; the live bucket copied to another service and compared, tested to stable RustFS 1.0.7 | httpeers `deploy/backup`, `restore copy-sites`; steps in its `deploy/README.md` (httpeers#249) |
+| A site's limited publishing keys, for another environment's storage and names | [`tools/site-keys.mjs`](../../../tools/site-keys.mjs), `--variables`; RustFS only so far |
 | Sites published to another server or to several, under other names, by GitHub variables | statewalker-ci, README "Where sites are published" |
 
 Names inside the pages are replaced when a site is published (`SITES_DOMAINS`), so there is no

@@ -20,16 +20,16 @@
 // repository. A domain outside httpeers.net also needs DNS and an exact-name block in httpeers'
 // deploy/Caddyfile, which this tool does not do.
 //
+// The server is --ssh or SITE_KEYS_SSH. For another environment, --variables takes the
+// github-variables.json that httpeers' deploy/env writes: its storage, its bucket, and its names in
+// place of ours. How a key is made is lib/site-storage-rustfs.mjs, one such file per S3 service.
+//
 //   node tools/site-keys.mjs statewalker/webrun-vcs --domain vcs.statewalker.com --preview-name vcs
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import { BUCKET, parseArgs, setupPlan } from "./lib/site-keys.mjs";
-
-const ENDPOINT = "https://s3.httpeers.net";
-const RC_IMAGE = "rustfs/rc:v0.1.37";
+import { DEFAULT_TARGET, parseArgs, setupPlan, targetOf } from "./lib/site-keys.mjs";
+import { rustfsStorage } from "./lib/site-storage-rustfs.mjs";
 
 let args;
 try {
@@ -38,11 +38,12 @@ try {
   console.error(error.message);
   process.exit(2);
 }
-const plan = setupPlan(args);
+const target = args.variables ? targetOf(JSON.parse(fs.readFileSync(args.variables, "utf8"))) : DEFAULT_TARGET;
+const plan = setupPlan(args, target);
 
 if (args.dryRun) {
   for (const key of plan) {
-    console.log(`# ${key.environment}: RustFS user ${key.user}, probe ${BUCKET}/${key.probe}`);
+    console.log(`# ${key.environment}: RustFS user ${key.user}, probe ${target.bucket}/${key.probe}`);
     if (key.branchPolicy) console.log(`# deployment branch: ${key.branchPolicy}`);
     console.log(JSON.stringify(key.policy, null, 2));
   }
@@ -71,18 +72,12 @@ if (!ROOT_AK || !ROOT_SK) {
   process.exit(1);
 }
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "site-keys-"));
-process.on("exit", () => fs.rmSync(tmp, { recursive: true, force: true }));
-// The container runs as its own user; the policies are not secret.
-fs.chmodSync(tmp, 0o755);
-
-// rc in a container; every key comes from the environment, so none reaches argv.
-const rc = (script, env) =>
-  run(
-    "docker",
-    ["run", "--rm", "-i", "-v", `${tmp}:/w:ro`, ...Object.keys(env).flatMap((k) => ["-e", k]), "--entrypoint", "sh", RC_IMAGE, "-c", script],
-    { env: { ...process.env, ...env } },
-  );
+const storage = rustfsStorage({
+  endpoint: target.endpoint,
+  bucket: target.bucket,
+  root: { accessKeyId: ROOT_AK, secretAccessKey: ROOT_SK },
+});
+storage.ensureBucket();
 
 const gh = (argv, input) => run("gh", argv, { input });
 
@@ -104,33 +99,16 @@ function ensureEnvironment(key) {
 }
 
 for (const key of plan) {
-  const SITE_SK = randomBytes(32).toString("hex");
-  fs.writeFileSync(path.join(tmp, `${key.user}.json`), JSON.stringify(key.policy, null, 2), { mode: 0o644 });
-  const env = { ROOT_AK, ROOT_SK, SITE_USER: key.user, SITE_SK, ENDPOINT };
-
-  console.log(`Creating RustFS user '${key.user}' with policy '${key.user}' on: ${key.prefixes.join(", ")}`);
-  rc(
-    `set -e
-     rc alias set root "$ENDPOINT" "$ROOT_AK" "$ROOT_SK" >/dev/null
-     rc admin policy create root "$SITE_USER" "/w/$SITE_USER.json"
-     rc admin user add root "$SITE_USER" "$SITE_SK"
-     rc admin policy attach root "$SITE_USER" --user "$SITE_USER"`,
-    env,
-  );
-
-  console.log(`Checking the new pair can write ${BUCKET}/${key.probe}`);
-  rc(
-    `set -e
-     rc alias set site "$ENDPOINT" "$SITE_USER" "$SITE_SK" >/dev/null
-     echo probe | rc pipe "site/${BUCKET}/${key.probe}" >/dev/null
-     rc object remove "site/${BUCKET}/${key.probe}" >/dev/null`,
-    env,
-  );
+  const secret = randomBytes(32).toString("hex");
+  console.log(`Creating the user '${key.user}' on ${target.endpoint}, limited to: ${key.prefixes.join(", ")}`);
+  storage.createKey({ user: key.user, secret, policy: key.policy });
+  console.log(`Checking the new pair can write ${target.bucket}/${key.probe}`);
+  storage.check({ user: key.user, secret, key: key.probe });
 
   console.log(`Storing the pair in ${args.repo}'s environment ${key.environment}`);
   ensureEnvironment(key);
   gh(["secret", "set", "SITES_S3_ACCESS_KEY_ID", "--env", key.environment, "-R", args.repo], key.user);
-  gh(["secret", "set", "SITES_S3_SECRET_ACCESS_KEY", "--env", key.environment, "-R", args.repo], SITE_SK);
+  gh(["secret", "set", "SITES_S3_SECRET_ACCESS_KEY", "--env", key.environment, "-R", args.repo], secret);
 }
 
 console.log(`Done. Publish: gh workflow run site.yml -R ${args.repo} --ref ${args.branch}
