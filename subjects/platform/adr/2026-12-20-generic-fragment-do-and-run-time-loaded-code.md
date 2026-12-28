@@ -132,13 +132,20 @@ kept across code changes.
    when a release exceeds it. CellB on Node is supported for development and small app runtimes
    until it shares one isolate across code ids and closes idle facets' databases (cellb.dev).
 
-   **A fragment's code has a size limit** (the human, 2026-12-28): at most **4.5 MB** for its
-   runtime and server halves together, minified and uncompressed; a larger fragment is split. It
-   follows the size of a loadable Worker, 64 MiB uncompressed both in workerd's Worker Loader and on
-   Cloudflare: the runtime's one dynamic worker (point 3) has room for at least 14 of the largest
-   runtime halves. The archive build and the store enforce it. The client half is not counted, as
-   the page loads it. This limits code, not memory: the memory one code takes on workerd (about
-   6 MB measured on #979, most of it the runtime core) is a measurement, not this limit.
+   **A fragment's code has a size limit per half** (the human, 2026-12-28), minified and
+   uncompressed. The archive build and the store enforce it.
+   - **Runtime half: 1 MB.** It runs in the application's own object, whose one dynamic worker
+     (point 3) holds those of all its fragments. It holds declarations, access checks and calls to
+     the server part, never a library that the server part could hold (#1119).
+   - **Server half: 16 MB.** It is a Worker of its own. A loadable Worker has at most 64 MiB, in
+     workerd's Worker Loader and on Cloudflare, and on Cloudflare 128 MB of memory for its code and
+     its work together. A larger half is split into several fragments.
+   - **Client half: no limit**, as the page loads it. An upload is one call, 32 MB for all halves.
+
+   The store keeps an archive's code in several rows, as Cloudflare allows 8 MB in one. The limits
+   are of code, not memory: the memory one code takes on workerd (about 6 MB measured on #979, most
+   of it the runtime core) is a measurement. They replace the 4.5 MB for both halves together,
+   decided the same day.
 
 10. **Placement, rebalancing and failover** (the human, 2026-12-20; designed and measured in
     #978, [cluster-rebalancing-and-failover](../research/cluster-rebalancing-and-failover.md)).
