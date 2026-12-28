@@ -24,7 +24,7 @@ public, belongs here.
   has ever tested that it can be rebuilt.
 - **Most of the content can be rebuilt from git. Five things cannot:** the relay's key, Umami's
   database, the LLM hub's data, the `.env` files, and the sites that were published by hand.
-  No backup that leaves the server was found. **Backing them up is the first step, migration or
+  The docs describe no off-machine backup for them yet (#509 waits for one). **Backing them up is the first step, migration or
   not.**
 - **CI/CD is close.** Eight site workflows go through two shared workflows of
   statewalker-ci, so making those two read their target from GitHub variables moves those sites
@@ -55,7 +55,7 @@ public, belongs here.
 | `s.httpeers.net` (PeerShare's session shell, every `*.s.httpeers.net`) | **by hand**, `rclone` (sandclaw `apps/peershare.app/README.md`) | only after a manual build |
 | `hub`, `images`, `app`, `proxy`, `photo`, `photo-guest`, `album`, `album-guest` `.httpeers.net` | **by hand**, httpeers `apps/demos/scripts/deploy.mjs` | only after a manual build |
 | `llm-chat.httpeers.net` | **by hand**, no script found | only after a manual build |
-| `img`, `test`, `llm-spike`, `theia`, `ui-protos` `.httpeers.net` | in the live bucket, but no repository read here publishes them | **unknown: keep or delete?** (decision 7) |
+| `img.httpeers.net`, `test.httpeers.net` and a few more old folders | in the bucket, but no repository read here publishes them; the list is in the project's private notes | **unknown: keep or delete?** (decision 7) |
 
 Redirect-only names, answered by Caddy: `www.httpeers.com`, `httpeers.org`, `www.httpeers.org`,
 `www.cellb.dev`, `vcs.statewalker.org`, `cellb.httpeers.net`, and `www`, `blog`, `dots` and
@@ -66,7 +66,7 @@ Redirect-only names, answered by Caddy: `www.httpeers.com`, `httpeers.org`, `www
 | Service | Where | State that must move | Deployed by |
 |---|---|---|---|
 | Caddy (TLS, routing) | edge stack | certificates (can be issued again; copying them avoids a gap) | **by hand**; the image is built by CI |
-| `sites` | edge stack | none | CI. Pinning by commit with rollback is written (`deploy/server/`) but not installed yet, so it runs `:latest` |
+| `sites` | edge stack | none | CI; pinned by commit with rollback once `deploy/server/` is set up |
 | `relay` (`relay.httpeers.net`) | edge stack | **its key: the identity every client pins** | CI, as `sites` |
 | `rustfs` (`s3.httpeers.net`) | edge stack | the bucket, and its users and policies | **by hand** |
 | `stun` (`stun.httpeers.net`) | edge stack | none | **by hand** |
@@ -98,10 +98,10 @@ Cloudflare token (2027-03-04, [#509](https://github.com/statewalker/statewalker-
 
 | Setting | Where |
 |---|---|
-| secrets `SITES_S3_ACCESS_KEY_ID`, `SITES_S3_SECRET_ACCESS_KEY` in environments `site-publish` and `site-preview` | each project with a kit site; statewalker-platform has no preview key |
-| secrets `HTTPEERS_S3_ACCESS_KEY_ID`, `HTTPEERS_S3_SECRET_ACCESS_KEY` (the older form) | cellb.dev, sandclaw; also still set in httpeers |
-| secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`, `DEPLOY_SSH_KEY` (`EDGE_DEPLOY_SSH_KEY` once the pinned deploys are installed), `LLM_DEPLOY_SSH_KEY` | httpeers |
-| variables `DEPLOY_ENABLED`, `LLM_DEPLOY_ENABLED` (and later `EDGE_DEPLOY_FORCED`), `DEPLOY_KNOWN_HOSTS` | httpeers |
+| secrets `SITES_S3_ACCESS_KEY_ID`, `SITES_S3_SECRET_ACCESS_KEY` in environments `site-publish` and `site-preview` | each project with a kit site |
+| secrets `HTTPEERS_S3_ACCESS_KEY_ID`, `HTTPEERS_S3_SECRET_ACCESS_KEY` (the older form) | cellb.dev, sandclaw |
+| secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`, `DEPLOY_SSH_KEY` or `EDGE_DEPLOY_SSH_KEY`, `LLM_DEPLOY_SSH_KEY` | httpeers |
+| variables `DEPLOY_ENABLED`, `EDGE_DEPLOY_FORCED`, `LLM_DEPLOY_ENABLED`, `DEPLOY_KNOWN_HOSTS` | httpeers |
 | secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, variable `DEPLOY_ENABLED` | read by statewalker-sites' old deploy workflows, but not set: those workflows deploy nothing, and can go (#577) |
 
 ## 2. The move already in progress
@@ -323,7 +323,7 @@ plus the names of the relay, STUN, session zone and statistics host must be set 
 | 4 | Who applies DNS changes? | CI shows the preview on the pull request; a person applies it |
 | 5 | Where do the off-machine backups go? | An S3 bucket at a provider other than the server's. This also closes what #509 waits for |
 | 6 | Is a temporary rehearsal server fine (a few days of a small machine)? | Yes |
-| 7 | What happens to `img`, `test`, `llm-spike`, `theia`, `ui-protos` `.httpeers.net` and `statewalker.net`? | Copy them once and don't automate them; redirect `statewalker.net` to `statewalker.com` |
+| 7 | What happens to the old folders no repository publishes, and to `statewalker.net`? | Copy the folders once and don't automate them; redirect `statewalker.net` to `statewalker.com` |
 
 ## 10. The work, in order
 
@@ -334,7 +334,7 @@ plus the names of the relay, STUN, session zone and statistics host must be set 
 | C | Every publishing workflow on the shared ones; workflows for the hand-published sites | cellb.dev, httpeers, sandclaw, statewalker-sites | B |
 | D | The environment file and `env.mjs`: Caddyfile, keys, GitHub variables | httpeers, here (`tools/site-keys.mjs`) | decision 1 |
 | E | DNS as code, imported from the live zones with no change | httpeers | D, decisions 3 and 4 |
-| F | `bootstrap.sh`, the pinned deploys installed, and the edge and Umami stacks deployed by commit | httpeers | D |
+| F | `bootstrap.sh`, and the edge and Umami stacks deployed by commit | httpeers | D |
 | G | S3 provider interface; RustFS 1.0.x; region and endpoint passed through | httpeers, here | D, decision 2 |
 | H | The CI test of a whole environment, and the weekly drift check | httpeers | D, F |
 | I | Rehearsal on a temporary server, then the runbook corrected from it | httpeers | A–H, decision 6 |
@@ -345,8 +345,7 @@ A and B depend on nothing else and help at once.
 
 - The five zones at Gandi, record by record, mail included, before DNS is described as code. Only
   public lookups were made.
-- Whether the server's provider keeps snapshots, and what root's own scheduled jobs do.
-- The size of the LLM appliance's database.
+- What the server's provider and its own scheduled jobs already back up.
 - Whether the live Caddyfile equals httpeers `main` again: on 2026-12-28 it was one merge behind
   (httpeers#236), waiting for the DNS change of §2. The compose files were equal.
 - The organization's GitHub plan (§5's first limit).
