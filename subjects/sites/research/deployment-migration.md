@@ -327,8 +327,8 @@ in the bucket, which are host names, are renamed; and the domains in Umami's web
 
 ## 9. Decisions for the human
 
-All seven recommendations were accepted on 2026-12-28. Still open: which provider holds the backups
-(5), and who creates the private repository (1).
+All seven recommendations were accepted on 2026-12-28. For the backups (5) the
+human chose Cloudflare R2. Still open: who creates the private repository (1).
 
 | # | Question | Recommendation |
 |---|---|---|
