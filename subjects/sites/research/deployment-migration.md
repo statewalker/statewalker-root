@@ -8,9 +8,9 @@ deployment easily.
 **What this is based on.** The repositories, at httpeers `ec72388`, statewalker-ci `8af2af7`,
 statewalker-knowledge `d62efaa`, cellb.dev `1ebb86a`, statewalker-platform `62e4132`,
 statewalker-fsm `bd872a9`, webrun-vcs `a9d8fae`, sandclaw `062e48a`, statewalker-sites `5699fbe`;
-the tickets named below; and the vendors' docs. The live server, the DNS zones and the GitHub
-settings were not read from this session: what only they can show is under
-[To check on the live systems](#to-check-on-the-live-systems). **(inference)** marks this note's
+the tickets named below; the vendors' docs; and a read-only look at the live server, the DNS
+records, Cloudflare and the GitHub settings on 2026-12-28. What that look could not reach is under
+[Still to check](#still-to-check). **(inference)** marks this note's
 own reasoning. This repository is public, so no secret, and no server detail that isn't already
 public, belongs here.
 
@@ -24,7 +24,7 @@ public, belongs here.
   has ever tested that it can be rebuilt.
 - **Most of the content can be rebuilt from git. Five things cannot:** the relay's key, Umami's
   database, the LLM hub's data, the `.env` files, and the sites that were published by hand.
-  Several have no copy off the server today. **Backing them up is the first step, migration or
+  No backup that leaves the server was found. **Backing them up is the first step, migration or
   not.**
 - **CI/CD is close.** Eight site workflows go through two shared workflows of
   statewalker-ci, so making those two read their target from GitHub variables moves those sites
@@ -55,7 +55,7 @@ public, belongs here.
 | `s.httpeers.net` (PeerShare's session shell, every `*.s.httpeers.net`) | **by hand**, `rclone` (sandclaw `apps/peershare.app/README.md`) | only after a manual build |
 | `hub`, `images`, `app`, `proxy`, `photo`, `photo-guest`, `album`, `album-guest` `.httpeers.net` | **by hand**, httpeers `apps/demos/scripts/deploy.mjs` | only after a manual build |
 | `llm-chat.httpeers.net` | **by hand**, no script found | only after a manual build |
-| `img.httpeers.net`, `test.httpeers.net` | unknown (named only in the demos' deploy script) | **unknown** |
+| `img`, `test`, `llm-spike`, `theia`, `ui-protos` `.httpeers.net` | in the live bucket, but no repository read here publishes them | **unknown: keep or delete?** (decision 7) |
 
 Redirect-only names, answered by Caddy: `www.httpeers.com`, `httpeers.org`, `www.httpeers.org`,
 `www.cellb.dev`, `vcs.statewalker.org`, `cellb.httpeers.net`, and `www`, `blog`, `dots` and
@@ -66,7 +66,7 @@ Redirect-only names, answered by Caddy: `www.httpeers.com`, `httpeers.org`, `www
 | Service | Where | State that must move | Deployed by |
 |---|---|---|---|
 | Caddy (TLS, routing) | edge stack | certificates (can be issued again; copying them avoids a gap) | **by hand**; the image is built by CI |
-| `sites` | edge stack | none | CI, one commit at a time, with rollback |
+| `sites` | edge stack | none | CI. Pinning by commit with rollback is written (`deploy/server/`) but not installed yet, so it runs `:latest` |
 | `relay` (`relay.httpeers.net`) | edge stack | **its key: the identity every client pins** | CI, as `sites` |
 | `rustfs` (`s3.httpeers.net`) | edge stack | the bucket, and its users and policies | **by hand** |
 | `stun` (`stun.httpeers.net`) | edge stack | none | **by hand** |
@@ -80,7 +80,7 @@ of target.
 
 ### DNS and certificates
 
-As httpeers' `deploy/README.md` and Caddyfile, and the tickets of §2, describe them.
+Each zone also carries mail records, which must survive any change of provider.
 
 | Zone | Provider | Records | Certificates |
 |---|---|---|---|
@@ -88,6 +88,7 @@ As httpeers' `deploy/README.md` and Caddyfile, and the tickets of §2, describe 
 | `cellb.dev` | Gandi | apex, `www`, wildcard | wildcard over DNS-01, with a second Gandi token |
 | `httpeers.com`, `httpeers.org` | Gandi | `@`, `www` | HTTP-01 |
 | `statewalker.org` | Gandi | `vcs` | HTTP-01 |
+| `statewalker.net` | Cloudflare | `@`, `www` and a wildcard, to the old Pages site; mail records. No repository or ticket covers it (decision 7) | Cloudflare's own |
 | `statewalker.com` | Cloudflare | `vcs`, `platform`, `stats` to the server (DNS only); `@`, `www`, `fsm`, `webrun` to Pages; mail records | HTTP-01 on the server, Cloudflare's own for Pages |
 
 Two expiry dates can break things silently: the Gandi tokens (certificates stop renewing) and the
@@ -97,11 +98,11 @@ Cloudflare token (2027-03-04, [#509](https://github.com/statewalker/statewalker-
 
 | Setting | Where |
 |---|---|
-| secrets `SITES_S3_ACCESS_KEY_ID`, `SITES_S3_SECRET_ACCESS_KEY` in environments `site-publish` and `site-preview` | each project with a kit site |
-| secrets `HTTPEERS_S3_ACCESS_KEY_ID`, `HTTPEERS_S3_SECRET_ACCESS_KEY` (the older form) | cellb.dev, sandclaw |
-| secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`, `DEPLOY_SSH_KEY` or `EDGE_DEPLOY_SSH_KEY`, `LLM_DEPLOY_SSH_KEY` | httpeers |
-| variables `DEPLOY_ENABLED`, `EDGE_DEPLOY_FORCED`, `LLM_DEPLOY_ENABLED`, `DEPLOY_KNOWN_HOSTS` | httpeers |
-| secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, variable `DEPLOY_ENABLED` | statewalker-sites, until Cloudflare is retired (#577) |
+| secrets `SITES_S3_ACCESS_KEY_ID`, `SITES_S3_SECRET_ACCESS_KEY` in environments `site-publish` and `site-preview` | each project with a kit site; statewalker-platform has no preview key |
+| secrets `HTTPEERS_S3_ACCESS_KEY_ID`, `HTTPEERS_S3_SECRET_ACCESS_KEY` (the older form) | cellb.dev, sandclaw; also still set in httpeers |
+| secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`, `DEPLOY_SSH_KEY` (`EDGE_DEPLOY_SSH_KEY` once the pinned deploys are installed), `LLM_DEPLOY_SSH_KEY` | httpeers |
+| variables `DEPLOY_ENABLED`, `LLM_DEPLOY_ENABLED` (and later `EDGE_DEPLOY_FORCED`), `DEPLOY_KNOWN_HOSTS` | httpeers |
+| secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, variable `DEPLOY_ENABLED` | read by statewalker-sites' old deploy workflows, but not set: those workflows deploy nothing, and can go (#577) |
 
 ## 2. The move already in progress
 
@@ -111,9 +112,10 @@ Cloudflare token (2027-03-04, [#509](https://github.com/statewalker/statewalker-
 are proxied CNAMEs to `*.pages.dev` projects, `blog` and `dots` have no record, and the new sites
 are already in the bucket. **After**: `@`, `www`, `fsm`, `webrun`, `blog` and `dots` are DNS-only
 A records to the server, and Cloudflare keeps only the zone. The way back is to restore the old
-records, so the Pages projects stay until the new sites have been checked. The tickets and
-statewalker-sites' `wrangler.jsonc` files speak of *Workers*, while the live records point to
-*Pages* projects: whoever retires them (#577) must look for both.
+records, so the Pages projects stay until the new sites have been checked. The tickets speak of
+*Workers* to retire, but the live sites are three *Pages* projects (`statewalker-site`,
+`statewalker-site-fsm`, `statewalker-site-webrun`), and the first also serves `statewalker.net`:
+#577 must follow that list.
 
 It is a small rehearsal of this strategy: publish first, route second, DNS last.
 
@@ -255,33 +257,47 @@ all. It is the best end state, but not a condition for moving.
    certificates can be issued before the DNS change; copy the others from the old server, since
    HTTP-01 works only after it.
 4. Create the bucket and keys, copy the bucket, restore a first Umami dump.
-5. Add the new target to `SITES_TARGETS` and publish everything once. Give the new storage an
-   address of its own (`s3-next.httpeers.net`), so that both can be reached.
-6. **Check without DNS:** for every host in the file, compare each page of the old and the new
+5. Give each storage an address of its own that no DNS switch moves: `s3-next.httpeers.net` for the
+   new one and `s3-old.httpeers.net` for the old one, each an explicit record and a Caddy route on
+   its server. Point the old target at `s3-old` first. Otherwise its publishing breaks the moment
+   `s3.httpeers.net` moves, and the old server stops being a way back.
+6. Add the new target to `SITES_TARGETS` and publish everything once.
+7. **Check without DNS:** for every host in the file, compare each page of the old and the new
    server with `--resolve` (status, redirects, headers, content), and check the certificates.
    Nothing proceeds until the difference is empty.
 
 **Switch**
 
-7. A day ahead, lower the TTL of every record to 300 seconds.
-8. Change the names in groups, checking each: first one project site, then the other
-   `statewalker.com` sites, `cellb.dev`, `httpeers.com`, and last `httpeers.net` (S3, relay, STUN,
-   sessions).
-9. The services with state move with a short stop: stop the old one, take the last copy, start the
-   new one, then make **the old Caddy forward that name to the new server**. Visitors whose DNS is
-   still cached reach the right place, and no visit is written to the old database.
-   - **Umami:** a few minutes without counting. The sites themselves are not affected.
-   - **Relay:** the same key must not run on both servers at once, or peers end up on different
-     relays and don't find each other **(inference)**. Peers reconnect after the restart.
-   - **LLM appliance:** the hub's identity moves the same way.
+8. A day ahead, lower the TTL of every record to 300 seconds, and give `relay` an explicit record:
+   today the zone's wildcard answers for it, so it could not move alone.
+9. Move the names that only serve files, in groups, checking each: one project site, then the other
+   `statewalker.com` sites **except `stats`**, then `cellb.dev` and `httpeers.com`.
+10. Move the services with state one at a time, **each before its own DNS record changes**: stop the
+    old one, take the last copy, start and check the new one, make the old Caddy forward that name
+    to the new server, then change the record. Visitors whose DNS is still cached reach the right
+    place, and nothing is written to the old copy.
+    - **Umami (`stats`):** a few minutes without counting. The sites themselves are not affected.
+      The restore replaces the whole database, so it must never run after visits have reached the
+      new one.
+    - **Relay:** the same key must not run on both servers at once, or peers end up on different
+      relays and don't find each other **(inference)**. Peers reconnect after the restart.
+    - **LLM appliance:** no DNS and no forward, because members reach it over the mesh. Stop, copy,
+      start.
+11. Last, the rest of `httpeers.net`: its wildcards (demos, sessions, previews), `s3` and STUN. In
+    the same step, give `site-preview` the new endpoint and key, and publish the open previews again.
 
 **Finish**
 
-10. After a few days: remove the old target from `SITES_TARGETS`, take a last backup, revoke every
-    old key and token, restore the TTLs, then delete the old server.
+12. After a few days: remove the old target from `SITES_TARGETS`, take a last backup, revoke every
+    old key and token, restore the TTLs, remove `s3-old`, then delete the old server.
 
-**The way back:** until step 10, restore the old DNS records. The sites are still current there,
-because CI published to both. For Umami and the relay, copy the state back first.
+**The way back**, possible until step 12:
+- **Sites:** restore the old DNS records. The files there are current, because CI kept publishing
+  to `s3-old`. If `httpeers.net` had moved, give `site-preview` its old endpoint and key again.
+- **Umami, the relay and the LLM appliance**, each: stop the new one, copy its state back, remove
+  the old Caddy's forward where there is one, start the old one, and only then restore its DNS
+  record. If the new server is lost, use its last off-machine backup, so the backups of step 1 must
+  run on the new server from its first day.
 
 **Under other domain names** (a rehearsal, or someone else's installation) the same steps apply,
 plus the names of the relay, STUN, session zone and statistics host must be set at build time.
@@ -307,6 +323,7 @@ plus the names of the relay, STUN, session zone and statistics host must be set 
 | 4 | Who applies DNS changes? | CI shows the preview on the pull request; a person applies it |
 | 5 | Where do the off-machine backups go? | An S3 bucket at a provider other than the server's. This also closes what #509 waits for |
 | 6 | Is a temporary rehearsal server fine (a few days of a small machine)? | Yes |
+| 7 | What happens to `img`, `test`, `llm-spike`, `theia`, `ui-protos` `.httpeers.net` and `statewalker.net`? | Copy them once and don't automate them; redirect `statewalker.net` to `statewalker.com` |
 
 ## 10. The work, in order
 
@@ -317,19 +334,19 @@ plus the names of the relay, STUN, session zone and statistics host must be set 
 | C | Every publishing workflow on the shared ones; workflows for the hand-published sites | cellb.dev, httpeers, sandclaw, statewalker-sites | B |
 | D | The environment file and `env.mjs`: Caddyfile, keys, GitHub variables | httpeers, here (`tools/site-keys.mjs`) | decision 1 |
 | E | DNS as code, imported from the live zones with no change | httpeers | D, decisions 3 and 4 |
-| F | `bootstrap.sh`, and the edge and Umami stacks deployed by commit | httpeers | D |
+| F | `bootstrap.sh`, the pinned deploys installed, and the edge and Umami stacks deployed by commit | httpeers | D |
 | G | S3 provider interface; RustFS 1.0.x; region and endpoint passed through | httpeers, here | D, decision 2 |
 | H | The CI test of a whole environment, and the weekly drift check | httpeers | D, F |
 | I | Rehearsal on a temporary server, then the runbook corrected from it | httpeers | A–H, decision 6 |
 
 A and B depend on nothing else and help at once.
 
-## To check on the live systems
+## Still to check
 
-- The real list of folders in the bucket: hosts no repository knows (`img`, `test`, old previews).
-- Whether the live compose file and Caddyfile equal httpeers `main`.
-- Which backups exist, and whether the relay's key has a copy.
-- Every record of every zone, mail included, before DNS is described as code.
-- The Pages and Workers projects at Cloudflare, and their custom domains.
-- The names of the GitHub environments, variables and secrets that really exist, and the
-  organization's GitHub plan.
+- The five zones at Gandi, record by record, mail included, before DNS is described as code. Only
+  public lookups were made.
+- Whether the server's provider keeps snapshots, and what root's own scheduled jobs do.
+- The size of the LLM appliance's database.
+- Whether the live Caddyfile equals httpeers `main` again: on 2026-12-28 it was one merge behind
+  (httpeers#236), waiting for the DNS change of §2. The compose files were equal.
+- The organization's GitHub plan (§5's first limit).
