@@ -2,7 +2,9 @@
 // Run: node --test tools/test/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseArgs, previewHostPattern, sitePolicy, setupPlan } from "../lib/site-keys.mjs";
+import { parseArgs, previewHostPattern, sitePolicy, setupPlan, targetOf } from "../lib/site-keys.mjs";
+
+process.env.SITE_KEYS_SSH = "deploy@server.test";
 
 test("a publish policy reaches only the listed domains' prefixes", () => {
   const policy = sitePolicy(["vcs.statewalker.com", "old.httpeers.net"]);
@@ -81,7 +83,9 @@ test("arguments: repository, domains, user and preview name", () => {
     previewName: "vcs",
     previewUser: "webrun-vcs-preview",
     branch: "main",
-    ssh: "kotelnikov@163.172.46.87",
+    ssh: "deploy@server.test",
+    environment: "site-publish",
+    previewEnvironment: "site-preview",
     dryRun: false,
   });
   assert.equal(parseArgs(["statewalker/x", "--domain", "x.com", "--user", "abc", "--dry-run"]).user, "abc");
@@ -109,4 +113,38 @@ test("the plan: one publish key, an optional preview key, each into its environm
 
 test("a publish domain is a plain host name, never a pattern", () => {
   assert.throws(() => parseArgs(["statewalker/x", "--domain", "pr-*-x.httpeers.net"]), /not a host name/);
+});
+
+test("for another environment, the keys reach its bucket and its names", () => {
+  const target = targetOf({
+    SITES_S3_ENDPOINT: "https://s3.eu.example.org",
+    SITES_S3_BUCKET: "pages",
+    SITES_DOMAINS: JSON.stringify({ "statewalker.com": "example.com", "httpeers.net": "mesh.example.net" }),
+  });
+  assert.equal(target.endpoint, "https://s3.eu.example.org");
+  const args = parseArgs(["a/vcs", "--domain", "vcs.statewalker.com", "--preview-name", "vcs", "--dry-run"]);
+  const [publish, preview] = setupPlan(args, target);
+  assert.deepEqual(publish.prefixes, ["vcs.example.com"]);
+  assert.deepEqual(preview.prefixes, ["pr-*-vcs.mesh.example.net"]);
+  const text = JSON.stringify([publish.policy, preview.policy]);
+  assert.ok(text.includes("arn:aws:s3:::pages/vcs.example.com/*"));
+  assert.ok(!/statewalker|httpeers|:::sites/.test(text));
+});
+
+test("another environment's keys never replace today's by default", () => {
+  const base = ["a/vcs", "--domain", "vcs.example", "--variables", "v.json"];
+  assert.throws(() => parseArgs(base), /needs --environment/);
+  assert.throws(() => parseArgs([...base, "--environment", "next", "--preview-name", "vcs"]), /needs --preview-environment/);
+  const args = parseArgs([...base, "--environment", "site-publish-next", "--preview-name", "vcs", "--preview-environment", "site-preview-next"]);
+  assert.deepEqual(setupPlan(args).map((k) => k.environment), ["site-publish-next", "site-preview-next"]);
+});
+
+test("the server is never guessed", () => {
+  const kept = process.env.SITE_KEYS_SSH;
+  delete process.env.SITE_KEYS_SSH;
+  try {
+    assert.throws(() => parseArgs(["a/vcs", "--domain", "vcs.example"]), /which server\?/);
+  } finally {
+    process.env.SITE_KEYS_SSH = kept;
+  }
 });
