@@ -54,6 +54,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 
 - [astro-starlight-observable-cells](research/astro-starlight-observable-cells.md): Can Astro + Starlight with Observable cells build every statewalker site, content separate from design (and isomorphically)?
 - [api-reference-generation](research/api-reference-generation.md): Which tool generates API reference pages from TypeScript exports?
+- [git-archives-in-s3](research/git-archives-in-s3.md): Can git archive the sites, and can git repositories live in S3?
 - [deployment-migration](research/deployment-migration.md): How can every deployed site and service move to a new environment, with a new S3 service?
 - [incremental-build-pregel-and-parallelism](research/incremental-build-pregel-and-parallelism.md): Should webrun-builder converge to Pregel, and how can its build steps run in parallel?
 - [keyless-deploys](research/keyless-deploys.md): Can the httpeers server's RustFS give GitHub Actions keyless deploys through web-identity STS?

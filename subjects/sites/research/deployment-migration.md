@@ -25,6 +25,23 @@ public, belongs here.
 - The recommendations of [section 9](#9-decisions-for-the-human) are accepted. Money, and any
   change to the server or the DNS, still need the human's go-ahead each time.
 
+## What exists now (2026-12-28)
+
+Built and tested in CI, **not installed on the live server**. Sections 4 to 7 are the plan these came
+from; where they differ, the READMEs linked here are right.
+
+| Piece | Where |
+|---|---|
+| Every name and public setting in one file; the Caddyfile, settings and GitHub variables come from it | httpeers [`deploy/env`](https://github.com/statewalker/httpeers/tree/main/deploy/env) |
+| The DNS records at Gandi and Cloudflare, previewed and applied, mail left alone | the same, `dns.sh` (httpeers#246) |
+| A server prepared by one script; the edge, Umami and backup stacks deployed by commit | httpeers [`deploy/server`](https://github.com/statewalker/httpeers/tree/main/deploy/server) |
+| The daily encrypted backup | httpeers [`deploy/backup`](https://github.com/statewalker/httpeers/tree/main/deploy/backup) |
+| A whole server back from its backup with one command, under other names if wanted | httpeers `deploy/server/restore.sh` (httpeers#246) |
+| Sites published to another server or to several, under other names, by GitHub variables | statewalker-ci, README "Where sites are published" |
+
+Names inside the pages are replaced when a site is published (`SITES_DOMAINS`), so there is no
+separate setting for the preview zone.
+
 ## Answer
 
 - **The design is already portable; the operation is not.** Every site is a folder of files in one
@@ -354,6 +371,7 @@ shows their state and what blocks what.
 | J | No domain name of ours built into an application or a library | #1124 |
 | E | DNS as code, imported from the live zones with no change | #1125 |
 | F | `bootstrap.sh`, and the edge and Umami stacks deployed by commit | #1126 |
+| K | Every version of the sites, and our repositories, as git bundles ([git-archives-in-s3](git-archives-in-s3.md)) | #1131 |
 | G | S3 provider interface; RustFS 1.0.x; region and endpoint passed through | #1127 |
 | H | The CI test of a whole environment, under other names, and the weekly drift check | #1128 |
 | I | Rehearsal on a temporary server, then the runbook corrected from it. Not now | #1129 |
