@@ -19,7 +19,8 @@ It changes no fragment's source: the declaration API is decided apart, on
 Workflows parts of [#968](https://github.com/statewalker/statewalker-root/issues/968); the rest of
 #968 (an app's catalog as references, which fragments stay bundled, caching, offline installs) stays
 there. Point 10 amended 2026-12-20 with #978's design (below). Point 5 amended 2026-12-26 by the
-human: which imports an archive's halves keep (below).
+human: which imports an archive's halves keep (below). Point 9 amended 2026-12-28 by the human: the
+size limit of a fragment's code (below).
 
 ## Context
 
@@ -130,6 +131,14 @@ kept across code changes.
    (distinct codes and objects per process) from `fragment-do-limits`, and CI's limits run fails
    when a release exceeds it. CellB on Node is supported for development and small app runtimes
    until it shares one isolate across code ids and closes idle facets' databases (cellb.dev).
+
+   **A fragment's code has a size limit** (the human, 2026-12-28): at most **4.5 MB** for its
+   runtime and server halves together, minified and uncompressed; a larger fragment is split. It
+   follows the size of a loadable Worker, 64 MiB uncompressed both in workerd's Worker Loader and on
+   Cloudflare: the runtime's one dynamic worker (point 3) has room for at least 14 of the largest
+   runtime halves. The archive build and the store enforce it. The client half is not counted, as
+   the page loads it. This limits code, not memory: the memory one code takes on workerd (about
+   6 MB measured on #979, most of it the runtime core) is a measurement, not this limit.
 
 10. **Placement, rebalancing and failover** (the human, 2026-12-20; designed and measured in
     #978, [cluster-rebalancing-and-failover](../research/cluster-rebalancing-and-failover.md)).
