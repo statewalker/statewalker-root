@@ -1,0 +1,1 @@
+{"name":"lsp","main":"worker.js","compatibility_date":"2026-09-01","compatibility_flags":["nodejs_compat"],"durable_objects":{"bindings":[{"name":"LSP","class_name":"Lsp"}]},"migrations":[{"tag":"v1","new_sqlite_classes":["Lsp"]}]}
