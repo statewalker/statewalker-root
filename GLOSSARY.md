@@ -89,15 +89,14 @@ An **Example** (above) shown on a site is a runnable package, not a page cell.
 ## Platform
 
 **Fragment**: the unit of extension and of distribution of the platform: one
-`defineFragment({ id, version, … })` object, with no manifest files. It declares its settings,
+`defineFragment({ id, version, … })` object, from which the build generates its manifest
+(`fragment.json`, ADR fragment-manifest). It declares its settings,
 the tokens it `requires` from other fragments, an optional server part (methods run in the
 fragment instance, its own Durable Object), an optional client half (UI components), and what it
 `contributes` to the app runtime (`provide` of tokens, `command` handlers). Fragments meet only
 through tokens the app runtime resolves; only the runtime calls a fragment's server methods. It
 has its own identity and version, and is installed, upgraded and removed as a whole (and can be
-blocked per app runtime). The enable and disable states of the
-[fragment-lifecycle](subjects/platform/adr/2026-11-20-fragment-lifecycle.md) ADR are not in the
-code yet.
+blocked per app runtime). There is no enable or disable (ADR fragment-installation).
 Eclipse calls this a plug-in; an Eclipse "fragment" (a partial bundle attached to a host) is a
 different thing.
 _Avoid_: plug-in, module (informal synonyms at most; never as names in code or docs).
