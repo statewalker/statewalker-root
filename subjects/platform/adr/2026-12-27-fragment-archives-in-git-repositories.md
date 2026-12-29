@@ -28,7 +28,8 @@ because git found almost nothing to share. The numbers are on [#965](https://git
    `fragment.json` and the compiled files. File names are stable (`runtime.js`, `server.js`,
    `client.js`, `client.css`); hashes are in the manifest. Any git host serves it.
 2. **A release's tag is `<fragment id>@<version>`**, for example `org.statewalker.git@1.4.0`, or
-   `org.statewalker.git@1.5.0-beta.1` for a pre-release. A host refuses a release whose tag and
+   `org.statewalker.git@1.5.0-beta.1` for a pre-release, which is offered
+   only to people who ask for test versions. A host refuses a release whose tag and
    manifest differ. A tag never moves: the lock file keeps the commit and the manifest's SHA-256, so
    a moved tag is noticed and refused.
 3. **The tag is signed, and its message holds the id, the version and the SHA-256 of
@@ -43,7 +44,8 @@ because git found almost nothing to share. The numbers are on [#965](https://git
    - Removing or changing a command, an adapter or a view that others can use needs a new major
      version.
    - Below 1.0.0, a new minor version counts as breaking, as in npm: `^0.4.0` accepts only 0.4.x.
-6. **Dependencies are resolved to one version each.** The host picks the newest release that fits its
+6. **Dependencies are resolved to one version each.** The host picks the newest release
+   (a pre-release only for those who asked for them) that fits its
    platform and every range. Missing fragments join the same consent, all or none. Ranges that cannot
    be reconciled refuse the install and name both fragments.
 7. **The index is a git repository of its own, with two levels.** `index.json` lists the fragments
