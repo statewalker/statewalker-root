@@ -6,6 +6,8 @@
 [fragment-lifecycle](2026-11-20-fragment-lifecycle.md) (no enabled and disabled states, which settles
 the lifecycle part of [#900](https://github.com/statewalker/statewalker-root/issues/900)) and narrows point 5 of
 [tokens-for-external-agents](2026-12-19-tokens-for-external-agents.md) for the owner's commands below.
+Amended on 29 December 2026 by
+[fragment-repositories-and-builds](2026-12-29-fragment-repositories-and-builds.md).
 
 ## Context
 
