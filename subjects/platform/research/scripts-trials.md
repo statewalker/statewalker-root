@@ -28,6 +28,8 @@ below was run, unless it says "read" or "(inference)". The code is in
 | Cloudflare, `wrangler dev` | compiled in | 18 ms | 4 ms |
 
 The times are the server part's own, for a script that makes a table, writes a row and reads it back.
+A blob of 1 MB went there and back unchanged on all four. The functions for files, commands and
+variables were not tried; they are functions passed in the same way.
 Not run: a real Cloudflare account, a fragment installed at run time under `wrangler dev`, Bun,
 Firefox and Safari.
 
@@ -60,13 +62,14 @@ On Cloudflare itself, `limits: { cpuMs }` makes a Worker over its limit throw at
 apply it; platform#736 found the same with PDFs, and the docs say since then that a self-run
 workerd is for trusted files.
 
-**A count of steps, for workerd.** A small transform adds a counter to every loop and function of the
-bundle, which throws past 200 million. On workerd it ended `while (true) {}` and `for (;;);` after
+**A count of steps, for workerd.** A small transform adds a counter to every loop and most functions of
+the bundle, which throws past 200 million. On workerd it ended `while (true) {}` and `for (;;);` after
 0.23 s, and the server went on. A loop of 100 million turns took 427 ms in place of 354 on workerd,
 594 in place of 467 on CellB. It does not see a regular expression that never ends (that still stopped
 workerd), nor other built-ins that take long. It guards against mistakes, not against ill will.
-The trial's transform does not cover arrow functions or methods, and was not run on a bundle with
-packages.
+The trial's transform leaves out arrow functions, and was not run on a bundle with packages. Its count is
+of the loaded Worker, not of a run: a Worker that stays loaded reaches the limit after enough healthy
+runs. The real one has to start again at each run, also when two runs overlap.
 
 ## Save to run
 
@@ -78,6 +81,7 @@ tab's line.
 | CellB in Node | 311 ms | 345 ms | 23 ms |
 | CellB in a tab | 339 ms | 445 ms | 71 ms |
 | workerd | 277 ms | 33 ms | 13 ms |
+| Cloudflare, `wrangler dev` | 304 ms | 42 ms | 20 ms |
 
 These times include the test's way in: the edge, the runtime, and for the tab the page. The first save
 took 1.1 to 1.7 s to build. The trial had zod on disk: fetching a package from the registry comes on
@@ -91,12 +95,12 @@ A script with no grant and `globalOutbound: null` looked around:
 |---|---|---|
 | CellB in Node | `node:fs` lists the server's own root folder | the server's `process.env`, all 243 variables of the test machine |
 | CellB in a tab | the origin's private files, where the tab's data lives, with or without an isolate; also `Worker`, `indexedDB`, `XMLHttpRequest` | empty |
-| workerd | three entries of its own virtual folder | empty |
+| workerd, and `wrangler dev` | three entries of its own virtual folder | empty |
 
-`fetch` was refused on all three. CellB's
+`fetch` was refused on all of them. CellB's
 [security page](https://github.com/statewalker/cellb.dev/blob/main/packages/cellb/docs/security.md)
 says that a loaded Worker is isolated from the project, not from the host. So a grant is a real limit on
-workerd and Cloudflare, and on CellB only a guard against mistakes: whoever can write a script there
+workerd, and on Cloudflare (inference: only its local server was tried), and on CellB only a guard against mistakes: whoever can write a script there
 can read the keys the server signs sessions with, if they are in its environment or on its disk
 (inference).
 

@@ -10,7 +10,7 @@ a checkout of statewalker-platform `31cd7c7`:
 3. put `scripts-trial.test.ts` and `guard.mjs` in `packages/devkit.app.node/tests/`, with `acorn`
    and `esbuild-wasm` where they resolve;
 4. `HOST=cellb npx vitest run tests/scripts-trial.test.ts`, with `HOST` one of `cellb`, `workerd`,
-   `browser`, `cloudflare` and `PART` one of none, `memory`, `guard`, `time`, `reach`; `ISOLATE=1`
+   `browser`, `cloudflare` and `PART` one of none, `memory`, `guard`, `time`, `reach`, `blob`; `ISOLATE=1`
    gives the tab's loaded Workers a Worker of their own. The lines go to `/tmp/trial-<host>.log`.
 
 `cloudflare` needs the fragment compiled in: list its id in the application's `fragments`. On

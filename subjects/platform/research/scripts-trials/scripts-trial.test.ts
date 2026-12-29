@@ -40,6 +40,11 @@ test("trial", async () => {
     say("install", (await upTo(api("install", ID), 20000)) ?? "ok");
     say("first run", await upTo(go("control", "run", "v1", OK, { name: "Ada" }, 5000), 20000));
     say("second run", await upTo(go("control", "run", "v1", OK, { name: "Bob" }, 5000), 20000));
+    if (process.env.PART === "blob") {
+      const code = `export default async (i, { putBlob, getBlob }) => { const b = new Uint8Array(1e6).map((_, n) => n * 7); await putBlob("a", b); const r = await getBlob("a"); return [r instanceof Uint8Array, r.length, r.every((x, n) => x === b[n]), await getBlob("none")]; }`;
+      say("a blob of 1 MB there and back", await upTo(go("control", "run", "b", code, {}, 5000), 9000));
+      return;
+    }
     if (process.env.PART === "reach") {
       const probe = `export default async () => { const o = {}; const t = async (n, f) => { try { o[n] = await f(); } catch (e) { o[n] = "refused: " + String(e).slice(0, 60); } };
         await t("fetch", async () => (await fetch("https://example.com/")).status);

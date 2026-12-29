@@ -16,6 +16,14 @@ export default class extends WorkerEntrypoint {
 const server = defineServer({
   // the data instance
   sql: (ctx: Ctx, query: string, args: Any[]) => ctx.storage.sql.exec(query, ...args).toArray(),
+  putBlob: (ctx: Ctx, key: string, bytes: Uint8Array) => {
+    ctx.storage.sql.exec("create table if not exists blobs (key text primary key, bytes blob)");
+    ctx.storage.sql.exec("insert or replace into blobs values (?, ?)", key, bytes);
+  },
+  getBlob: (ctx: Ctx, key: string) => {
+    const row = ctx.storage.sql.exec("select bytes from blobs where key = ?", key).toArray()[0] as Any;
+    return row ? new Uint8Array(row.bytes) : null;
+  },
   ping: () => "pong",
   // the controller
   run: async (ctx: Ctx, version: string, code: string, input: unknown, time: number): Promise<Any> => {
@@ -36,6 +44,8 @@ const server = defineServer({
       const answer = await Promise.race([
         worker.getEntrypoint().run(input, {
           sql: async (q: string, ...a: Any[]) => await data.sql(q, a),
+          putBlob: async (k: string, b: Uint8Array) => { await data.putBlob(k, b); },
+          getBlob: async (k: string) => await data.getBlob(k),
           log: async (line: string) => { log.push(line); },
         }),
         new Promise((_, no) => { timer = setTimeout(() => no(new Error("over its time")), time); }),
