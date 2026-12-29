@@ -1,0 +1,12 @@
+{
+  "name": "val-town-trial",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@statewalker/cellb": "0.32.0",
+    "esbuild": "0.28.2",
+    "hono": "5.0.6",
+    "miniflare": "5.20261217.1",
+    "rss-parser": "3.13.0"
+  }
+}
