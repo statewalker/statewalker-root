@@ -1,0 +1,2 @@
+using Workerd = import "/workerd/workerd.capnp";
+const config :Workerd.Config = (services = [(name = "main", worker = (modules = [(name = "worker.js", esModule = embed "worker.js")], compatibilityDate = "2026-09-01", compatibilityFlags = ["nodejs_compat"], durableObjectNamespaces = [(className = "Lsp", uniqueKey = "lsp", enableSql = true)], durableObjectStorage = (inMemory = void), bindings = [(name = "LSP", durableObjectNamespace = "Lsp")]))], sockets = [(name = "http", address = "127.0.0.1:0", http = (), service = "main")]);

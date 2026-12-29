@@ -1,0 +1,21 @@
+{
+  "name": "lsp-client-trial",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@codemirror/autocomplete": "6.20.4",
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/lint": "6.9.8",
+    "@codemirror/lsp-client": "6.3.2",
+    "@statewalker/cellb": "0.32.0",
+    "@volar/language-server": "2.4.36",
+    "codemirror": "6.0.2",
+    "esbuild": "0.28.2",
+    "rolldown": "1.6.0",
+    "typescript": "6.0.3",
+    "volar-service-typescript": "0.0.72",
+    "vscode-languageserver": "9.0.1",
+    "workerd": "1.20261225.1",
+    "ws": "8.23.4"
+  }
+}

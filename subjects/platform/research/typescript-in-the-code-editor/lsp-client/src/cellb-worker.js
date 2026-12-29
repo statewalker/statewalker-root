@@ -1,0 +1,10 @@
+import { loadProject } from "@statewalker/cellb/browser";
+import { withUpgrade } from "@statewalker/cellb";
+const kind = new URL(self.location.href).searchParams.get("kind");
+const queue = []; let ws;
+self.onmessage = (e) => { if (typeof e.data === "string") ws ? ws.send(e.data) : queue.push(e.data); };
+const project = await loadProject(`/site/${kind}/`, { data: "lsp-" + kind });
+const res = await project.fetch(withUpgrade(new Request("http://x/")));
+ws = res.webSocket; ws.accept();
+ws.addEventListener("message", (e) => self.postMessage(e.data));
+for (const m of queue) ws.send(m);

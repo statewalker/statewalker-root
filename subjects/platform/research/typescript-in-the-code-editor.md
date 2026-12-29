@@ -27,7 +27,9 @@ Research for `statewalker/statewalker-root#1144`, 2026-12-29. Read and run:
 - **`@valtown/sdk` needs nothing special.** It is an ordinary npm package. Its service stops on
   10 January 2027 ([val-town-on-the-platform](val-town-on-the-platform.md)), so it is a test case, not
   a dependency.
-- **Do not replace the language service** by vtlsp, an LSP client or TypeScript 7.1 now.
+- **Do not replace the language service** by vtlsp, another server or TypeScript 7.1 now.
+- **`@codemirror/lsp-client` works with TypeScript 6** on CellB in Node, CellB in a browser and workerd
+  **(run)**, over a thin adapter on the service the editor already has.
 - **Recommendation:** build statewalker-platform#394 with declarations from the npm registry, then
   close five small gaps in the editor.
 
@@ -132,6 +134,52 @@ of them:
 Every question sends the file's whole text, on each keystroke that asks for completions. Sending only the
 change, as `codemirror-ts` and LSP do, matters for large files and slow links **(inference)**. Measure
 before changing it.
+
+## An LSP client over TypeScript 6 (run)
+
+Asked after the first version of this note: can `@codemirror/lsp-client` work with a TypeScript 6
+language server on CellB (Node and browser) and workerd? **Yes.** The
+[trial](typescript-in-the-code-editor/lsp-client/README.md) runs a real editor in Chromium against a
+Durable Object on each host, from the same `worker.js`. Errors, completions, hover and definition work
+on all three.
+
+TypeScript 6 has no LSP server: `tsserver` speaks its own protocol. The wrappers:
+
+| Server | TypeScript | Without a child process? |
+| --- | --- | --- |
+| `typescript-language-server` 6.1.0 | the project's | No, it starts `tsserver`: Node only **(inference)** |
+| `@vtsls/language-server` 0.3.0 | pinned to 5.9.3 | A browser build exists only as a development release of a fork |
+| `@volar/language-server` 2.4.36 with `volar-service-typescript` 0.0.72 | any below 7 | **Yes** |
+| An adapter of our own over TypeScript's `LanguageService` | 6.0.3 | **Yes**, about 40 lines for the four features |
+
+The last two were run, one run each, on two small files, with TypeScript 6.0.3:
+
+| | Volar | Adapter |
+| --- | --- | --- |
+| Worker, minified and compressed, TypeScript's libraries included | 1.66 MB | 1.53 MB |
+| First errors: CellB on Node, workerd, CellB in a browser | 0.77, 0.94, 0.68 s | 0.51, 0.48, 0.68 s |
+| Completion, `lsp-client`'s own delay included | 0.10 to 0.12 s | 0.10 to 0.12 s |
+| Errors after an edit, `lsp-client`'s own delay included | 0.8 s | 0.5 s |
+| Peak memory of the workerd process | 219 MB | 206 MB |
+| Features announced | nearly all, quick fixes and inlay hints included | the four |
+
+What to know before using it:
+
+- **TypeScript must not think it is on Node** while it loads, as in the fragment (`src/not-node.ts`).
+- **The transport is anything with `send` and `subscribe`.** A WebSocket and a worker's `postMessage` were
+  used; the platform's commands would do too **(inference)**.
+- **Open files live in the server's memory.** An evicted object forgets them, and the client does not
+  reconnect by itself; `connect()` again sends the open files again.
+- **`lsp-client` has no quick fixes and does not ask for a completion's documentation**
+  (`completionItem/resolve`), which Volar gives only on that request.
+- **Volar, as run here, makes one TypeScript program per connection**, and reads files with no idea of who
+  asks. The fragment shares one service and answers each member from the files they may read.
+- **Not tried:** a large project, several people at once, Cloudflare itself, eviction.
+
+**Recommendation:** if the editor moves to `lsp-client`, put a thin adapter over the fragment's own
+service, and do not add Volar. Access rules, package types and the commands for agents stay as they are; the
+editor gains parameter help, a rename dialog, a references panel and changes sent as edits, and the same
+client can serve other languages and, later, TypeScript 7. Quick fixes stay ours to write.
 
 ## TypeScript 7 (run)
 
