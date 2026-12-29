@@ -175,5 +175,6 @@ tab. That is also what Val Town could not offer **(inference)**. A tab runs cron
   handles versions, logs and triggers.
 
 What can be reused now: `vt` and `plugins` are MIT, and the skills in `plugins` describe the functions
-well. `vtlsp` (ISC) and `deno-http-worker` (MIT) name their licence in `package.json` only. How
-`vtlsp` and the `sdk` could serve the code editor is studied apart from this note.
+well. `vtlsp`'s packages are ISC, and `deno-http-worker` names its licence (MIT) in `package.json` only.
+How `vtlsp` and the `sdk` could serve the code editor is in
+[typescript-in-the-code-editor](typescript-in-the-code-editor.md).

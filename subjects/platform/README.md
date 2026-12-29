@@ -108,6 +108,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [platform-package-inventory](research/platform-package-inventory.md): Which statewalker-platform packages does apps/platform-model replace, and how does it split?
 - [lunora](research/lunora.md): Can Lunora (anolilab/lunora) apps run on cellb, and can our fragments run inside Lunora, or Lunora apps as fragments?
 - [val-town-on-the-platform](research/val-town-on-the-platform.md): What would it take to offer Val Town's functions (code that runs on save, crons, SQLite per script) on the platform? (#1141)
+- [typescript-in-the-code-editor](research/typescript-in-the-code-editor.md): What do Val Town's editor packages and other CodeMirror integrations of TypeScript offer our code editor, and how does it get the types of npm packages? (#1144)
 - [runtime-capabilities](research/runtime-capabilities.md): Which runtime capabilities does the fragment platform use, and which runtimes lack them?
 - [sealed-fragment-secrets](research/sealed-fragment-secrets.md): Can fragment secrets reach server halves on Node, wrangler and celld without being stored in clear?
 - [fsm-process-prototypes-inventory](research/fsm-process-prototypes-inventory.md): What do the five FSM process prototypes share, and where do the three engines diverge?
