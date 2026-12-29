@@ -158,8 +158,12 @@ human writes, in a session on this repository:
 
 - **`transfer of works`** in the old account: the session lists every ongoing work, asks once, has
   each session push and checkpoint its work, writes one transfer ticket and releases the claims;
-- **`transfer of works: record`** to save the state the same way, while the sessions here go on.
-  The usage watch does this by itself at 80% of the weekly limit ([usage-watch.md](usage-watch.md));
+- **`handoff notes`** (or `transfer of works: record`) to save the state the same way, while the
+  sessions here go on. The usage watch does this by itself at 80% of the weekly limit
+  ([usage-watch.md](usage-watch.md));
+- **`skip <sessions>`** after either of them, or `always skip <session>`, to leave out private
+  sessions: they get no message, and GitHub does not mention them. Without it, the session shows a
+  numbered list first and asks which to skip;
 - **`restore of works`** in the new account: the session finds the transfer ticket, checks the
   access, and starts one session per work from the recorded branches.
 

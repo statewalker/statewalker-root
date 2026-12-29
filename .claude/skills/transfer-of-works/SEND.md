@@ -6,6 +6,8 @@ If the account is close to its usage limit, do step 3 for the works with unpushe
 
 ## 1. List the works
 
+Take out the sessions on the skip list and those the command names first ([SKILL.md](SKILL.md), "Sessions to skip"): from the rows below, read nothing of them but the listing itself.
+
 Collect from every source below that this session can reach, and join the results by ticket:
 
 | Source | How | What it gives |
@@ -24,17 +26,17 @@ Collect from every source below that this session can reach, and join the result
 - `unpushed_work: true` can also be a leftover file or a branch that was squash-merged. Only the session itself can tell; ask it in step 3.
 - A child session belongs to the work of its parent.
 
-Done when every session, thread, claimed ticket, open pull request and scheduled task is in one work, or on a list of finished ones. Name each source you could not read: the human must know what was not checked.
+Done when every session, thread, claimed ticket, open pull request and scheduled task is in one work, on the list of finished ones, or skipped. Name each source you could not read: the human must know what was not checked.
 
 ## 2. Show the list and ask once
 
-Show the human one table: work, ticket, where it runs, what is unpushed, what is left. Below it, name what the go-ahead covers:
+Show the human one numbered table: work, ticket, where it runs, what is unpushed, what is left. Under it, name the sessions already skipped and why (the command, the skip list). Below it, name what the go-ahead covers:
 
 - each session commits and pushes its unfinished work to its own branch, in repositories that are mostly **public**;
 - the works' tickets, handoff notes and the transfer ticket are written;
 - without `record`: the sessions here stop, the claims are released and the scheduled tasks are turned off.
 
-Ask which works stay behind. Then wait for the answer. If the human's request already said to go on without asking, skip the wait and show the table with the result.
+Ask which numbers to skip, and say that they stay skipped in later runs unless the human says "this time". Where the session has a card with a list to pick from, use it. Then wait for the answer. If the human's request already said to go on without asking, skip the wait and show the table with the result.
 
 ## 3. Checkpoint every session
 
@@ -108,7 +110,7 @@ Done when every work below is claimed by a new session, or dropped by the human.
 <name, schedule with time zone, prompt, or none>
 
 ## Not transferred
-<works that stay with another session, and which one, or none>
+<works that stay with another session, and which one, or none. Skipped sessions: only their number>
 
 ## Lost or not checked
 <unpushed work that could not be saved and how to redo it; sources that could not be read>

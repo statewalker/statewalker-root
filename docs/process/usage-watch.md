@@ -58,29 +58,33 @@ To set it up, in the host session:
    | 80% or more | record the works (below), unless this week is recorded already |
    | 90% or more, already recorded | refresh the record once (below) |
 
-3. **After a reset:** when an automatic record's `reset` time has passed and no work on it was
-   taken over, comment that the week is over and close it as not planned. Its branches and notes
-   stay.
+3. **After a reset:** when the `reset` time of a ticket **that the watch created** has passed, and
+   none of its works was released or taken over, comment that the week is over and close it as not
+   planned. Its branches and notes stay. Leave every other transfer ticket open, marker or not.
 
 ## At 80%: record the works
 
 1. **Once per week.** Search the open and closed transfer tickets for this week's marker,
    `<!-- usage-watch: reset=<resetsAt> -->`. Found: this week is recorded.
 2. Run `.claude/skills/transfer-of-works/SEND.md`, steps 1 to 5 (`record`). Do not wait at step 2:
-   the go-ahead above answers it. Attach the human's message to each `message_thread`, or quote it
-   with its date where it cannot be attached. From 90%, start with step 3 for the sessions that
-   have unpushed work.
+   the go-ahead above answers it. The **skip list** applies (`SKILL.md`, "Sessions to skip"): a
+   session on it is left out. If you cannot read the list, ask the human before you send anything.
+   Attach the human's message to each `message_thread`, or quote it with its date where it cannot be
+   attached. From 90%, start with step 3 for the sessions that have unpushed work.
 3. Add this to the message of step 3:
 
    ```text
-   The account has used <n>% of its weekly limit, which resets at <time>. After saving your state, go on with your work, and until the reset leave nothing unpushed at the end of a turn: push, and comment `Progress:` on your ticket when the next step changed. If the limit stops you, then before you continue read the latest status line of your ticket: when another session has claimed it, stop, and leave its branch alone.
+   The account has used <n>% of its weekly limit, which resets at <time>. After saving your state, go on with your work, and until the reset leave nothing unpushed at the end of a turn: push, and comment `Progress:` on your ticket when the next step changed. If the limit stops you, then before you continue read the latest comments of your ticket: when another session has claimed it, or a comment says `taken over from`, stop, and leave its branch alone.
    ```
 
-4. End the transfer ticket's body with the marker line, so that this week is not recorded again.
-5. Tell the human, in one message: the usage and the reset time, the transfer ticket, what could
-   not be saved, and that `restore of works` in the other account takes the works over.
+4. End the transfer ticket's body with the marker line, so that this week is not recorded again. On
+   a ticket the watch created, also write `<!-- usage-watch: created -->`.
+5. Tell the human, in one message: the usage and the reset time, the transfer ticket, what was
+   skipped, what could not be saved, and that `restore of works` in the other account takes the works over.
 
-**Refresh at 90%:** for each work on the ticket, compare the branch's commit with
-`git ls-remote`, and correct the ticket's commit and next step from the work's latest `Progress:`
+**Refresh at 90%:** first add what started after the record: repeat step 1 of `SEND.md` for newer
+sessions and claims, send them the message of step 3, add their works to the ticket, and name them
+in a new `Works recorded, not released:` comment. Then, for each work on the ticket, compare the
+branch's commit with `git ls-remote`, and correct the ticket's commit and next step from the work's latest `Progress:`
 comment. Message only a session that shows unpushed work. Then add the line
 `<!-- usage-watch: refreshed=<resetsAt> -->` to the ticket: it means that the refresh is done.
