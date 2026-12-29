@@ -1,0 +1,9 @@
+{
+  "name": "typescript-in-the-code-editor-trial",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@typescript/typescript-wasip1-wasm": "7.1.2",
+    "typescript-js": "npm:typescript@6.0.3"
+  }
+}
