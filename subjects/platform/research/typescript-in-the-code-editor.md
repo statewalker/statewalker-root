@@ -152,7 +152,8 @@ TypeScript 6 has no LSP server: `tsserver` speaks its own protocol. The wrappers
 | `@volar/language-server` 2.4.36 with `volar-service-typescript` 0.0.72 | any below 7 | **Yes** |
 | An adapter of our own over TypeScript's `LanguageService` | 6.0.3 | **Yes**, about 40 lines for the four features |
 
-The last two were run, one run each, on two small files, with TypeScript 6.0.3:
+The last two were run on two small files, with TypeScript 6.0.3. One run each; a second set gave first
+errors in 0.59 to 0.78 s with Volar and 0.29 to 0.44 s with the adapter, and the rest alike:
 
 | | Volar | Adapter |
 | --- | --- | --- |
@@ -173,7 +174,8 @@ What to know before using it:
 - **`lsp-client` has no quick fixes and does not ask for a completion's documentation**
   (`completionItem/resolve`), which Volar gives only on that request.
 - **Volar, as run here, makes one TypeScript program per connection**, and reads files with no idea of who
-  asks. The fragment shares one service and answers each member from the files they may read.
+  asks. The fragment also keeps a service per caller and project (the last eight), but gives each only
+  the files that caller may read. An adapter must pick the service by caller, never by project alone.
 - **Not tried:** a large project, several people at once, Cloudflare itself, eviction.
 
 **Recommendation:** if the editor moves to `lsp-client`, put a thin adapter over the fragment's own
