@@ -80,8 +80,10 @@ because git found almost nothing to share. The numbers are on [#965](https://git
 
 - `buildFragmentArchive` writes stable names and full hashes, and packs the `/api` modules the host
   does not provide. The archive store accepts such archives.
-- A page needs the hash elsewhere in a client half's address to load a new version, and an import map
-  for installed fragments (statewalker/statewalker-platform#724).
+- The page already loads an installed client half and checks its hash (statewalker/statewalker-platform#724,
+  merged 27 December). It links the half's imports to the shared modules itself, without an import
+  map, which gives the result point 8 asks for. It is off by default and runs for the runtime's
+  owner only. Missing still: `client.css`, since a page uses only its own build's styles.
 - The code's lists of host modules (read 2026-12-29) are longer than point 8's: the text readers of
   `system.files` (`content`, `embeds`, `embedded-calls`) for runtime halves, and `webrun-views` and
   `webrun-views-react` for client halves. They also still give every fragment's `/api`. The work on
