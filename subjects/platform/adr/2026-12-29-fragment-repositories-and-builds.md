@@ -46,8 +46,20 @@ upload, or commit again elsewhere.
     that was replaced is removed at once, and a rollback goes to the release before the builds.
 11. The host keeps its own copy of what is installed, so it starts when a repository is away.
 
+### Applications
+
+12. **An application is installed into the open workspace**, as a package group of a Linux distribution
+    is: a release whose manifest names its fragments, with the views it opens and its defaults for their
+    settings. The brand stays the workspace's own. This is Claude's choice, agreed with the project's
+    coordinator and not decided by the human. It can change: a new workspace for each installed
+    application can use the same release format.
+13. **What came along with a fragment leaves with the last one that needs it.** What the owner asked for
+    stays. This is Claude's choice too.
+
 ## Considered options
 
+- **A workspace of its own for each installed application.** Later, if wanted: the host has to create
+  workspaces from a repository, and one page has to serve applications it was not built with.
 - **The newest version over all repositories.** Rejected by the human's rule. It would also let any
   repository in the list take a fragment over with a higher number.
 - **A separate option to keep the builds in memory.** Not made: a project in a storage in memory gives
@@ -67,5 +79,5 @@ upload, or commit again elsewhere.
 - A stable version made in the platform is built with esbuild, and the release check rebuilds with
   Node's tooling, so the check does not hold for it. `source` is what a reader has to rebuild it.
 - Pushing a stable version to a server is git's own `push` for now.
-- **Not done yet:** applications installed this way; installs in the shipped Code studio, whose hosts
+- **Not done yet:** installs in the shipped Code studio, whose hosts
   (Node, the page) load no code at run time. Not tested: Cloudflare, a repository on GitHub.
