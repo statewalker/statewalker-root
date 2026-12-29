@@ -13,9 +13,11 @@ gh api -X GET search/issues -f q='repo:statewalker/statewalker-root is:issue is:
 With one, take it. With several, show them to the human with their dates and works, and ask which. With none, tell the human that nothing was transferred: "transfer of works" has to run in the old account first. If only some works are wanted ("restore of works: the OCR one"), do the steps below for those and leave the ticket open.
 
 1. Read the transfer ticket with its comments. For each work, the latest comment that names it decides: take it only after `Works released:`. A work under `Works recorded, not released:` or `Not released:` still belongs to the other account: leave it, and ask the human to finish its transfer there.
+   - **The old account cannot finish it** (its usage limit is spent, or it is closed): take the recorded works over when the human says so. Ask once, for all of them. Start each from its branch's **latest** commit, which can be newer than the ticket's, and read its latest `Progress:` comment. Right after the human's answer, mark **all** the works you take over, those that will wait for a session too. On a ticket whose latest status line is `Claimed`, comment `Released: taken over from statewalker-root#<n>; the human: "<their words>"`. On `Waiting on human:`, leave that status and comment `Progress: taken over from statewalker-root#<n>`.
+   - The old sessions and scheduled tasks can wake up when that limit resets. Ask the human to pause the scheduled tasks there and to archive no session yet; name the works taken over, so that they can stop those sessions.
 2. Attach every repository it names, with push access. For each that fails, tell the human which one and what it blocks.
 3. Compare "Set up the new account" with what you have: hosts, variable and secret names (`get_environment`), connectors. Ask for everything missing in one message.
-4. For each branch, `git ls-remote https://github.com/statewalker/<repo> refs/heads/<branch>` prints the commit in the ticket. A newer commit means that something still works on it in the old account: ask the human before you take that work.
+4. For each branch, `git ls-remote https://github.com/statewalker/<repo> refs/heads/<branch>` prints the commit in the ticket. A newer commit means that something still works on it in the old account: ask the human before you take that work, unless you are taking it over as in point 1.
 
 Done when each work is marked ready, or blocked with its reason. Go on with the ready ones.
 
@@ -23,6 +25,7 @@ Done when each work is marked ready, or blocked with its reason. Go on with the 
 
 - Save "Rules for all works" where this account's sessions will read it: the project's memory if there is one. Do the same with a file the human carried over.
 - Recreate the scheduled tasks the human confirms. Each one runs from this account from now on.
+- Set up this account's own usage watch (`docs/process/usage-watch.md`, "Schedule and control"), so that its works are recorded before its limit too.
 
 ## 3. Start one session per work
 
