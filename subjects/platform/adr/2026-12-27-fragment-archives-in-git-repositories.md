@@ -3,8 +3,7 @@
 **Status**: accepted, 2026-12-27. Decided by the human on
 [statewalker-root#965](https://github.com/statewalker/statewalker-root/issues/965), in three steps recorded there: an archive is a folder of files with
 a small index (26 December), git carries it (26 December), and the details below (27 December).
-**The three rules under point 5 are one reading of "semantic versioning", open to correction until
-the human confirms them.** Amends
+The human confirmed the three rules under point 5 on 29 December. Amends
 [generic-fragment-do-and-run-time-loaded-code](2026-12-20-generic-fragment-do-and-run-time-loaded-code.md)
 (point 5: which `/api` modules an archive imports) and closes what
 [react-only-shell-with-shared-modules](2026-11-18-react-only-shell-with-shared-modules.md) left open
