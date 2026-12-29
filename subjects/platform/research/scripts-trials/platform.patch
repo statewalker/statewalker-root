@@ -1,0 +1,70 @@
+diff --git a/packages/core.host.browser/src/worker.ts b/packages/core.host.browser/src/worker.ts
+index 8e908ce..defea02 100644
+--- a/packages/core.host.browser/src/worker.ts
++++ b/packages/core.host.browser/src/worker.ts
+@@ -137,6 +137,7 @@ export async function serveBrowserHost(options: BrowserHostOptions): Promise<voi
+           filesDir,
+           // as on the other hosts, a model or a service on this machine is reached too
+           network: PRIVATE_NETWORK,
++          ...(new URL(self.location.href).searchParams.get('isolate') ? { isolateScript: new URL('./isolate.js', self.location.href) } : {}),
+         } as Parameters<typeof browserProjectRuntime>[0]);
+       } catch (e) {
+         if (attempt >= (options.attempts ?? 20)) throw e;
+diff --git a/packages/core.host.workerd/src/facet.ts b/packages/core.host.workerd/src/facet.ts
+index 3ebf111..603d0da 100644
+--- a/packages/core.host.workerd/src/facet.ts
++++ b/packages/core.host.workerd/src/facet.ts
+@@ -56,6 +56,8 @@ export interface FacetEnv {
+  * answer their own methods too, as a loader's do. */
+ const forwardingLoader = (stub: LoaderForwardStub): WorkerLoader => ({
+   get: (id, code) => ({
++    // TRIAL #1146: ends the Worker where the host can
++    dispose: () => void (stub as any).end(id),
+     getEntrypoint: (name) => {
+       const entrypoint = {
+         fetch: (input: string | Request, init?: RequestInit) =>
+diff --git a/packages/core.host.workerd/src/fragment-supervisor.ts b/packages/core.host.workerd/src/fragment-supervisor.ts
+index 979479e..34bb11b 100644
+--- a/packages/core.host.workerd/src/fragment-supervisor.ts
++++ b/packages/core.host.workerd/src/fragment-supervisor.ts
+@@ -380,6 +380,17 @@ export function loaderForwardClass(): new (ctx: never, env: never) => object {
+       return await its[method]?.(...args);
+     }
+ 
++    /** TRIAL #1146 */
++    end(id: string): boolean {
++      const { prefix } = (this.ctx as { props: { prefix: string } }).props;
++      const its = this.env.LOADER?.get(`${prefix}/${String(id)}`, () => {
++        throw new Error("ended");
++      }) as { dispose?(): void } | undefined;
++      const can = typeof its?.dispose === "function";
++      if (can) its?.dispose?.();
++      return can;
++    }
++
+     #entrypoint(
+       id: string,
+       code: () => Promise<WorkerCode> | WorkerCode,
+diff --git a/packages/devkit.app.node/tests/worker-tab.ts b/packages/devkit.app.node/tests/worker-tab.ts
+index a88d276..c194c1c 100644
+--- a/packages/devkit.app.node/tests/worker-tab.ts
++++ b/packages/devkit.app.node/tests/worker-tab.ts
+@@ -54,6 +54,9 @@ async function buildTab(root: string): Promise<string> {
+   const build = await rolldown({ input: entry, platform: "browser", logLevel: "warn" });
+   await build.write({ file: join(out, "host.js"), format: "esm", codeSplitting: false });
+   await build.close();
++  const iso = await rolldown({ input: createRequire(createRequire(import.meta.url).resolve("@statewalker/core.host.browser/worker")).resolve("@statewalker/cellb/isolate-worker"), platform: "browser", logLevel: "warn" });
++  await iso.write({ file: join(out, "isolate.js"), format: "esm", codeSplitting: false });
++  await iso.close();
+   // SQLite's wasm, beside the host worker that loads it
+   const host = createRequire(import.meta.url).resolve("@statewalker/core.host.browser/worker");
+   const sqlite = dirname(createRequire(host).resolve("@sqlite.org/sqlite-wasm"));
+@@ -61,7 +64,7 @@ async function buildTab(root: string): Promise<string> {
+   writeFileSync(
+     join(out, "index.html"),
+     `<!doctype html><script type="module">
+-const worker = new Worker("./host.js?debug=1", { type: "module" });
++const worker = new Worker("./host.js?debug=1${process.env.ISOLATE ? "&isolate=1" : ""}", { type: "module" });
+ const waiting = new Map();
+ let next = 0;
+ window.ready = new Promise((resolve, reject) => {
