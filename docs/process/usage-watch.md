@@ -30,11 +30,15 @@ To set it up, in the host session:
 1. Check that the usage can be read (step 1 below). If no reading comes back, tell the human and
    create nothing.
 2. `list_triggers` with `all_in_account: true`: an enabled "Usage watch" means it is done already.
-3. `create_trigger`, bound to the host session (the default), `cron_expression: 0 */6 * * *`, name
+3. Show the human the account's sessions as a numbered list and ask which ones to always skip, for
+   example private ones. Create the task without waiting, with `Skip list: not asked yet`, and put
+   the answer in its prompt when it comes (`none` when there is nothing to skip).
+4. `create_trigger`, bound to the host session (the default), `cron_expression: 0 */6 * * *`, name
    `Usage watch`, with this prompt:
 
    ```text
    Usage watch. In the statewalker-root checkout, bring main up to date and follow "Each check" in docs/process/usage-watch.md. Standing go-ahead of the human: <link or id of their message>. Stay silent when there is nothing to do.
+   Skip list: <links and titles of the sessions, or "none", or "not asked yet">
    ```
 
 ## Each check
@@ -68,9 +72,10 @@ To set it up, in the host session:
    `<!-- usage-watch: reset=<resetsAt> -->`. Found: this week is recorded.
 2. Run `.claude/skills/transfer-of-works/SEND.md`, steps 1 to 5 (`record`). Do not wait at step 2:
    the go-ahead above answers it. The **skip list** applies (`SKILL.md`, "Sessions to skip"): a
-   session on it is left out. If you cannot read the list, ask the human before you send anything.
+   session on it is left out. If the list is missing, unreadable or `not asked yet`, ask the human
+   which sessions to skip before you send anything.
    Attach the human's message to each `message_thread`, or quote it with its date where it cannot be
-   attached. From 90%, start with step 3 for the sessions that have unpushed work.
+   attached. From 90%, take the sessions with unpushed work first.
 3. Add this to the message of step 3:
 
    ```text
@@ -84,7 +89,7 @@ To set it up, in the host session:
 
 **Refresh at 90%:** first add what started after the record: repeat step 1 of `SEND.md` for newer
 sessions and claims, send them the message of step 3, add their works to the ticket, and name them
-in a new `Works recorded, not released:` comment. Then, for each work on the ticket, compare the
+in a new `Works recorded, not released:` comment. Then, for each work on the ticket whose session is not on the skip list, compare the
 branch's commit with `git ls-remote`, and correct the ticket's commit and next step from the work's latest `Progress:`
 comment. Message only a session that shows unpushed work. Then add the line
 `<!-- usage-watch: refreshed=<resetsAt> -->` to the ticket: it means that the refresh is done.

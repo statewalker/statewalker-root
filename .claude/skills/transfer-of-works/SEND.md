@@ -2,7 +2,7 @@
 
 Read `docs/agents/issue-tracker.md` ("Claiming a ticket", "Checkpoints") and `docs/process/handoffs.md` first. This file does not repeat their formats.
 
-If the account is close to its usage limit, do step 3 for the works with unpushed changes before anything else: those are the only thing that cannot be rebuilt later.
+If the account is close to its usage limit, take the works with unpushed changes through steps 1 to 3 before the others: those are the only thing that cannot be rebuilt later. The skips are settled first in this case too.
 
 ## 1. List the works
 
@@ -69,7 +69,7 @@ Done when every branch is verified, or its loss is written down.
 | Standing rules and decisions of the human (memory, project instructions, chat, scheduled prompts) | the work's handoff note; an ADR for a hard-to-reverse decision; for a rule about all works, the process docs. Quote the human and give the date |
 | Several tickets in flight, an order of releases, child sessions | a handoff note (`docs/process/handoffs.md`, "When to write a note") |
 | Files and artifacts a work needs | the repository, where that kind of artifact belongs |
-| Scheduled tasks | their schedule with time zone, and their prompt, in the transfer ticket; a prompt with private content goes with the private things below |
+| Scheduled tasks | their schedule with time zone, and their prompt, in the transfer ticket; a prompt with private content goes with the private things below. Leave out the "Usage watch" task: its prompt holds the skip list, and the new account sets up its own |
 | Environment (`get_environment` for each one used) | allowed hosts, setup script, and the **names** of variables and secrets, in the transfer ticket |
 | Connectors, installed plugins and skills, attached repositories | their names, in the transfer ticket |
 | Anything private | not on GitHub. Give the human a file to carry over themselves, and say in the transfer ticket that it exists |
@@ -122,7 +122,7 @@ Done when the subagent can start every work that does not wait on the human. **W
 
 ## 6. Release the works
 
-For each work on the ticket, those another project recorded included, in this order:
+For each work on the ticket, those another project recorded included and those of skipped sessions left out, in this order:
 
 1. Turn its scheduled tasks off (`update_trigger`, `enabled: false`). Do not delete them.
 2. Tell its session to stop, with the human's go-ahead attached as in step 3: "This work is transferred in statewalker-root#<n>. Push what you have not pushed, unsubscribe from its pull requests, and do nothing more on it unless the human writes here. Reply `stopped`, with each branch and its commit, once nothing is uncommitted or unpushed."
