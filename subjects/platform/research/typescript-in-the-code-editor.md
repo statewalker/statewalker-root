@@ -17,9 +17,10 @@ Research for `statewalker/statewalker-root#1144`, 2026-12-29. Read and run:
 
 ## Short answer
 
-- **The editor already does what `codemirror-ts` does, and more.** It has completions, problems, types
-  on hover and go to definition. Pull request 809 adds references, rename and format. It also answers
-  each member only from the files they may read, which none of the libraries do.
+- **The editor already has what these integrations are built around:** completions, problems, types on
+  hover, go to definition; pull request 809 adds references, rename and format. It also answers each
+  member only from the files they may read, which none of the libraries do. It lacks some finer
+  points they have: documentation beside a completion, imports added with one, help with parameters.
 - **The real gap is the types of npm packages** (statewalker-platform#394). `import ValTown from
   "@valtown/sdk"` gives no completions and no errors today. With its declarations it gives both, in
   under a second **(run)**.
@@ -40,7 +41,7 @@ Research for `statewalker/statewalker-root#1144`, 2026-12-29. Read and run:
 | Format | no | yes | no | no | yes |
 | Help with a call's parameters | no | no | no | yes | yes |
 | Documentation beside a completion | no | no | yes | yes | yes |
-| Import added with a completion | no | no | no | depends on the server | depends on the server |
+| Import added with a completion | no | no | yes | yes | only if the server sends it with the list |
 | Quick fixes | no | no | no | yes | no |
 | Types of npm packages | **no** | **no** | through `@typescript/ata` | yes, Deno's cache | depends on the server |
 | Same answers for agents and MCP | yes | yes | no | no | no |
@@ -50,7 +51,7 @@ Research for `statewalker/statewalker-root#1144`, 2026-12-29. Read and run:
 
 | Repository | State | Take it? |
 | --- | --- | --- |
-| `codemirror-ts` | Its README says Val Town builds no more features in it | No. Same design as ours, with less |
+| `codemirror-ts` | Its README says Val Town builds no more features in it | No. The same design as ours. Read its completions code: it has gaps 2 and 3 below |
 | `vtlsp` (`codemirror-ls`, `ls-ws-server`) | ISC. Needs a running process per user | No. Read its signature help and quick fixes |
 | `codemirror-continue` | ISC, small, no dependency of its own but CodeMirror's | **Yes.** Enter continues a `/** */` comment; CodeMirror has no such command |
 | `codemirror-json-schema` | MIT, a fork of a package quiet since April 2025, without its Shiki dependency | **Later**, for `.project/manifest.json`, `tsconfig.json` and `fragment.json`, once their schemas exist (#1138, #1029) |
@@ -122,8 +123,9 @@ In this order, each a small change to `org.statewalker.typescript`. TypeScript 6
 of them:
 
 1. Help with a call's parameters while typing it (`getSignatureHelpItems`).
-2. Documentation and full type beside the chosen completion (`getCompletionEntryDetails`).
-3. An import added with a completion (`includeCompletionsForModuleExports`).
+2. Documentation and full type beside the chosen completion (`getCompletionEntryDetails`, as
+   `codemirror-ts` does).
+3. An import added with a completion (`includeCompletionsForModuleExports`, as `codemirror-ts` does).
 4. Quick fixes on a problem, and Organize Imports (`getCodeFixesAtPosition`, `organizeImports`).
 5. Block comments continued by Enter (`codemirror-continue`).
 
@@ -133,11 +135,12 @@ before changing it.
 
 ## TypeScript 7 (run)
 
-The fragment's README says the 7.x line "has no language service to import". That is still true of its
-JavaScript API: `typescript/sync` has programs and types, but no completions or hover. But 7.1, out this
-month, adds an experimental WebAssembly build, `@typescript/typescript-wasip1-wasm`, that holds the whole
-language server. It ran here under Node: started in 0.1 s, answered a first completion in 0.7 to 0.9 s and the
-next in 6 ms. It offers everything in the lists above.
+The fragment's README says the 7.x line "has no language service to import". With 7.1, out this month,
+that is only partly true. Its JavaScript API (`typescript/sync`) has a small `LanguageService`:
+completions, references, edits that add imports, but no hover, definition, parameter help or quick
+fixes. An experimental WebAssembly build, `@typescript/typescript-wasip1-wasm`, holds the whole
+language server. It ran here under Node: started in 0.1 s, answered a first completion in 0.7 to 0.9 s
+and the next in 6 ms. It announces everything in the lists above.
 
 It is not usable for the platform yet:
 
@@ -150,7 +153,8 @@ It is not usable for the platform yet:
 
 Look again when it leaves experimental. The way there is the language server protocol, so
 `@codemirror/lsp-client` (MIT, by CodeMirror's author, active) would then be the client to use, and not
-vtlsp's. The fragment's commands would stay as they are for agents and MCP.
+vtlsp's. Quick fixes, and imports the server gives only for the chosen completion, would have to be
+added to it: version 6.3.2 has neither. The fragment's commands would stay as they are for agents and MCP.
 
 ## Order
 
