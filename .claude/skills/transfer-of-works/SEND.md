@@ -76,7 +76,7 @@ Open one root pull request for the notes and docs, take it through the merge gat
 
 ## 5. Write the transfer ticket
 
-Create it with the labels `area:root` and `ready-for-human`. If one is still open (an earlier record, or another project's part of this transfer), update that one. Fill in every heading; write "none" where there is nothing.
+Create it with the labels `area:root` and `ready-for-human`. If one is still open (an earlier record, or another project's part of this transfer), update that one. A ticket whose works **this** account took over is not one: open a new ticket, and list on it the works of the old one that nobody has claimed yet. Fill in every heading; write "none" where there is nothing.
 
 ```md
 Transfer of works from the sessions of one Claude account to another. To take over: in a session
@@ -116,7 +116,7 @@ Done when every work below is claimed by a new session, or dropped by the human.
 
 Then test it: give **one fresh subagent** only the ticket's URL and GitHub, and ask it to state, for each work, the first command it would run, the branch and commit it would start from, and what it is missing. It changes nothing. Fix each gap it finds, on the work's own ticket where possible.
 
-Done when the subagent can start every work that does not wait on the human. **With `record`, stop here:** leave out the line "To take over", comment on the ticket `Works recorded, not released: <works>`, and give the human its link.
+Done when the subagent can start every work that does not wait on the human. **With `record`, stop here:** leave out the line "To take over", comment on the ticket `Works recorded, not released: <works>`, and give the human its link. The new account can take these works over if this one stops answering ([RECEIVE.md](RECEIVE.md), step 1).
 
 ## 6. Release the works
 

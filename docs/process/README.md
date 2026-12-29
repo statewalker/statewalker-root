@@ -22,6 +22,7 @@ for picking work, how to continue a ticket, and how to add a subject or a projec
 | A design question | `/prototype` (throwaway) or a `wayfinder:prototype` ticket |
 | Code-health survey | A health review of one project: weekly from the routine ([weekly-routine.md](weekly-routine.md)), or on demand ([health-review.md](health-review.md)); `/improve-codebase-architecture` for a survey alone |
 | All ongoing works, to continue in another Claude account | `/transfer-of-works`, or the words "transfer of works": saves every session's work on GitHub, indexes it in one transfer ticket and releases it. "Restore of works" in the new account takes it over ([sessions.md](sessions.md), "Move the works to another account") |
+| The weekly usage limit is near | Nothing to start: at 80% the scheduled [usage watch](usage-watch.md) records every ongoing work for another account |
 | After a session | `/retro`: findings become `area:root` tickets |
 
 Whatever the route: tickets reach `ready-for-agent` only with acceptance criteria, bug fixes and

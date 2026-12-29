@@ -18,6 +18,7 @@ One GitHub issue carries the transfer: the **transfer ticket**, `Transfer of wor
 |---|---|
 | "transfer of works" | [SEND.md](SEND.md), all steps |
 | "transfer of works: record", or asks only to save the state | [SEND.md](SEND.md), steps 1 to 5: everything is recorded and pushed, and the sessions here keep their works |
+| nothing: the usage watch found 80% of the weekly limit spent | `docs/process/usage-watch.md`, "At 80%: record the works" |
 | "restore of works", or "transfer of works" with a transfer ticket (`#<n>` or its link) | [RECEIVE.md](RECEIVE.md) |
 
 ## Rules for both sides
