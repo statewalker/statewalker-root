@@ -4,7 +4,9 @@
 [statewalker-root#924](https://github.com/statewalker/statewalker-root/issues/924) (eight
 questions, one at a time). Settles decision 8 of ADR
 [agent-and-ui-protocols](2026-12-19-agent-and-ui-protocols.md). MCP version read: 2026-07-28
-(`basic/authorization`, `client-registration`).
+(`basic/authorization`, `client-registration`). Point 5 narrowed 2026-12-27 by
+[fragment-installation](2026-12-27-fragment-installation.md): the owner's commands on fragments are
+never granted to an agent, not even by exact id.
 
 ## Context
 

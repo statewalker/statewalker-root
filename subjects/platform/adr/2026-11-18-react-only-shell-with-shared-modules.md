@@ -53,3 +53,8 @@ build. Their archive's client half leaves its bare imports to the page
 point 5), which has no import map today, and it carries no CSS. How the page provides both is part
 of [#965](https://github.com/statewalker/statewalker-root/issues/965) (the archive and how a host
 resolves bare imports).
+
+**Settled 2026-12-27** by
+[fragment-archives-in-git-repositories](2026-12-27-fragment-archives-in-git-repositories.md): for
+installed fragments, the page provides a fixed list of shared modules through an import map, and the
+archive carries its prebuilt CSS.
