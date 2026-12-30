@@ -23,6 +23,7 @@ The output lists, for this subject:
 
 - Spec [statewalker-root#215](https://github.com/statewalker/statewalker-root/issues/215), the empty fragment platform, is built ticket by ticket (`/implement-spec`). `status.mjs platform` lists its open tickets in map order.
 - [`roadmap.md`](roadmap.md) orders the tasks and jobs work. The [handoff index](handoffs/README.md) holds the latest session state.
+- 2026-12-30: turning written processes into complete programs (the Formalizer, [statewalker-root#1105](https://github.com/statewalker/statewalker-root/issues/1105)) stopped with its targets not met. A plain agent that helps a lead goes on in [statewalker-root#1169](https://github.com/statewalker/statewalker-root/issues/1169).
 
 ## Projects
 
@@ -86,6 +87,7 @@ Decisions that span several of this subject's projects. Name each file `adr/YYYY
 
 One cited note per question, `research/<slug>.md`, linked from the ticket that asked it.
 
+- [analysing-written-processes](research/analysing-written-processes.md): How should a prompt, procedure or runbook written by people be analysed before it is formalized or automated? Rebuild the play (cast, storylines, scenes, who learns what), ask, let fresh readers follow threads, rehearse, choose the form last; where people write freely, an agent that reads everything did better than a state machine (#1105).
 - [external-applications-as-fragments](research/external-applications-as-fragments.md): How could camelAI and Cloudflare OS become fragments, at least their UI, and how does a fragment declare its external application (EmDash, CamelRun, Cloudflare OS, camelAI) (#1049)?
 - [emdash-application-fragment](research/emdash-application-fragment.md): Can a Node host start EmDash from what its fragment declares, does the proposed `application` field hold, and where can an application's secrets live (#1062)?
 - [camelrun-application-fragment](research/camelrun-application-fragment.md): Does the `application` declaration also carry a service with required secrets, WebSockets and no pages, and how does its fragment call its API (#1065)?
