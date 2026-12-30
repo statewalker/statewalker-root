@@ -10,6 +10,8 @@ The human confirmed the three rules under point 5 on 29 December. Amends
 (shared modules and CSS of installed fragments). The manifest is
 [fragment-manifest](2026-12-27-fragment-manifest.md); installing is
 [fragment-installation](2026-12-27-fragment-installation.md).
+Amended on 29 December 2026 by
+[fragment-repositories-and-builds](2026-12-29-fragment-repositories-and-builds.md).
 
 ## Context
 

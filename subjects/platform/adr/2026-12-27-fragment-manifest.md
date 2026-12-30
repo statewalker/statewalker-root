@@ -5,6 +5,9 @@
 27 December). Supersedes
 [fragment-manifest-and-extension-points](2026-11-18-fragment-manifest-and-extension-points.md),
 which settles the manifest part of [#900](https://github.com/statewalker/statewalker-root/issues/900).
+Amended on 29 December 2026 by
+[fragment-repositories-and-builds](2026-12-29-fragment-repositories-and-builds.md): a stable version
+built inside the platform is a release too, with its `source`.
 
 ## Context
 
