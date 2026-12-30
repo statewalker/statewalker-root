@@ -309,8 +309,10 @@ In statewalker-fsm, under `packages/fsm.process/docs/`:
 
 - Stages 1 and 2, on `claude/quirky-bohr-jqqi84`: `from-description-to-run/ANALYSIS.md`,
   `from-description-to-run/formalize3/README.md`, and the results in `from-description-to-run/evals/`. The figures by
-  stage are in the comments of #1105.
-- Stage 3: `automation/README.md` (`claude/quirky-bohr-jqqi84`), `planning/README.md` (`claude/hfsm-planning`),
+  stage are in the comments of #1105. Some of stage 2 (facts of the owner kept or contradicted, faults on the two short
+  texts, the cost of the first wave) were only reported in the session and can't be checked from files.
+- Stage 3: `from-description-to-run/evals/large-skills/README.md` (`claude/large-skills-eval`),
+  `from-description-to-run/evals/people/README.md` and `automation/README.md` (`claude/quirky-bohr-jqqi84`), `planning/README.md` (`claude/hfsm-planning`),
   `from-description-to-run/evals/from-artefacts/README.md` (`claude/from-artefacts`).
 - Stage 4: `from-description-to-run/evals/real-processes/README.md` (`claude/real-processes`).
 - Stage 5: `interwoven/README.md` (`claude/interwoven-processes`).
