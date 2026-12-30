@@ -1,14 +1,14 @@
 # How should a process written by people be analysed before it is formalized or automated?
 
 Research for [statewalker-root#1105](https://github.com/statewalker/statewalker-root/issues/1105) (Formalizer v3),
-written at the human's request on 2026-12-29. It sums up the experiments of 2026-12-27 to 2026-12-29 in
+written at the human's request on 2026-12-29, completed on 2026-12-30. It sums up the experiments of those four days in
 statewalker-fsm: the method they lead to, what each stage tried, and what is still open. "Written process" means a
 prompt, a procedure, a runbook, a public guide or an agent skill.
 
 **Answer.** Read the text as the retelling of a play by a narrator who leaves things out, and rebuild the play before
 choosing any notation: the cast, the storylines, the scenes where storylines meet, and who learns what in each. Then
 ask the owner about the gaps, let fresh readers follow single threads through the result, and rehearse it with people
-who answer late, refuse or stay silent. Choose the running form last. Three findings carry this:
+who answer late, refuse or stay silent. Choose the running form last. Four findings carry this:
 
 1. **The analysis is worth more than the notation.** Plain scripts that were given only the roles, storylines and
    scenes did as well as the unreviewed state machines in 5 of 6 makings.
@@ -16,6 +16,9 @@ who answer late, refuse or stay silent. Choose the running form last. Three find
    had up to 7 grave faults.
 3. **Asking and fresh reading pay; more explanation does not.** With an interview and a review, two real processes had
    3 grave faults instead of 13. Written reasons for each choice changed no score.
+4. **Where people write freely, let an agent read the whole conversation.** A state machine keeps only what it has a
+   place for. Complete generated programs held 37 grave mistakes in ten played cases. A small state machine that ran
+   a plan made 3 where a plain agent with the same plan made none (one pair of plays).
 
 The evaluations are small: mostly one or two runs a variant, with AI agents as makers, judges and played people. Treat
 small differences as chance.
@@ -138,7 +141,8 @@ from it:
 |---|---|
 | One agent, one sitting | Prompt, skill or list; notes in a file for long work |
 | Automation, no need to show the flow | Script written from the map |
-| Several people, waits, approvals | A coarse state machine whose states change only where somebody else is responsible, waits or decides; code inside |
+| Several people who write freely | A plain agent with the map and the whole conversation, which drafts; a person who leads the case sends. Little evidence yet (stage 8) |
+| Waits, approvals and limits with fixed answers | A coarse state machine whose states change only where somebody else is responsible, waits or decides; code inside |
 | Storylines that really cross | One parent with parallel children that react to the same shared facts, or event handlers written from the same map |
 | Work done elsewhere that must be followed | Dated facts with their source, read by an agent |
 
@@ -162,11 +166,11 @@ Two sentences give at least six questions, and none of them shows in a drawing o
 | 0, 11: choose the form by need | Skills, planning, automation, people and interwoven tests | Good for one-sitting work, fair for the rest |
 | 2–3: storylines and scenes | On two short texts 1 fault, against 3–5 for the version before | Fair; "layers" alone also had 1 |
 | 4: scenes first, then stitch | Best quality on one large skill (3 faults), at 3.4 times the cost; a variant that checked each scene alone had 12 | Weak: not adopted |
-| 5: what passes between people | The same faults in both public texts and in all four played cases | Good as a diagnosis; **the remedy is being tested now** |
+| 5: what passes between people | The same faults in both public texts and in all four played cases | Good as a diagnosis; the remedy did not make played cases better (stage 7) |
 | 6: contracts by layers | As above; parts opened "on demand" while writing lost quality | Fair |
 | 8: short interview | Contradictions with the owner fell from 8–9 to 0 of 32 facts (one later variant still had 2 of 16); 12 questions did as well as about 30 | Good |
 | 9: thread readers | 11 of 12 serious faults found, against 6 for the review by part | Fair: three models |
-| 10: rehearsal | Every one of four played cases showed a grave fault that no generated path had | Good |
+| 10: rehearsal | Ten played cases of generated programs held 37 grave mistakes; all their generated tests had passed | Good at finding; whether a writer can then mend them is not tested |
 
 The sequence as a whole has never been tested as one procedure, and never with people doing the analysis.
 
@@ -238,14 +242,44 @@ The sequence as a whole has never been tested as one procedure, and never with p
   list. Where two may decide against each other, let both write the same fact: the first wins and the other follows.
 - **Limits.** About twice the price of event handlers, and not more right. 200 members took 120 ms an event.
 - **By-product.** Two engine faults (statewalker-fsm#535, a resting child goes on twice and loses work;
-  statewalker-fsm#536, a crash at the start leaves an unusable run). A fix of the first is in the open pull request
-  statewalker-fsm#538.
+  statewalker-fsm#536, a crash at the start leaves an unusable run). The first is mended on `main`
+  (statewalker-fsm#538); the second is open.
 
-## Stage 7. Teaching it to the Formalizer (running)
+## Stage 7. Teaching it to the Formalizer
 
-The Formalizer now knows shared facts, parallel children, telling without asking, particular persons and doors that stay
-open for unasked news. The party-wall process is being modelled twice more and compared with stage 4. What counts as
-better was written down before the first run.
+- **Approach.** The Formalizer learned shared facts, parallel children, telling without asking, particular persons and
+  doors that stay open for unasked news. The party-wall process was modelled three more times and played with the same
+  two cases. What counts as better was written down before each comparison.
+- **Results.** The known faults mostly went; others took their place.
+
+  | | Stage 4 | Run 1 | Run 2 | Run 3 |
+  |---|---|---|---|---|
+  | Named faults left, of 7 (the maker's count) | 7 | 2 | 2.5 | 1.5 |
+  | Grave mistakes in the two plays | 7 | 8 | 11 | 10 |
+  | Facts held, of 24 | 21 | 21 | 16 | 21 |
+  | Cost of the run | $8.30 | $10.02 | $11.06 | $13.30 |
+
+- **One cause for six of run 3's ten:** a single "no" between two surveyors sent the matter to a third person whom
+  neither had chosen. A "no" needs another round first.
+- **Lesson.** More structure and more rules for the writer do not make a complete program safe for people. A program of
+  thousands of lines from a text of 919 words can't be checked by reading either.
+
+## Stage 8. The map without the program
+
+- **Approach.** The plan (cast, storylines, stages, who must be told) became data of one or two pages for a small state
+  machine that is the same for every process. Agents read and draft, and a person who leads the case sends. Its rival
+  was a plain agent with the same plan as text and the same lead.
+- **Results** on a text for which no model had been made (the Kubernetes security release), one equal pair of plays, two
+  blind judges a side: both held the 7 facts due by then; the state machine made 3 grave mistakes, the plain agent
+  none.
+- **Why.** The machine took "the answer I wait for is not there" for "this person is silent", and lost what the plan had
+  no place for.
+- **The plain agent as a tool, rehearsed once:** 10 of 12 facts held, none broken, 2 not reached. One grave mistake: the
+  acted lead changed a true draft into an untrue message, because they could not see why it was true.
+- **Lesson.** Keep the interview, the plan and its check. Let the agent see everything that was said, and show the lead
+  where each statement comes from. This goes on in
+  [statewalker-root#1169](https://github.com/statewalker/statewalker-root/issues/1169), with one real case in which
+  nothing of the agent's is sent.
 
 # Part 3. Lessons about the experiments
 
@@ -256,13 +290,17 @@ better was written down before the first run.
 - **Check what a test did not try.** "The engine can't" really meant "the test never used child processes".
 - **Judges and fake systems have faults too.** Several failed trials were faults of the test setup.
 - **Makers must not see the key.** The first engine build had seen it, so fresh makers were needed.
+- **Test on a text nobody has built for.** The good results of state machines with people (stage 3) come from processes
+  the Formalizer was developed on.
+- **A finding must reach somebody who acts.** A reviewer had named the missing choice of the third surveyor; it was rated
+  "medium" and never sent to the writer.
 - **Count the cost of each call,** and stop at the limit. The first wave of variations went from $35 to about $63.
 
 # What is still open
 
 1. **Do people gain from the picture?** All readers so far were AI. A test with 3 to 6 people is prepared.
-2. **Does the remedy work?** The party-wall runs of stage 7 will show whether people are now told what they must know.
-3. **Better targets:** grave faults, "everybody who must know is told", and a realistic cost.
+2. **Does any of this hold with real people?** Everybody so far was played by an AI (#1169).
+3. **Can a writer mend what a rehearsal shows?** A design exists (`PLAY.md`), nothing is built.
 4. **Is the method usable by hand?** Give this page to somebody with a real procedure and count what they find.
 
 # Sources
@@ -277,3 +315,6 @@ In statewalker-fsm, under `packages/fsm.process/docs/`:
 - Stage 4: `from-description-to-run/evals/real-processes/README.md` (`claude/real-processes`).
 - Stage 5: `interwoven/README.md` (`claude/interwoven-processes`).
 - Stage 6: `interwoven/parallel/README.md` (`claude/parallel-children`).
+- Stage 7: `from-description-to-run/evals/real-processes/PARALLEL.md` (`claude/quirky-bohr-jqqi84`).
+- Stage 8: `from-description-to-run/evals/small-guide/README.md` and `from-description-to-run/plain-agent/README.md`
+  (`claude/quirky-bohr-jqqi84`). A longer account of the whole study is beside them, in `FINDINGS.md`.
