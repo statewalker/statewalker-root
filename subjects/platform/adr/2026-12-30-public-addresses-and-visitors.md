@@ -5,8 +5,9 @@
 not confirmed by the human, who was asked who may open a deployment and had not answered. The points marked
 **(ask)** are the ones to confirm. Answers a part of
 [statewalker-root#1040](https://github.com/statewalker/statewalker-root/issues/1040) (applications that keep their
-own addresses and sign-in): routing and authentication, for code that a workspace's own scripts run. The rest of
-#1040 stays open.
+own addresses and sign-in): what [external-application-declaration](2026-12-23-external-application-declaration.md)
+leaves open under "Origins and routing" and "Authentication", for a workspace's own scripts alone. For external
+applications both stay open.
 
 ## Context
 
@@ -59,9 +60,10 @@ a user can't be served on the workbench's own origin, where it could use the ses
 - Every request passes through the app runtime's object, so a busy site slows its workspace. #1167's export is the
   way out for one.
 - **Scripts that need a secret** answer 503 until the owner's page has unlocked the vault since the runtime woke.
-  Secrets that the host can open with no page need a decision of their own.
-- No WebSockets and no answers in a stream at a public address. Bodies have at most 10 MB, and files over 25 MB are
-  read in parts.
+  The host keeps an external application's secrets, encrypted (external-application-declaration, point 4). Whether
+  a deployment's scripts get the same is not decided.
+- No WebSockets and no answers in a stream at a public address. Bodies have at most 10 MB. A file over 25 MB is
+  sent only to a request for a part of it (`Range`): a plain request for one fails (500).
 - An application that runs in a tab has no public addresses.
 - **Tried** on Node, workerd, CellB on Node and Bun, and Cloudflare's local `wrangler dev`, and in Chromium at
   `*.sites.localhost`. **Not tried** on Cloudflare itself.
