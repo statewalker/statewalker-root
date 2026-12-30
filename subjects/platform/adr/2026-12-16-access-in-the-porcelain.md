@@ -101,3 +101,12 @@ Built with the git fragment ([#858](https://github.com/statewalker/statewalker-r
 - **No administration:** an agent's token is refused every admin runtime method (rules, sharing, consent, installs).
 - **Secrets:** only the owner, never their agent, may name a vault secret in a command's arguments.
 - **In-process calls:** a call made inside the runtime as a caller must pass the same checks as the runtime's entry: level, the URIs its arguments name, and the reply's redaction. `withCaller` makes them through `AccessApi.run`, with the peer the entry proved for the token (statewalker/statewalker-platform#352).
+
+## Amendment, 2026-12-30: agents and a project's git history
+
+Decided by the human ([#1175](https://github.com/statewalker/statewalker-root/issues/1175)): agents commit in a project, asking their person each time.
+- The git fragment's default rule stays: an agent's file tools see no `.git` (it may hold a remote's token).
+- The fragment's own commands tell agents the history all the same (`status`, `diff`, `log`, `commit-files`, `branches`), without the files hidden from them.
+- `commit` asks the person (`ASK_FIRST`), who sees the message and every file recorded; a commit that would record another file is refused. It reaches a `.git` that no rule opened only for a call the policy let through (the assistant's `AllowedCalls`), so an agent's token on the JSON API can't commit unasked.
+- Undoing (also `commit` with `amend`), branches, remotes and pushing need the owner's rule for agents, as before. A rule of the owner's that hides `.git` closes the history too.
+- For this a fragment may ask what the owner's rules alone say (`Access.of` with `defaults: false`): for the fragment whose own default hides something, nothing else.
