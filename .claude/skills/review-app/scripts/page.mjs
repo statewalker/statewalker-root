@@ -51,6 +51,11 @@ async function ask(path, body) {
   if (!res.ok) process.exitCode = 1;
 }
 
+function refusal(headers, port) {
+  if (headers.origin || headers.host !== `127.0.0.1:${port}`) return 403;
+  return headers["content-type"] === "application/json" ? 0 : 415;
+}
+
 function playwright() {
   const from = [import.meta.url, join(process.cwd(), "package.json")];
   for (const place of from)
@@ -69,6 +74,8 @@ async function open(url, folder) {
   // a page opened anew goes on with the record
   let n = existsSync(record) ? readFileSync(record, "utf8").trim().split("\n").length : 0;
   const browser = await chromium.launch();
+  // a signal closes the browser first: without it there is no page to keep
+  browser.on("disconnected", () => process.exit(0));
   const context = await browser.newContext({
     ...(phone ? devices["iPhone 13"] : { viewport: { width: 1440, height: 900 } }),
     colorScheme: dark ? "dark" : "light",
@@ -124,6 +131,9 @@ async function open(url, folder) {
 
   let last = Promise.resolve();
   const server = createServer((req, res) => {
+    // a step's code runs here, so none is taken from a web page, whatever name it reached us by
+    const refused = refusal(req.headers, port);
+    if (refused) return res.writeHead(refused).end("only page.mjs may ask");
     const chunks = [];
     req.on("data", (c) => chunks.push(c));
     req.on("end", () => {
@@ -131,8 +141,7 @@ async function open(url, folder) {
       last = last.then(async () => {
         if (req.url === "/close") {
           res.end("closed");
-          await browser.close();
-          return process.exit(0);
+          return browser.close();
         }
         const body = JSON.parse(Buffer.concat(chunks).toString());
         const [status, text] = await (req.url === "/look" ? look(body) : step(body)).catch((e) => [
