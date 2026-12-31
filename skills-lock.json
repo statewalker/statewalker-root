@@ -127,6 +127,12 @@
       "computedHash": "e260aefb7b75b3548a3ee9883afbf8808e521f2e86feec92399617894f83b7c2",
       "installMode": "copy"
     },
+    "review-app": {
+      "source": "statewalker/statewalker-root",
+      "sourceType": "local",
+      "skillPath": ".claude/skills/review-app/SKILL.md",
+      "installMode": "copy"
+    },
     "setup-matt-pocock-skills": {
       "source": "mattpocock/skills",
       "sourceType": "github",
