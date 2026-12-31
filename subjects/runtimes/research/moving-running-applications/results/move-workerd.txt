@@ -1,0 +1,37 @@
+1. in the tab
+   search in the tab finds trip.md: true
+   job in the tab: {"status":"waiting","done":2,"log":["Notes 1 to 1 of 6","Notes 2 to 2 of 6"]}
+   move out (stop, read, over the wire): 2122 ms
+   15 files, 520 KB, read in 27 ms
+   the tab refuses: page.evaluate: CommandFailure: this application was moved to another host
+   workflow instance re559747c9d3fa796010082fdaea4cd70-790a9147-6c25-43e9-bd85-ca856eb7f2b6 renamed
+   alice/notes: 8 files, 460 KB, alarms: [["workflows/miniflare-workflows-org-statewalker-notes-export--export",821]]
+2. on workerd, already running with bob's notes
+Listening on http://127.0.0.1:23048
+   layout: notes-AppRuntimeDO notes-FragmentDO notes-ProfileDO workflows
+   move in (files and alarms, the server running): 2 ms
+   nobody calls it for 12000 ms
+   notes: 6
+   first call: 91 ms
+workerd/io/actor-sqlite.c++:1139: warning: NOSENTRY SQLite alarm overdue, running despite AlarmManager mismatch; scheduledTime = 1798731949.476s; localAlarmTime = 1798731961.524s; currentTime = 1798731961.526259341s; actorId = 8359861819929a29b8c58051a4d5fb4cdf563b98b3384f687692e3109008b614
+   job, read once: {"status":"waiting","done":2,"log":["Notes 1 to 1 of 6","Notes 2 to 2 of 6"]}
+   job: {"status":"complete","done":6,"log":["Notes 1 to 1 of 6","Notes 2 to 2 of 6","Notes 3 to 3 of 6","Notes 4 to 4 of 6","Notes 5 to 5 of 6","Notes 6 to 6 of 6","Exported 6 notes"]}
+   exports kept: [ 6 ]
+   file: "# Trip\n\nThe zeppelin leaves at noon.\n"  search: true
+   bob: 1 note
+3. back into another browser
+   server stops: 5 ms
+   write-ahead logs left behind: 0
+console: Failed to load resource: the server responded with a status of 404 (Not Found)
+   tab opens on the moved cells: 355 ms
+   notes: [
+  'note 1 from the tab',
+  'note 2 from the tab',
+  'note 3 from the tab',
+  'note 4 from the tab',
+  'note 5 from the tab',
+  'note 6 from the tab',
+  'written on the server'
+]
+   job: {"status":"complete","done":6,"log":["Notes 1 to 1 of 6","Notes 2 to 2 of 6","Notes 3 to 3 of 6","Notes 4 to 4 of 6","Notes 5 to 5 of 6","Notes 6 to 6 of 6","Exported 6 notes"]}  search: true
+   notes after one more: 8

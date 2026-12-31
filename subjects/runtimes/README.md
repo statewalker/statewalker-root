@@ -52,6 +52,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 - [cloudflare-os-local](research/cloudflare-os-local.md): Can Cloudflare OS run locally and offline, on workerd and on CellB? Access and AI Gateway stand-ins, the services a local install misses, CellB's gaps
 - [cloudflare-os-in-a-tab](research/cloudflare-os-in-a-tab.md): Cloudflare OS on CellB in a browser tab, and today's version on Node and workerd: CellB's gaps, the connectors, and the configuration it needs from its host
 - [in-browser-sandboxes](research/in-browser-sandboxes.md): Sandboxes that run in the browser: a survey
+- [moving-running-applications](research/moving-running-applications.md): Can a running application, or a part of it, move between a browser tab, a server and the cloud, and back? Yes, tried with Notes; what CellB and the platform lack, the design and the order of work
 - [orange](research/orange.md): What Orange (OpenOrange, by Rivet) is, and how it relates to cellb, celld and Workers: no bucket interop; its Durable Object migrator is the reusable part
 - [unkernel-evaluation-procedure](research/unkernel-evaluation-procedure.md): unkernel as a container for cellb, celld and workerd: procedure, results, conclusion
 - [unkernel-oci-images-js-python](research/unkernel-oci-images-js-python.md): unkernel for JS and Python: Docker images, resources, and Wasmer or QuickJS?

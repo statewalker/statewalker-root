@@ -1,0 +1,36 @@
+1. in the tab
+   search in the tab finds trip.md: true
+   job in the tab: {"status":"waiting","done":2,"log":["Notes 1 to 1 of 6","Notes 2 to 2 of 6"]}
+   move out (stop, read, over the wire): 2091 ms
+   15 files, 520 KB, read in 20 ms
+   the tab refuses: page.evaluate: CommandFailure: this application was moved to another host
+   alice/notes: 8 files, 460 KB, alarms: [["notes-miniflare-workflows-org-statewalker-notes-export--export",851]]
+2. on cellb, already running with bob's notes
+service notes: The compatibility flag nodejs_compat became the default as of 2026-08-04 so does not need to be specified anymore.
+cellb-server: http://127.0.0.1:17069/
+   layout: cache notes-AppRuntimeDO notes-FragmentDO notes-ProfileDO notes-miniflare-workflows-org-statewalker-build--build notes-miniflare-workflows-org-statewalker-notes-export--export notes-miniflare-workflows-org-statewalker-ocr--recognize
+   move in (files and alarms, the server running): 2 ms
+   nobody calls it for 15000 ms
+   notes: 6
+   first call: 126 ms
+   job, read once: {"status":"waiting","done":2,"log":["Notes 1 to 1 of 6","Notes 2 to 2 of 6"]}
+   job: {"status":"complete","done":6,"log":["Notes 1 to 1 of 6","Notes 2 to 2 of 6","Notes 3 to 3 of 6","Notes 4 to 4 of 6","Notes 5 to 5 of 6","Notes 6 to 6 of 6","Exported 6 notes"]}
+   exports kept: [ 6 ]
+   file: "# Trip\n\nThe zeppelin leaves at noon.\n"  search: true
+   bob: 1 note
+3. back into another browser
+   server stops: 149 ms
+   write-ahead logs left behind: 0
+console: Failed to load resource: the server responded with a status of 404 (Not Found)
+   tab opens on the moved cells: 330 ms
+   notes: [
+  'note 1 from the tab',
+  'note 2 from the tab',
+  'note 3 from the tab',
+  'note 4 from the tab',
+  'note 5 from the tab',
+  'note 6 from the tab',
+  'written on the server'
+]
+   job: {"status":"complete","done":6,"log":["Notes 1 to 1 of 6","Notes 2 to 2 of 6","Notes 3 to 3 of 6","Notes 4 to 4 of 6","Notes 5 to 5 of 6","Notes 6 to 6 of 6","Exported 6 notes"]}  search: true
+   notes after one more: 8

@@ -1,0 +1,15 @@
+notes-AppRuntimeDO d7eb95ec 2 objects, 4 rows, 0 kv, 98 ms ok
+notes-AppRuntimeDO f2297c75 2 objects, 6 rows, 0 kv, 16 ms ok
+notes-FragmentDO 18106afd 3 objects, 13 rows, 0 kv, 15 ms ok
+notes-FragmentDO 5b6f81b7 9 objects, 739 rows, 0 kv, 45 ms ok DIFF idx_c1__grams_ng_ng 192 -> 0 (fts5, content='')
+   rebuild: 'rebuild' may not be used with a contentless fts5 table
+notes-FragmentDO 60d73ec1 7 objects, 686 rows, 0 kv, 29 ms ok DIFF idx_c1__grams_ng_ng 185 -> 0 (fts5, content='')
+notes-FragmentDO 7cf73a31 6 objects, 6 rows, 0 kv, 16 ms ok
+notes-FragmentDO 818be2e2 1 objects, 3 rows, 0 kv, 9 ms ok
+notes-FragmentDO 87bdfbf5 1 objects, 3 rows, 0 kv, 9 ms ok
+notes-FragmentDO ae6795e0 6 objects, 27 rows, 0 kv, 13 ms ok
+notes-FragmentDO b0801f13 6 objects, 95 rows, 0 kv, 15 ms ok
+notes-FragmentDO e6c4984b 4 objects, 2 rows, 0 kv, 12 ms ok
+notes-FragmentDO e795d57b 4 objects, 2 rows, 0 kv, 12 ms ok
+notes-miniflare-workflows- 9a0ec747 0 objects, 0 rows, 67 kv, 5 ms ok
+Writing an fts5 table's shadow tables: "table b_data may not be modified"
