@@ -1,0 +1,142 @@
+diff --git a/packages/core.host.browser/src/worker.ts b/packages/core.host.browser/src/worker.ts
+index b31006b..94cdaf4 100644
+--- a/packages/core.host.browser/src/worker.ts
++++ b/packages/core.host.browser/src/worker.ts
+@@ -124,6 +124,10 @@ export async function serveBrowserHost(options: BrowserHostOptions): Promise<voi
+       AUTH_SECRET_KEY: hex(keys.secretKey),
+       AUTH_DEV: "0",
+     };
++    // TRIAL: cells moved here from another host
++    const opfs = await navigator.storage.getDirectory();
++    const moveIn = await opfs.getFileHandle("move-in.json").then((h) => h.getFile()).then((f) => f.text()).then((t) => (JSON.parse(t) as [string, string][]).map(([n, b]) => [n, Uint8Array.from(atob(b), (c) => c.charCodeAt(0))] as [string, Uint8Array])).catch(() => undefined);
++    let moved = false;
+     // One worker of this application per origin holds its pool: a reload waits for the previous
+     // worker to let it go, another tab of the application is told so. Only a real worker (no
+     // `scope` given) takes the lock, which ends with it.
+@@ -144,6 +148,7 @@ export async function serveBrowserHost(options: BrowserHostOptions): Promise<voi
+           sqlite3,
+           pool,
+           filesDir,
++          ...(moveIn ? { importCells: { files: moveIn, overwrite: true } } : {}),
+           // as on the other hosts, a model or a service on this machine is reached too
+           network: PRIVATE_NETWORK,
+           // A Worker a fragment loads runs in a Dedicated Worker of its own, so that one that never
+@@ -157,6 +162,7 @@ export async function serveBrowserHost(options: BrowserHostOptions): Promise<voi
+         await new Promise((r) => setTimeout(r, 250));
+       }
+     }
++    if (moveIn) await opfs.removeEntry("move-in.json");
+     const runtime = host.runtime;
+     // The runtime of a supervised application is loaded code (core.host.workerd
+     // `runtimeSupervisor`), and answers the page's connections with a `WebSocketPair`. CellB gives
+@@ -222,7 +228,20 @@ export async function serveBrowserHost(options: BrowserHostOptions): Promise<voi
+       }
+       let res: Response;
+       try {
+-        res =
++        if (moved) throw new Error("this application was moved to another host");
++        if (path === "/__move/export") {
++          moved = true;
++          const t0 = performance.now();
++          const files = await host.exportCells();
++          const ms = performance.now() - t0;
++          await host.close();
++          const b64 = (b: Uint8Array) => {
++            let s = "";
++            for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768));
++            return btoa(s);
++          };
++          res = Response.json({ ms, files: files.map(([n, b]) => [n, b64(b)]) });
++        } else res =
+           method === "POST" && path === "/auth/local"
+             ? await signIn(body)
+             : await runtime.fetch(new Request(`http://browser${path}`, { method, body, headers }));
+diff --git a/packages/core.host.workerd/src/cloudflare.ts b/packages/core.host.workerd/src/cloudflare.ts
+index 731ff56..a3430a9 100644
+--- a/packages/core.host.workerd/src/cloudflare.ts
++++ b/packages/core.host.workerd/src/cloudflare.ts
+@@ -256,7 +256,28 @@ export function fragmentsOverServices(env: object): FragmentNamespace {
+ export function cellEnv<E extends { FRAGMENT?: FragmentNamespace }>(
+   env: E,
+ ): E & { FRAGMENT: FragmentNamespace } {
+-  return env.FRAGMENT
++  return placed(env.FRAGMENT
+     ? (env as E & { FRAGMENT: FragmentNamespace })
+-    : { ...env, FRAGMENT: fragmentsOverServices(env) };
++    : { ...env, FRAGMENT: fragmentsOverServices(env) });
++}
++
++// TRIAL: objects that live on another host. PLACES: { "<kind>:<name>": "<origin>" }
++export const enc = (v: unknown) => JSON.stringify({ v }, (_k, x) => x instanceof Uint8Array ? { $b: btoa(Array.from(x, (c) => String.fromCharCode(c)).join("")) } : x);
++export const dec = (t: string) => JSON.parse(t, (_k, x) => x && typeof x === "object" && typeof x.$b === "string" ? Uint8Array.from(atob(x.$b), (c) => c.charCodeAt(0)) : x).v;
++export function placed<E extends object>(env: E): E {
++  const map = JSON.parse((env as { PLACES?: string }).PLACES ?? "{}") as Record<string, string>;
++  if (!Object.keys(map).length) return env;
++  const ns = (kind: string, local: any) => local && ({ getByName(name: string) {
++    const at = map[`${kind}:${name}`];
++    if (!at) return local.getByName(name);
++    return { fetch: async () => new Response("Not found", { status: 404 }), call: async (method: string, args: unknown[]) => {
++      const t0 = Date.now();
++      const res = await fetch(`${at}/__place/${kind}`, { method: "POST", body: enc({ name, method, args }) }).catch((e) => { throw Object.assign(new Error(`${name} is on another host, which does not answer`), { cause: e }); });
++      const r = dec(await res.text());
++      console.log(`CROSS ${kind} ${name.split("/").slice(2).join("/") || "runtime"} ${method}${method === "invoke" ? ` ${String((args as any[]).find((a) => typeof a === "string"))}` : ""} ${Date.now() - t0}ms`);
++      if (r.error) throw new Error(r.error);
++      return r.value;
++    } };
++  } });
++  return { ...env, FRAGMENT: ns("fragment", (env as any).FRAGMENT), RUNTIME: ns("runtime", (env as any).RUNTIME) };
+ }
+diff --git a/packages/core.host.workerd/src/worker.ts b/packages/core.host.workerd/src/worker.ts
+index ccfeef5..0cb517a 100644
+--- a/packages/core.host.workerd/src/worker.ts
++++ b/packages/core.host.workerd/src/worker.ts
+@@ -35,7 +35,7 @@ import {
+ import { edge } from "@statewalker/core.host/edge";
+ import { type Catalog, type HostBindings, objectBindings, shippedAt } from "@statewalker/core.sdk";
+ import { bearer } from "@statewalker/core.sdk/access/tokens";
+-import { cellEnv, RUNTIME_SERVICE_METHODS, type RuntimeService } from "./cloudflare.js";
++import { cellEnv, dec, enc, placed, RUNTIME_SERVICE_METHODS, type RuntimeService } from "./cloudflare.js";
+ import {
+   fragmentSupervision,
+   fragmentWorkflowClass,
+@@ -116,7 +116,7 @@ export function runtimeWorker(catalog: Catalog, options: WorkerOptions = {}): Ru
+     cell = new FragmentCell(
+       this.ctx.storage,
+       catalog,
+-      this.env.RUNTIME,
++      placed(this.env).RUNTIME,
+       this.alarmPort("fragment"),
+       // the Worker's Worker Loader, Workflows and Durable Object classes, for the fragments that
+       // declare them (statewalker-platform#413, statewalker/statewalker-root#879, #940)
+@@ -178,7 +178,17 @@ export function runtimeWorker(catalog: Catalog, options: WorkerOptions = {}): Ru
+   );
+ 
+   const handler = {
+-    fetch: (request: Request, env: Env): Promise<Response> => edge(request, cellEnv(env)),
++    fetch: async (request: Request, env: Env): Promise<Response> => {
++      const kind = new URL(request.url).pathname.split("/__place/")[1];
++      if (kind && (env as any).PLACES) {
++        const { name, method, args } = dec(await request.text());
++        try {
++          const n = (kind === "runtime" ? env.RUNTIME : env.FRAGMENT) as any;
++          return new Response(enc({ value: await n.getByName(name).call(method, args) }));
++        } catch (e) { return new Response(enc({ error: String((e as Error).message) })); }
++      }
++      return edge(request, cellEnv(env));
++    },
+   };
+ 
+   return {
+diff --git a/packages/devkit.app.node/src/hosts/run.ts b/packages/devkit.app.node/src/hosts/run.ts
+index 8338f94..3baa4f1 100644
+--- a/packages/devkit.app.node/src/hosts/run.ts
++++ b/packages/devkit.app.node/src/hosts/run.ts
+@@ -268,7 +268,7 @@ async function runWorkerd(app: HostApp, scenario: Scenario) {
+ 
+ /** The command that serves the application's Worker as built with workerd on 127.0.0.1:`port`, its
+  * objects in `data`, with `vars` beside its wrangler.jsonc's. */
+-function workerdServer(app: HostApp, port: number, data: string, vars: Record<string, string>) {
++export function workerdServer(app: HostApp, port: number, data: string, vars: Record<string, string>) {
+   mkdirSync(`${app.root}workerd`, { recursive: true });
+   const { capnp, args, disks } = workerdConfig({
+     name: app.name,

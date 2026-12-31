@@ -1,0 +1,24 @@
+all on host a
+   write a file: 166 ms, crossings {}
+   read it: 15 ms, crossings {}
+   add a note: 34 ms, crossings {}
+   list notes: 21 ms, crossings {}
+   the search finds it: true
+   search: 19 ms, crossings {}
+org.statewalker.search moves to host b
+   its database exists: true
+   search what was indexed before the move: 462 ms, crossings {"a: fragment org.statewalker.search invoke alice/notes":16,"b: runtime runtime accessCheck":2}
+   write a file: 22 ms, crossings {"a: fragment org.statewalker.search invoke alice/notes":1}
+   read it: 13 ms, crossings {}
+   add a note: 29 ms, crossings {"a: fragment org.statewalker.search invoke alice/notes":1}
+   list notes: 14 ms, crossings {}
+   the search finds it: true
+   search: 28 ms, crossings {"b: runtime runtime accessCheck":2,"a: fragment org.statewalker.search invoke alice/notes":2}
+   on a: false  on b: true
+host b goes away
+org.statewalker.search/words: 1 files failed in a project
+   add a note: 20 ms, crossings {}
+[org.statewalker.search/search] failed: Error: alice/notes/org.statewalker.search is on another host, which does not answer
+        at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16) {
+   search: 15 ms, crossings {} ERROR Something went wrong
+   read a file: 7 ms, crossings {}

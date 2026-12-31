@@ -1,0 +1,25 @@
+all on host a
+   write a file: 137 ms, crossings {}
+   read it: 16 ms, crossings {}
+   add a note: 37 ms, crossings {}
+   list notes: 24 ms, crossings {}
+   the search finds it: true
+   search: 26 ms, crossings {}
+system.files moves to host b
+   its database exists: true
+   search what was indexed before the move: 353 ms, crossings {"a: fragment system.files invoke alice/notes":6}
+   write a file: 49 ms, crossings {"a: fragment system.files invoke alice/notes":16}
+   read it: 31 ms, crossings {"a: fragment system.files invoke alice/notes":8}
+   add a note: 47 ms, crossings {"a: fragment system.files invoke alice/notes":19}
+   list notes: 39 ms, crossings {"a: fragment system.files invoke alice/notes":16}
+   the search finds it: true
+   search: 9 ms, crossings {}
+   on a: false  on b: true
+host b goes away
+[org.statewalker.notes/add] failed: Error: alice/notes/system.files is on another host, which does not answer
+        at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16) {
+   add a note: 19 ms, crossings {} ERROR Something went wrong
+   search: 12 ms, crossings {}
+[system.files/read] failed: Error: alice/notes/system.files is on another host, which does not answer
+        at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16) {
+   read a file: 9 ms, crossings {} ERROR Something went wrong
