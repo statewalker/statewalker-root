@@ -83,6 +83,7 @@ Decisions that span several of this subject's projects. Name each file `adr/YYYY
 - [2026-12-27 fragment-installation](adr/2026-12-27-fragment-installation.md): agents search and propose, only the owner installs, updates and removes, seeing exactly what is installed; no enable or disable; removal keeps the data (#967).
 - [2026-12-29 fragment-repositories-and-builds](adr/2026-12-29-fragment-repositories-and-builds.md): a workspace's ordered list of git repositories (addresses, or folders of any storage), the first that has a fragment wins; builds are commits in a repository of their own (`.git-dist`), stable versions are tags; the owner agrees once to a project's builds (#966).
 - [2026-12-30 public-addresses-and-visitors](adr/2026-12-30-public-addresses-and-visitors.md): *proposed.* What is opened to people with no account has a host name of its own under the host's `PUBLIC_ORIGIN`, where nothing of the platform answers; names stay; an administrator opens a deployment to everyone or by a secret link, and a new one is closed (#1166).
+- [2026-12-31 styles-frames-and-personal-look](adr/2026-12-31-styles-frames-and-personal-look.md): an application's look is its brand, a named style (`paper`, `mono`, `ember`, `aurora`) and a frame (`workbench` or `assistant`), all its own and never a fragment's; it may let a person choose a style and an accent; the person's theme goes before the workspace's (#1210).
 
 ## Research
 

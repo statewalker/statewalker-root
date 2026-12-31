@@ -6,7 +6,9 @@ to all for #209". It amends [fragment-manifest-and-extension-points](2026-11-18-
 §7 (the brand is the application's, typed) and
 [kernel-and-core-fragments](2026-11-20-kernel-and-core-fragments.md) (no `branding` or `themes`
 points; `system.appearance` stays retired). The 2026-12-04 answers on #209 are superseded where
-this ADR differs.
+this ADR differs. §5 is amended by
+[styles-frames-and-personal-look](2026-12-31-styles-frames-and-personal-look.md): the accent is
+optional with a named style, and a brand also holds shapes, a greeting and what a person may change.
 
 ## Context
 
