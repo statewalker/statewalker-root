@@ -39,6 +39,7 @@ Each project keeps its own `CLAUDE.md`, `GLOSSARY.md`, `docs/adr/` and issue tra
 Decisions that span several of this subject's projects. Name each file `adr/YYYY-MM-DD-<slug>.md`, and append its line here, newest last.
 
 - [2026-11-27 unkernel-not-integrated-now](adr/2026-11-27-unkernel-not-integrated-now.md): unkernel (Linux in wasm) is not integrated now (workerd stalls, young upstream, cost); Docker (OCI) images on it, with a data-only FilesApi, are the option to revisit.
+- [2026-12-31 one-active-place](adr/2026-12-31-one-active-place.md): a moved application is active in one place; CellB moves objects, the platform moves applications; each object carries the history of its moves, and changed copies are not merged.
 
 ## Research
 
