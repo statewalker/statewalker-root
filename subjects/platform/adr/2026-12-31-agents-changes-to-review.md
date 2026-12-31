@@ -12,13 +12,14 @@ choice in the policy) and decision 7 (a call that waits no longer has to stop th
 The policy says Allow, Ask or Block. Ask stops the agent at every write until its person answers: a
 task of ten changes takes ten answers at the screen, and people learn to choose Allow for all.
 Cloudflare OS puts each write in a list, lets the agent go on, and its person decides at the end.
-Since [#1236](https://github.com/statewalker/statewalker-root/issues/1236) an answer's changed files
-can be put back, but only after everybody has seen them, and not what was sent outside.
+With [#1236](https://github.com/statewalker/statewalker-root/issues/1236) (built, not merged yet) an
+answer's changed files can be put back, but only after everybody has seen them, and not what was sent outside.
 
 ## Decision
 
 1. **A fourth choice, Review**, between Allow and Ask, for a level or for one command. A stricter
-   choice still wins, and a command that always asks first still asks.
+   choice still wins, and a command that asks first (`commit`) still asks, unless its owner
+   chose another policy for that command.
 2. **A command under Review does not run.** Its call is kept: the command, its arguments and what
    it would change, as an approval shows them today. The agent is told at once that the call waits and
    that nothing ran, and goes on without its result.
