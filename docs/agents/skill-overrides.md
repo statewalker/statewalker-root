@@ -21,7 +21,7 @@ type the command instead.
   or a font: a site's own design (`site/design/`) wins, and its suggestions for new designs are
   ignored.
 - **Installing a skill with `npx skills add` reorders `skills-lock.json` and breaks the local
-  source of `followup` and `transfer-of-works`**: after an install, restore the file and add only the new entries.
+  source of `followup`, `review-app` and `transfer-of-works`**: after an install, restore the file and add only the new entries.
 
 - **ADR file names are `docs/adr/YYYY-MM-DD-<slug>.md`**, not sequential numbers: this overrides
   the numbering in `domain-modeling`'s `ADR-FORMAT.md` (parallel sessions would collide on the next

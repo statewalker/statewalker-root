@@ -20,9 +20,9 @@ start, what waits on you, and the live handoff notes ([`docs/process/subjects.md
 | The reorganization plan | [`docs/refactoring/README.md`](docs/refactoring/README.md) |
 | Shared vocabulary and cross-subject decisions | [`GLOSSARY.md`](GLOSSARY.md), [`docs/adr/`](docs/adr/README.md) |
 | Handoff notes: how to write and archive them | [`docs/process/handoffs.md`](docs/process/handoffs.md) |
-| Agent skills (from [mattpocock/skills](https://github.com/mattpocock/skills); `followup` and `transfer-of-works` are this repository's own) | [`.claude/skills/`](.claude/skills), pinned in `skills-lock.json` |
+| Agent skills (from [mattpocock/skills](https://github.com/mattpocock/skills); `followup`, `review-app` and `transfer-of-works` are this repository's own) | [`.claude/skills/`](.claude/skills), pinned in `skills-lock.json` |
 | Plan and progress | [GitHub issues](https://github.com/statewalker/statewalker-root/issues) |
 
 Update the skills with `npx skills@latest update` and review the diff like any other change. The
-`followup` and `transfer-of-works` skills are written here (`sourceType: local` in the lock) and are edited directly.
+`followup`, `review-app` and `transfer-of-works` skills are written here (`sourceType: local` in the lock) and are edited directly.
 CI (`.github/workflows/checks.yml`) runs `node tools/check-docs.mjs` (links, skills lock, registry, subjects and handoff indexes) and the tests of the hooks and tools (`node --test .claude/hooks/*.test.mjs tools/test/*.test.mjs`).
