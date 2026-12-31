@@ -20,8 +20,8 @@ then into a second browser. Notes, files and the search index came along. An exp
 done 2 of its 6 steps in the tab did the other 4 on the server, and no step ran twice.
 
 What is missing is a safe operation that does this. Today only whole projects or whole
-CellB fragments can be exported, with the source stopped. Nothing can add objects to a running
-host and start their alarms.
+CellB fragments can move. Nothing takes a chosen set of objects out of a running project, or adds
+one to it and starts its alarms.
 
 The operation is shared between the two projects:
 
@@ -43,7 +43,7 @@ has to be merged in the normal case.
 |---|---|---|
 | One storage format on CellB (Node, browser) and `workerd serve` | The same SQLite file opens on all three | |
 | `exportCells()`, `importCells`, `exportCellFiles`, `importCellFiles` (cellb.dev#199) | Move a whole project between browser and Node | The whole project only; import before the runtime starts |
-| `joinFragmentShards().exportData(id, { handOver })` (cellb.dev#261) | Moves one CellB fragment and blocks the source | The fragment must be disabled; the platform does not run its fragments this way |
+| CellB's fragment hosts, `FragmentHost` on Node and `joinFragmentShards()` in tabs: `exportData(id, { handOver })`, `importData`, `reactivate` (cellb.dev#199, #261) | Move one CellB fragment into a host that is running, block the source, or roll back. The start for step 1 below | A whole fragment, and it must be disabled; alarms after an import were not checked; the platform does not run its fragments this way |
 | A shared bucket (`workerdBucket`): Node, tabs and workerd in one cluster | One object moves between live nodes, and nodes call each other's objects, tabs through a relay | A node must reach the bucket to write: offline, its lease ends and its objects stop |
 | `exportRuntime`, `importRuntime` in the platform | Make a copy under a new id | Only fragments that define `export` give data: files, scripts, deploy. Notes exports, search indexes, chats and jobs are left out |
 | `migrateFrom` ([migrate-from-cloudflare](https://github.com/statewalker/cellb.dev/blob/main/packages/cellb/docs/migrate-from-cloudflare.md)) | Pulls objects from Cloudflare into CellB on first use | From Cloudflare only; Workflows, KV, R2, D1 and full-text tables do not move |
@@ -53,15 +53,15 @@ cellb.dev passed (3 tests), with two tabs, Node and workerd calling each other's
 
 ## Trial 1: the whole application
 
-`move-trial.ts`, with the Notes application. The tab stops, its objects are read, those of
+`move-trial.ts`, with the Notes application. The tab refuses new calls, its objects are read, its runtime closes. Those of
 `alice/notes` are chosen by name, and their files and alarm rows are written into the data
 directory of a server that is already serving `bob/notes`.
 
 | | CellB server | workerd server |
 |---|---|---|
 | Files moved for the application | 8 (460 KB) | 8 (460 KB) |
-| Reading them in the tab | 20 ms | 21 ms |
-| Stopping the tab's runtime, reading and handing over | 2.1 s | 2.1 s |
+| Reading them in the tab | 20 ms | 27 ms |
+| Reading, closing the tab's runtime and handing over | 2.1 s | 2.1 s |
 | First call on the server | 126 ms | 91 ms |
 | Notes, file, search | all there | all there |
 | Job stopped at step 2 of 6 | finished, each step once | finished, each step once |
@@ -69,6 +69,11 @@ directory of a server that is already serving `bob/notes`.
 
 Most of the 2.1 s is the runtime closing; the cause was not looked into. After the hand-over the tab refused
 every call.
+
+**The trial's order is not safe to copy.** It read the objects while the runtime was still open,
+and closed it after. That worked because the job was waiting between two steps. A job step or an
+alarm that writes between the reading and the closing would be missing from the copy, and could run
+again on the target. The real operation has to stop the objects first, then read them.
 
 What the trial showed to be missing:
 
