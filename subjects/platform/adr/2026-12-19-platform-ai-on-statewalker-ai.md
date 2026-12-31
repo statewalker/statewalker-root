@@ -1,6 +1,8 @@
 # The platform's AI runs on statewalker-ai, hosted in the platform's own deployment
 
-**Status**: accepted, 2026-12-19. It amends
+**Status**: accepted, 2026-12-19; amended 2026-12-31 by
+[agents-changes-to-review](2026-12-31-agents-changes-to-review.md) (decisions 5 and 7: a fourth
+choice, Review; the agent's changes wait in one list). It amends
 [kernel-and-core-fragments](2026-11-20-kernel-and-core-fragments.md) (`system.agents` hosts the
 harness in process, not over its session API) and
 [commands-exposures-and-agents](2026-11-21-commands-exposures-and-agents.md) (the platform's policy,
