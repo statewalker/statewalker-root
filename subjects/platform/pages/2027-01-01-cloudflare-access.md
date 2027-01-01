@@ -4,7 +4,7 @@
 
 Cloudflare Access makes sense for CellB, and it is compatible with our public keys as long as each keeps its own job. Access says which human is at the door (a company account, an email, groups). Our key says which person and device acts inside, and carries the rights. Access cannot replace the keys, and the keys do not need Access.
 
-The CellB part is written: [cellb.dev PR 716](https://github.com/statewalker/cellb.dev/pull/716). Nothing is built in the platform.
+The CellB part is merged and comes with the next CellB release: [cellb.dev PR 716](https://github.com/statewalker/cellb.dev/pull/716). Nothing is built in the platform.
 
 ## How Access works
 
