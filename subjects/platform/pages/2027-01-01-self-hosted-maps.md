@@ -14,15 +14,6 @@ The whole map can be served by our own Durable Objects and R2, with no outside s
 
 ![The page asks archive objects for the base map and layer objects for your data; large layers are divided among square objects; files hold the originals](2027-01-01-self-hosted-maps/objects.webp)
 
-The page: MapLibre · asks for tiles by zoom, x and y; loads again only the ones it is told have changed\
-base map, fonts, icons\
-your layers\
-Archive object, one for each map file · keeps the table of contents awake · reads one range of the file for a tile\
-Layer object, one for each layer · holds a small layer whole · of a large one: list of squares, far zooms\
-Square objects, only for a large layer · shapes, their index and the kept tiles\
-summaries\
-Files: R2, a folder of the server, or the browser · base maps, fonts and icons, written once by a job and never changed in place · your files in the project: the original, from which the objects can be filled again
-
 ## Downloading big files
 
 Range requests inside a Workflow are right, and nothing has to be joined afterwards. R2 takes a file in parts (a multipart upload) and makes one object of them, so no step holds more than one part.
