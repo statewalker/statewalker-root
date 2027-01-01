@@ -7,10 +7,14 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@a2ui/web_core": "^0.19.1",
     "@chenglou/pretext": "^1.0.0",
+    "@fontsource/geist-sans": "^6.0.2",
     "@mapbox/vector-tile": "^3.0.0",
     "@maplibre/geojson-vt": "^7.1.1",
     "@maplibre/vt-pbf": "^4.3.5",
+    "@statewalker/webrun-views": "^0.4.0",
+    "@statewalker/webrun-views-react": "^0.6.0",
     "@types/rbush": "^4.0.0",
     "@types/three": "^0.188.0",
     "clipper2-ts": "^3.0.1",
@@ -23,6 +27,7 @@
     "geojson-vt": "^5.0.4",
     "lineclip": "^2.0.0",
     "maplibre-gl": "^6.23.1",
+    "opentype.js": "^2.0.2",
     "paper": "^0.17.1",
     "pbf": "^5.2.1",
     "perfect-arrows": "^0.3.7",
@@ -39,8 +44,8 @@
   "devDependencies": {
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "miniflare": "^4.20260730.0",
     "esbuild": "^0.28.2",
+    "miniflare": "^4.20260730.0",
     "typescript": "^7.1.2"
   }
 }

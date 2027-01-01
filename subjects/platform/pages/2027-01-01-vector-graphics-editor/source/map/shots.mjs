@@ -1,0 +1,5 @@
+// node map/shots.mjs: the pictures of the page about vector graphics.
+import { open, stop } from "./run.mjs"; const out = new URL(".", import.meta.url).pathname + "out/";
+try { const more = { deviceScaleFactor: 2, viewport: { width: 1100, height: 660 } }, p = await open("diagram", "ada", more); const at = (x, y) => p.evaluate(([x, y]) => { const r = document.querySelector(".map svg").getBoundingClientRect(), c = cam(); return [r.x + r.width / 2 + (x - c.x) * c.zoom, r.y + r.height / 2 + (y - c.y) * c.zoom]; }, [x, y]);
+  const a = await at(500, 150), b = await at(560, 255); await p.mouse.move(...a); await p.mouse.down(); for (let i = 1; i <= 8; i++) { await p.mouse.move(a[0] + ((b[0] - a[0]) * i) / 8, a[1] + ((b[1] - a[1]) * i) / 8); await p.waitForTimeout(60); } await p.screenshot({ path: out + "drag2.png" }); await p.mouse.up();
+  const n = await open("note", "bo", more); await n.evaluate(() => { look({ x: 430, y: 300, zoom: 1.55 }); return new Promise((d) => map.once("idle", d)); }); await n.screenshot({ path: out + "note2.png" }); } finally { await stop(); }

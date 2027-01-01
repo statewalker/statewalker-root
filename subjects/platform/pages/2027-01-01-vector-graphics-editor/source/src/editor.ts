@@ -4,12 +4,13 @@ import { type Sub, kindOf, flat, FONT, boundsOf, arrowTip } from "./kinds.js";
 import { View } from "./render.js";
 import { type Node, Scene, type Style } from "./scene.js";
 import { arrowEnd, byHandle, type Drag, type Press, TOOLS } from "./tools.js";
+import type { Reach } from "./reach.js";
 import type { Area, TileLayer } from "./tiles.js";
 
 const SIDES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as const;
 export class Editor {
   readonly view = new View(); scene = new Scene(); tiles: TileLayer | undefined; selection: string[] = []; inGroup: string | undefined; layer: string | null = null; tool = "select";
-  paint: Style = { fill: "#ffb38f", stroke: "#111214", width: 2 }; inkColor = "#1f47b5"; last: { name: string; args: any } | undefined; hint = ""; guides: { x?: number; y?: number }[] = []; marquee: Box | undefined; target: string | undefined; anchor: { s: number; i: number } | undefined;
+  paint: Style = { fill: "#ffb38f", stroke: "#111214", width: 2 }; inkColor = "#1f47b5"; last: { name: string; args: any } | undefined; hint = ""; guides: { x?: number; y?: number }[] = []; marquee: Box | undefined; target: string | undefined; /** What can be reached, where somebody else worked it out. */ given: Reach | undefined; anchor: { s: number; i: number } | undefined;
   listeners = new Set<() => void>(); #lifted = new Map<string, { area: Area; node: Node; touched: boolean }>(); #drag: { d: Drag; a: Press; far: boolean } | undefined; #asked = false; #fingers = new Map<number, Point>(); #pinch: { d: number; zoom: number; c: Point } | undefined; frameMs = 0; field: HTMLTextAreaElement | undefined; space = false;
   constructor(readonly host: HTMLElement, readonly over: SVGSVGElement) {}
   async start() {

@@ -6,6 +6,8 @@ One small model can serve notes, diagrams, plans and maps: build the model and t
 
 **The server holds the drawing, the page shows it.** A Durable Object keeps the shapes in its database, works out what a drag can reach, cuts shapes and makes vector tiles. Trials of each part ran in the Workers runtime on this machine, with plain JavaScript libraries only.
 
+**Decided on 1 January 2027:** our own model as a full fragment. Vector tiles are the main way from the server to the page, and MapLibre draws them, drawings included. Layers, tile addresses, centre, zoom, selection and editing go through A2UI. Excalidraw may come later as a second fragment.
+
 ## The common model
 
 ![Tools, the page, scripts and agents all call the commands; the commands change one flat table of objects, which renderers, files and tiles read](2027-01-01-vector-graphics/common-model.webp)
@@ -125,18 +127,72 @@ Our own cutter on top of these is about 120 lines and never holds more than one 
 
 ## MapLibre as the engine
 
-**Yes for large, map-like layers; not for drawings.** MapLibre GL 6.23 can now show flat planes without a map projection (marked as experimental), draws our tiles and texts, and reloads single tiles after a change.
+**MapLibre can draw everything, notes and diagrams too.** A second trial keeps the sample note and the diagram in a Durable Object, cuts them into vector tiles there, and has MapLibre GL 6.23 draw them. Order, curves, skewed cards, line breaks and ink come out as in the trial editor. This replaces the earlier plan of PixiJS for drawings.
 
-| Needed | MapLibre |
+| Difficulty | What the trial does |
 | --- | --- |
-| Filled shapes and lines from tiles | Good: whole town in 1 s, a frame in the middle 37 ms without a graphics card |
-| Texts at shapes, turned, in several lines | Good, with our own line breaks, growing with the zoom; letters drawn from the browser’s fonts |
-| One object above another, each with fill, line and text | Only with layers of their own for each object: 300 objects took 5 seconds to set up. In one layer, the text of a lower card shows through the upper one |
-| Skewed text, curves, gradients | Not possible: curves become many short lines |
-| Handles, guides, ink | Ours, above it |
-| Size | 415 kB compressed, against 411 kB for the whole trial editor |
+| MapLibre draws all areas of a layer, then all lines, then all texts, so a lower card’s text would show through the upper one | Objects are dealt into slots, each with its own layers. An object shares the slot of what it lies on where that keeps the order. The note needs 3 slots, 6,000 cards strewn over one another 8 |
+| Curves | Cut into lines on the server, finer with each zoom level |
+| Skewed and very large text | Sent as outlines of its letters, from the font file, read by opentype.js |
+| Ordinary text | One label for each word, at the place pretext gives it. MapLibre knows no kerning, so the server sends the spacing that makes each word as wide as in the browser |
+| Ink, and lines on skewed shapes | Sent as filled outlines |
+| Lines and texts that grow with the zoom | One expression in the layer, with the size taken from each shape |
+| A word whose middle is outside the window would be missing | The map is 128 pixels larger than its window on each side |
+| What is being dragged | Drawn in the page by the same code that cuts the tiles; its copy in the tiles is hidden until the new tiles are there |
 
-So MapLibre draws the ground (plans, maps, large still layers), and our PixiJS canvas draws the objects being worked on and all ordinary drawings. Both can read the same tiles.
+| Measured, in a browser without a graphics card |  |
+| --- | --- |
+| From the press to the server’s answer, on one machine | 19 ms |
+| One step of a drag in the page | 1.1 ms |
+| From the drop to the new tiles on the screen | 0.24 s |
+| 6,000 overlapping objects: a tile, first time and kept | 17 to 164 ms, 4 to 8 ms |
+| The same: grab, drop | 14 ms, 64 ms |
+| The same: a frame while panning | 95 ms; 53 ms without smoothed edges |
+| Code in the object, compressed | 372 kB |
+| Code in the page, compressed | 723 kB, of it MapLibre 415 kB |
+
+Flat planes are still marked experimental in MapLibre, so its version has to be pinned. A frame on a real graphics card has to be measured before the first release.
+
+![A card of the diagram being dragged: arrows follow it, a dashed line shows what it lines up with](2027-01-01-vector-graphics/dragging.png)
+
+## The drawing as A2UI surfaces
+
+**Tiles and A2UI fit together:** the surface says what there is and where it is, and only the shapes themselves travel as tiles. The trial uses our own view hub and its page components unchanged, with one new component, `VectorMap`.
+
+| Surface | Holds | Seen by |
+| --- | --- | --- |
+| The drawing | Tile addresses, MapLibre’s layers, the box of the drawing, and after each change its number and the tiles that are no longer right. 15,000 letters for the diagram | Everybody |
+| One person’s hand | Centre and zoom, selection and its frame, what is being dragged and where it can go; buttons such as Duplicate, To front, colours, Undo | That person, and their agent if they let it |
+
+Tried and working:
+
+- **Two people:** the second sees a dropped card at its new place, and keeps their own selection.
+- **Centre and zoom:** moving the map writes the field; a value written into the field moves the map.
+- **Addresses:** a new tile address in the surface, and the page asks there, without being loaded again.
+- **Buttons:** colour, order and undo are plain A2UI buttons, so the page’s own tool system can draw them.
+- **An agent:** reads the same surface as text, makes and moves a shape with the same commands, and the page shows it.
+
+Still to be settled when it is built:
+
+- Our short way to declare a view has no continuous fields, which a centre and zoom are. It works as an ordinary field, but sends more than it needs. That is a small addition to webrun-views.
+- A value above 256 KiB doesn’t belong into a surface. Objects lifted for a drag have to come by address when they are larger, as tiles do.
+- Tile addresses must go through the fragment’s server part, which checks who may see the drawing.
+- Undo belongs to each person; in the trial it is shared.
+
+## Excalidraw as a second fragment
+
+**Possible, and best after its next release.** Tried with two Excalidraw 0.18.1 editors side by side in one page:
+
+| Question | Answer |
+| --- | --- |
+| Our tools, menus and dialogs over it | Our own buttons choose its tools. The released version can’t hide all of its own tools; its current source has a switch, `ui={false}`, still marked as work in progress |
+| Saved as files | Yes, `.excalidraw` is JSON with one entry for each element |
+| Undo and redo | It keeps its own, and undo takes back only one’s own changes, also while others draw. Our buttons can only clear that history, so they would have to send the keys |
+| Editing by several people | It needs no CRDT library. Each element has a version number and a random number; the higher version wins, and the lower random number where they are equal. Deleted elements stay as marks. All of it is one free function, `reconcileElements`, which worked between the two editors |
+| How excalidraw.com does it | Changes go to all others over a WebSocket, encrypted, the whole drawing again every 20 seconds, and a copy is stored |
+| With Yjs | `y-excalidraw` exists (MIT), last released in December 2024. Not needed: a Durable Object that applies the same rule and stores the elements is simpler |
+
+Two people who change one element at the same moment lose one of the two changes, as in our own model. Text inside an element doesn’t merge either.
 
 ## Only what runs in a Durable Object
 
@@ -150,7 +206,7 @@ I ran every library of the server half once inside an object: earcut, clipper2-t
 
 | Library | License | For | Verdict |
 | --- | --- | --- | --- |
-| [PixiJS](https://github.com/pixijs/pixijs) 8.24 | MIT | Drawing on the canvas | Take; its own fill of self-crossing ink is wrong, so we make the triangles |
+| [PixiJS](https://github.com/pixijs/pixijs) 8.24 | MIT | Drawing on the canvas in the trial editor | Not needed any more, MapLibre draws |
 | [Dragology](https://github.com/declarative-dragging/dragology) 0.2 | MIT | Dragging | Take its algorithms, in our own small file that also runs on the server |
 | [perfect-freehand](https://github.com/steveruizok/perfect-freehand) 1.2 | MIT | Ink | Take |
 | [perfect-arrows](https://github.com/steveruizok/perfect-arrows) 0.3 | MIT | Arrows | Take; no release since 2022, small enough to keep ourselves |
@@ -159,8 +215,8 @@ I ran every library of the server half once inside an object: earcut, clipper2-t
 | [geojson-vt](https://github.com/maplibre/geojson-vt) 7.1 | ISC | Cutting tiles in the page | Take |
 | [rbush](https://github.com/mourner/rbush) 4, fractional-indexing 4 | MIT, CC0 | Finding, order | Take |
 | [three.js](https://github.com/mrdoob/three.js) 0.188 | MIT | 3D view | Take, loaded when used |
-| MapLibre GL 6, deck.gl 10, Terra Draw 1.42 | BSD-3, MIT, MIT | Real maps | MapLibre for large still layers, see above; the others later, for a map fragment |
-| Excalidraw 0.18, Quickdraw 0.3 | MIT | Whole editors | Not needed; Excalidraw files can be imported |
+| MapLibre GL 6, deck.gl 10, Terra Draw 1.42 | BSD-3, MIT, MIT | Real maps | Take MapLibre for all drawing, see above; the others later, for a map fragment |
+| Excalidraw 0.18, Quickdraw 0.3 | MIT | Whole editors | Excalidraw later as a second fragment; Quickdraw not needed |
 
 **Leave out:**
 
@@ -244,20 +300,21 @@ A fragment `org.statewalker.drawing` with files `*.drawing`. It declares its too
 | SVG files | Today’s SVG editor changes the file’s own text. It stays the way SVG is saved, and gets this editor’s canvas and tools |
 | Presentations | A slide is a page with the same objects; PPTX import and export is separate work |
 | Plans and CAD | Kinds such as wall, door and dimension. Constraints between them need a solver; the free one found is LGPL |
-| Maps | MapLibre below, this editor above, for the shapes taken out of the tiles |
+| Maps | The same component with a map’s tiles below the drawing’s |
 | 3D | three.js raises the same outlines. Editing solids is out of scope |
 
 Two people can work in one drawing, because the file merges by line. Files over 960 KiB don’t fit the draft that editors share, so large drawings need the fragment’s own server part, as tiles do. Ink takes 17 bytes a point as plain numbers and 8 as packed differences, so it is packed.
 
 ## Steps
 
-1. **Drawing fragment:** model, commands, file format, PixiJS canvas, shapes, paths, text, arrows, groups, layers, SVG export. Its server part holds the drawing and answers what a drag can reach.
-2. **Ink and notes:** pen, highlighter, eraser, drawings inside Markdown notes.
-3. **SVG on the same canvas:** the SVG editor keeps its file handling and takes over these tools.
-4. **Large drawings:** shapes in the object’s database, found, cut and changed there; tiles cut and kept there; MapLibre below our canvas; editing by taking shapes out.
-5. **Kinds from other fragments:** the floor plan with its 3D view as the first example.
+1. **Drawing on the server:** model, kinds, commands, file format and undo in the fragment’s server part, tiles cut there, letter widths recorded for each font.
+2. **Map in the page:** the `VectorMap` component and the two surfaces, with centre, zoom, selection, moving, sizing, turning and the tools the page draws.
+3. **Making shapes:** rectangles, ellipses, paths and their points, text, arrows, groups, layers, SVG export.
+4. **Ink and notes:** pen, highlighter, eraser, drawings inside Markdown notes.
+5. **Large drawings:** shapes in the object’s database, found, cut and changed there, a million of them.
+6. **SVG files and kinds from other fragments:** the SVG editor takes over the canvas; the floor plan with its 3D view is the first foreign kind.
 
-Maps, slides and CAD constraints come after these, each with its own plan.
+Maps, slides, CAD constraints and the Excalidraw fragment come after these, each with its own plan. The spec is [#1323](https://github.com/statewalker/statewalker-root/issues/1323), its tickets #1324 to #1329.
 
 ## Limits of the trial
 
@@ -266,7 +323,7 @@ Maps, slides and CAD constraints come after these, each with its own plan.
 - No images, gradients, frames, guides by hand or work of two people at once on the canvas.
 
 * The server parts ran in the Workers runtime on one machine, not in Cloudflare’s cloud: no real network between page and object.
-* The server trials and the editor aren’t joined yet, and cutting shapes on the server can’t be undone in its trial.
+* The trial with MapLibre selects, moves, sizes, turns and styles; drawing new shapes, ink and typing are only in the trial editor. Cutting shapes on the server can’t be undone yet.
 
 ## Sources
 
