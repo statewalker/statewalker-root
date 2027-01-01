@@ -29,7 +29,9 @@ puts 31 of the 34 into the place they were given by hand.
 2. **Menus select the same way.** A group of a menu may take tags; an item that names no group
    stands in the first group that takes its command's. So a command says once what it is about, for
    menus, places, agents and tokens.
-3. **A perspective is the places of one use case.** The workspace's application brings one. Each
+3. **A perspective is a preset: an organization of views by places, for one use case** (the human,
+   2027-01-01). It is data alone and holds no view. What a person rearranges is kept over it, and a
+   reset brings it back. The workspace's application brings one. Each
    installed application that names places brings another. "Everything" has a place for each of the six
    broad tags, when no other perspective does.
 4. **Who decides where a view stands:** the person, else the perspective by name, else the
