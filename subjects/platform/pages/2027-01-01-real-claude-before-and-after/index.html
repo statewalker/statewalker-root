@@ -29,7 +29,7 @@ figure{margin:16px 0 0}img{display:block;width:100%;height:auto;border:1px solid
 <h2 id="agent">Agent’s use case</h2>
 <article><h3>Keep the offer as a version, then change it</h3><p class="meta"><span class="v good">Done</span></p><p>This was the only one of ten use cases that failed in the first run, because its text asked for what the offer already said. With the text corrected, Claude saved the version “First offer”, changed 20 cm to 24 cm in the Word document, and added this by itself:</p><div class="ans"><p>I changed only the thickness. The price table still shows 3 200 € and 4 days for insulation, and a total of 12 600 €. Those figures were offered for 20 cm, so ask the roofer to confirm the price for 24 cm.</p></div></article>
 <h2 id="next">What is still wrong</h2>
-<p><b>A file of numbers without a unit.</b> The check drops “euros” in some sentences and keeps it in others when the file itself names no currency. Naming it in the file’s column names, such as “kitchen (euros)”, should avoid it; I haven’t tried that.</p>
+<p><b>A file of numbers without a unit.</b> When the file itself names no currency, the check leaves out some sentences that say “euros” and keeps others. Naming it in the file’s column names, such as “kitchen (euros)”, should avoid it; I haven’t tried that.</p>
 <p><b>A table wider than its panel</b> is cut until you scroll.</p>
 <p>The wikis were not made again with the second fix. They use the same check, so they may gain too. The fact that went missing there, the attic’s date of 27 April, is in the third run’s summary, timeline and answers.</p>
 <p>Not run again: the nine questions in the chat and the search measure, which were good in the first run.</p>
