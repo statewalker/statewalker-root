@@ -71,7 +71,7 @@ export function byHandle(e: Editor, what: string, a: Press): Drag | void {
     reach(d, { shift, alt }) {
       if (alt && !(sx && sy)) return d.vary(now, ["skew"], { skew: [-1.4, 1.4] });
       const least = 1 / e.view.zoom, to: [number, number] = [least, Infinity];
-      if (shift && sx && sy) return d.varyFunc([1], ([k]) => ({ w: b.w * k, h: b.h * k, skew: 0 }), [[least / Math.min(b.w, b.h), Infinity]]);
+      if (shift && sx && sy) return d.varyFunc([1], ([k]) => ({ w: b.w * k, h: b.h * k, skew: 0 }), [[least / Math.min(b.w || Infinity, b.h || Infinity), Infinity]]);
       return d.vary(now, [...(sx ? ["w" as const] : []), ...(sy ? ["h" as const] : [])], { w: to, h: to });
     },
     show(s) {

@@ -43,6 +43,8 @@ for (const [k, kind] of [["r", "rect"], ["e", "ellipse"], ["a", "arrow"]]) { awa
 await p.keyboard.press("b"); await click(40, 500); await click(100, 480); await click(140, 560); await p.keyboard.press("Enter"); await p.waitForTimeout(80); ok("path", (await sel()).join() === "path"); await p.keyboard.press("Delete");
 await p.keyboard.press("t"); await click(40, 500); await p.keyboard.type("Hello there"); await p.keyboard.press("Escape"); await p.waitForTimeout(80); ok("text", await st(() => [...drawing.editor.scene.under(null)].some(n => n.props.text === "Hello there")));
 await p.screenshot({ path: "/tmp/t-diagram.png" });
+// a level line has no height: its corner changes the length alone
+await st(() => { const e = drawing.editor; e.now("create", { node: { id: "flat", kind: "path", parent: "main", m: [1, 0, 0, 1, 0, -150], style: { stroke: "#111", width: 2 }, props: { subs: [{ closed: false, points: [{ x: 0, y: 0 }, { x: 120, y: 0 }] }] } } }); e.select(["flat"]); }); await p.waitForTimeout(80); q = await hd("se"); await p.keyboard.down("Shift"); await p.mouse.move(...q); await p.mouse.down(); await p.mouse.move(q[0] + 50, q[1], { steps: 5 }); await p.mouse.up(); await p.keyboard.up("Shift"); await p.waitForTimeout(80); const fm = (await node("flat")).m; ok("a level line made longer", fm[0] > 1.2, fm.map((v) => +v.toFixed(2)).join());
 ok("round trip of the file", await st(() => { const s = drawing.editor.scene, t = s.toText(); return drawing.Scene.fromText(t).toText() === t; }));
 }
 if (!part || part === "2") {

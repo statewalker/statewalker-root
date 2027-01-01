@@ -1,6 +1,8 @@
 # The server half, as trials
 
-Run from the folder above, after `npm install`. Everything the two Durable Objects import is plain
+Run from the folder above, after `npm install`. The two that open a browser (`view` and
+`record-widths.cjs`) also need Playwright with Chromium, installed globally; the second serves the
+editor, so run `node build.mjs` before it. Everything the two Durable Objects import is plain
 JavaScript: no native code and no WebAssembly.
 
 | Run | What it shows |
@@ -11,4 +13,4 @@ JavaScript: no native code and no WebAssembly.
 | `node --expose-gc server/geojson-vt.mjs mapbox` or `maplibre` | geojson-vt on the same shapes (after `tiles.mjs`) |
 | `node server/libs.mjs` | Each library of the server half, run once inside an object |
 | `npx esbuild server/dragology.ts --bundle --platform=node --format=cjs --outfile=server/out/d.cjs && node server/out/d.cjs` | The reachable states against Dragology's own answers |
-| `node server/record-widths.cjs` | Records the letter widths and pairs that `widths.ts` uses |
+| `node server/record-widths.cjs` | Records the letter widths and pairs of Geist again, into `geist-400.json`, which `widths.ts` reads |
