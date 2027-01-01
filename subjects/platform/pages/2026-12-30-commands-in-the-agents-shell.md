@@ -2,9 +2,9 @@
 
 > Dec 30, 2026. Kept copy of [the live page](https://claude.ai/artifact/6snMBd98aeaAvZMrehBgGB), taken 2027-01-01.
 
-It was worth finishing, and it is now part of the platform. On ten test tasks, an agent with our commands in its shell sent 21 requests and 90,000 input tokens, against 29 requests and 230,000 without them. The gain is in work over many documents. A question about one text file gains nothing and costs about 200 tokens more per request.
+It was worth finishing, it is now part of the platform, and a real model uses it. On ten test tasks, Claude Sonnet with our commands in its shell sent 28 requests and 183,000 input tokens, against 48 requests and 323,000 without them, in half the time (113 against 219 seconds). All answers were right both ways. The gain is in work over many documents. A question about one short file gains nothing.
 
-The model was scripted: I wrote the steps for both ways, and the chat application ran them. So the numbers show what a good plan costs, not whether a real model finds it. No model was signed in where I worked.
+I measured twice. On 30 December the steps were scripted: I wrote them for both ways, so the numbers show what a good plan costs. On 1 January a real model chose its own steps for the same ten tasks. Each task ran once each way, so single rows can differ by chance.
 
 ## What an agent can do
 
@@ -19,7 +19,29 @@ search "late fees" --limit 5 | jq -r '.results[].uri' | doc-text | grep -i penal
 - The rules stay. A command runs as the member’s agent, and a blocked one is refused. One that asks the member first is refused in the shell, and the agent is told to call it as a tool.
 - `node` runs a script file with no network, unless the operator allows an address. The member is asked before each run.
 
-## Ten tasks, measured
+## Ten tasks with Claude Sonnet
+
+It ran through the Claude CLI on a laptop, with the chat application and the same files. Input tokens are estimated as characters divided by four, without what the CLI adds to each request.
+
+| Task | Requests without | Requests with | Tokens without | Tokens with | Seconds without | Seconds with |
+| --- | --- | --- | --- | --- | --- | --- |
+| Table of 12 contracts’ end dates, written to a file | 8 | 4 | 67,665 | 57,055 | 48 | 18 |
+| Which of 12 contracts have a late fee above 2 % | 6 | 3 | 47,415 | 21,056 | 25 | 14 |
+| A clause found by search, quoted from 5 documents | 6 | 3 | 45,788 | 15,760 | 27 | 14 |
+| Total of one item in 6 workbooks | 6 | 3 | 36,497 | 15,706 | 25 | 14 |
+| Contracts of the companies that open tasks name | 5 | 3 | 33,460 | 17,771 | 21 | 12 |
+| What changed between two versions of a contract | 4 | 3 | 32,116 | 16,148 | 12 | 10 |
+| How many files mention a name, by folder | 5 | 3 | 25,170 | 13,181 | 34 | 14 |
+| Open tasks in text files (control) | 4 | 2 | 17,460 | 8,655 | 15 | 6 |
+| One fact of one Word file | 2 | 2 | 8,879 | 8,649 | 6 | 5 |
+| One short note, read (control) | 2 | 2 | 8,243 | 8,643 | 6 | 6 |
+
+- **It finds the commands by itself.** In the five tasks whose steps I read, it used `doc-text` in a loop or a pipe every time. Without it, it unpacked the Word and Excel files by hand with `unzip` in all five, in four of them with Python too, and then still called our search or reading tools.
+- **The saving is 43 % of the input tokens**, less than the 61 % of the scripted steps, and 54 % of what the model writes.
+- **The checking program marked one answer wrong**, for late fees above 2 %, without our commands. I read that answer and it is right: it names the three companies and adds that two others are at exactly 2 %.
+- **All 20 runs together** cost about $2.30 by the CLI’s own estimate.
+
+## The same ten tasks, scripted
 
 Input tokens are estimated as characters divided by four, summed over all requests of a task. The files were 13 Word contracts, 6 workbooks and 4 notes.
 
@@ -54,4 +76,4 @@ In [Code Mode](https://developers.cloudflare.com/agents/tools/codemode/how-it-wo
 
 - The statewalker-ai part is released. A second repair, [pull request 161](https://github.com/statewalker/statewalker-ai/pull/161), covers two more places that took newer CellB on Node for workerd: network requests and Python.
 - The platform’s part is merged in [pull request 869](https://github.com/statewalker/statewalker-platform/pull/869), with tests on CellB and workerd.
-- Open: the ten tasks with a real model, to see whether it writes such lines by itself. That needs a signed-in model.
+- The ten tasks were repeated with a real model on 1 January 2027, and nothing is left open here.
