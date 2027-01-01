@@ -22,10 +22,10 @@ fragment finds it.
    of its kind. One command has one name.
 2. **A rule is held by a check** on the declarations where a program can tell, with a list of known
    offenders that only gets shorter; else by a step of a use case.
-3. **An application may name places**: each has a name, an icon and the commands of its views, and
-   remembers its own arrangement. A fragment names no place, since it does not know the application.
-   A view that no place names is found under All Views. In the code they are `Application.areas`,
-   because a view's `place` already is where on the page it stands.
+3. **An application may name places** (`Application.places`): each has a name, an icon and the
+   commands of its views, and remembers its own arrangement. A fragment names no place, since it does
+   not know the application. A view that no place names is found under All Views. A view's own
+   `place` in its layout (`main`, `side`, `aside`, `below`) is another thing and keeps its name.
 4. **Without places an application is drawn as before.**
 
 ## Considered
