@@ -2,7 +2,7 @@
 
 > Jan 1, 2027. Kept copy of [the live page](https://claude.ai/artifact/Sq7pWBnSejjyPhHqEt5Wpj), taken 2027-01-01.
 
-A small file, `<name>.extraction.json`, names the files by masks and describes the fields to find in them. The owner’s model fills typed Parquet tables from those files, with the exact words behind each value. SQL queries, query pages, notebooks and scripts then read these tables as they read any data file today. Only a file whose text changed, or a field whose description changed, is asked again.
+A small file, `<name>.extraction.json`, names the files by masks and describes the fields to find in them. The owner’s model fills typed Parquet tables from those files, with the exact words behind each value. SQL queries, query pages, notebooks and scripts then read these tables as they read any data file today. Only a file whose text changed, or a field whose description changed, is asked again. By default a small, cheap model reads every file, and a larger one is asked where a check fails. For rare things in many files, the definition can carry searches that choose the files first.
 
 Most of the machinery exists in the platform: text of PDF, Word, Excel and scanned files, file masks, typed answers from a model, resumable jobs, token limits, checked quotes, DuckDB. The work is one new fragment, `org.statewalker.extractions`.
 
@@ -93,13 +93,140 @@ Parquet is written by [hyparquet-writer](https://github.com/hyparam/hyparquet-wr
 
 **The answers themselves** are kept in the fragment’s own storage (its Durable Object), one record per file and table. The Parquet files are made from them, and can be made again in another format without asking the model.
 
+## Read every file, or search first
+
+**Proposed: every file is read, by a small model, unless the definition carries searches.** Searching first sends less text, but it loses rows, and nobody sees which. It pays when a table is about one or a few rare things in many long files, or when only a large model answers well enough.
+
+### What was measured
+
+I took 510 real contracts where lawyers marked each clause ([CUAD](https://huggingface.co/datasets/theatticusproject/cuad), CC BY 4.0, 27 million characters), and 14 fields, from “governing law” (in 437 contracts) to “source code escrow” (in 13). “Found” is the share of the contracts with the clause that the search would open. “Opened” is the share of all contracts that the model then has to read. Both are averages over the fields.
+
+| How the files are chosen | Found | Opened |
+| --- | --- | --- |
+| Read all | 100% | 100% |
+| Ranked by full text, with the field’s name and description as the query | 90% | 58% |
+| The same by meaning (vectors) | 90% | 67% |
+| The same by both | 90% | 59% |
+| Words and patterns guessed by a large model before it reads anything | 78% | 32% |
+| Words guessed by a small local model (Qwen3.5, 4B) | 50% | 26% |
+| A tenth of the files read first, and a simple classifier taught with what they gave | 90% | 54%, that tenth included |
+
+- **The files opened are the longer ones.** The 32% that the large model’s guesses open hold 46% of all the text.
+- **Rare and plainly named things are found well.** For source code escrow, 15% of the files hold 90% of the cases. For “most favoured customer” it takes 75%.
+- **A table of several fields loses the gain.** At least one of the 14 guessed patterns matched in 95% of the contracts.
+- **Guesses get better after reading.** I read what my patterns had missed in a sample of 51 contracts, and corrected them once for seven hard fields. On the other 459, found rose from 65% to 86%, and opened from 19% to 39%.
+- **Some misses can’t be guessed.** A clause that ends a contract without cause may only say “by giving thirty days written notice”.
+
+The large model that guessed is the one writing this plan, Claude Opus 5.6. The contracts are public, so it may have seen some of them in training.
+
+### All the strategies
+
+| Strategy | Gain | Price | Verdict |
+| --- | --- | --- | --- |
+| **1. Read every file**, all fields in one request | Nothing is missed for want of reading | All the text is sent | The default |
+| **2. Several short files in one request** | The instructions are sent once | Rows can be given to the wrong file | Later, for notes and mails |
+| **3. Search inside each file**, send only the pieces found | For 14 fields, the 3 best pieces of each are 48% of the text. For one field, far less | The 3 best pieces hold the clause in 83% of the cases | An option for long files |
+| **4. Search across files** with the field’s description | Few files opened for rare things | See above: 59% opened for 90% found | Only to order the files, likeliest first |
+| **5. Guessed searches, kept in the definition** | 32% opened, few requests to plan | 78% found, 86% on hard fields after a correction | The second mode, see below |
+| **6. An agent that searches and reads as it goes** | Follows leads, and finds links between files | Each run differs, so results can’t be kept per file. On tables from the web, agents got [0 to 5% of tables fully right, missing rows being the main cause](https://arxiv.org/html/2508.07999v2) | To write the definition, not to fill the table |
+| **7. Kind first**: the first page tells what a file is, the other fields are asked only of the right kind | One short request for files of no interest | A wrong kind loses the file | In the definition, as `only` |
+| **8. Small model first, large one for doubtful answers** | At a target of 90% of the large model’s accuracy, [one study saves 86%](https://arxiv.org/html/2601.05536) against the large model alone | Two models to set up | Yes, where the checks of step 4 below fail |
+| **9. The model writes a program**, which then reads the files | No model per file. [110 times fewer files for the model to read](https://arxiv.org/html/2304.09433v3) in one study | Good only for files of one form. Over 40% of the written programs scored under 25 of 100 | Our scripts do it already, for exports, logs and headers |
+| **10. Extraction models without instructions** (GLiNER and others) | Hosted ones are [4 to 30 times cheaper](https://towardsdatascience.com/extraction-models-vs-cheap-llms-what-you-get-for-the-lower-price) | They copy words, and rarely convert or conclude. Many fill fields that should be empty | No |
+| **11. Only when asked**: a field is filled when a query needs it, for the rows that query keeps | Nothing spent on data nobody reads | The first query waits for minutes | Later |
+
+A [comparison of seven systems](https://arxiv.org/pdf/2510.27119) agrees: those that read whole documents are the most accurate on complex ones, and on long documents the one that searches first uses a half to a quarter of the text.
+
+### How the second mode works
+
+```json
+"find": {
+  "fields": ["escrow_agent", "release_conditions"],
+  "patterns": ["escrow", "deposit of source code"],
+  "like": ["the supplier leaves its source code with a third party"],
+  "sample": 60
+}
+```
+
+1. **The assistant makes the guesses once.** It tries searches with its tools (full text, meaning, pattern), reads some files, corrects the searches, and writes them in the definition, where a person can read and change them.
+2. **Code applies them to every file,** with no model. A file that matches is read as in the first mode. Another gets the state `not opened` in `_files`, so “no row” and “not looked at” stay apart.
+3. **A sample of the unopened files is read too,** to tell how much is missed. When 60 chosen at random give no row, fewer than 5% of the unopened files have one, with 95% confidence. When some do, the assistant corrects the searches with what it found.
+4. **Updates stay incremental.** The searches are fixed, so a changed file is tested alone. New searches test every file again, and send only those that newly match.
+
+The search commands of today answer at most 100 results, or 200 lines for a pattern, which is right for an agent and too few to list every match. This mode therefore tests the patterns on the kept text of each file, and uses the index only for `like`.
+
+## Which model
+
+**Proposed: a small model reads everything, and a large one is asked only where a check fails or a “yes” needs confirming.** At today’s prices, a small model that reads all the files costs far less than a large one that reads a third of them.
+
+### Price and time
+
+For 1,000 contracts like those of the test, one request each. A contract has 52,600 characters on average, taken as **12,000 tokens in**, and its answer as **400 tokens out**. These are the makers’ list prices of 1 January 2027, with **no batch discount, no cache discount and no reasoning tokens in any figure**. Nothing was billed.
+
+| Model | Price per million tokens, in and out | Read every file | Found pieces only (48% of the text) | Search first (32% of the files, 46% of the text) | One file |
+| --- | --- | --- | --- | --- | --- |
+| [Claude Haiku 5.5](https://platform.claude.com/docs/en/about-claude/pricing) | $0.10, $0.50 | **$1.40** | $0.78 | $0.61 | about 4 s |
+| [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna.md) | $0.10, $0.50 | $1.40 | $0.78 | $0.61 |  |
+| [Mistral 5 Nano](https://docs.mistral.ai/inference/pricing) | $0.105, $0.30 | $1.38 | $0.72 | $0.61 |  |
+| [Gemini 3.5 Flash-Lite](https://aistudio.google.com/docs/pricing) | $0.30, $2.50 | $4.60 | $2.73 | $1.96 |  |
+| Claude Sonnet 5.6 | $2, $10 | $28 | $15.52 | $12.20 | about 6 s |
+| Claude Opus 5.6 | $4, $20 | $56 | $31.04 | **$24.40** | about 8 s |
+
+The two figures in bold, worked out:
+
+|  | Haiku 5.5, every file | Opus 5.6, search first |
+| --- | --- | --- |
+| Text read | 12 million tokens × $0.10 = $1.20 | 5.46 million tokens × $4 = $21.84 |
+| Answers | 0.4 million tokens × $0.50 = $0.20 | 0.128 million tokens × $20 = $2.56 |
+| **Total, list price** | **$1.40** | **$24.40** |
+| Both in batches, half price | $0.70 | $12.20 |
+| If each request also reasons for 1,000 tokens | $1.90 | $30.80 |
+
+The gap is that wide because Opus costs 40 times more per token, in and out, while searching first saves only about half of the text. The prices are on [Anthropic’s price page](https://platform.claude.com/docs/en/about-claude/pricing), and Haiku’s again in [its announcement](https://www.anthropic.com/claude-haiku-5-5). The files that a search opens are longer than the average, which is why 32% of the files hold 46% of the text.
+
+- **Reasoning comes on top.** It is billed as output. Haiku reasons unless told not to, and on Sonnet and Opus it can’t be turned off, so the real prices are higher.
+- **Discounts, not in the table.** Batches cost half at Anthropic, OpenAI and Google, for answers that can wait. A cache helps little here: only the instructions repeat from file to file.
+- **Time** is the median wait and speed [that OpenRouter shows](https://openrouter.ai/compare/anthropic/claude-haiku-5.5/anthropic/claude-sonnet-5.6) for the three Claude models, for an answer of 400 tokens. With eight requests at once, 1,000 files take about 8 minutes with Haiku and 17 with Opus.
+- **Haiku costs five times more** for a request over 100,000 tokens, one more reason to read long files in parts.
+
+### Precision, as published
+
+| Test | Small | Large |
+| --- | --- | --- |
+| [Short texts of about 550 tokens](https://towardsdatascience.com/extraction-models-vs-cheap-llms-what-you-get-for-the-lower-price): facts found that the text states | Mistral 5 Nano 99%, Haiku 5.5 97%, GPT-6 Luna 97% | not tested |
+| The same facts in 50,000 tokens of text | Haiku 5.5 82% | not tested |
+| [Hard PDFs of 26 pages](https://arxiv.org/pdf/2611.33791), with rules to interpret: score of the values (F1) | Haiku 5.5 60, GPT-6 Luna 53 | Opus 5.5 93, Sonnet 5.5 87 |
+| [5,000 texts, 21 models](https://arxiv.org/html/2604.25359v1): values right | Qwen3.5-35B 83%, GPT-5 Mini 78% | GPT-5.4 83%, Claude Sonnet 4.6 81% |
+
+Small models equal large ones on short texts and plain fields. They fall far behind on long documents with rules to apply. Two choices follow: long files are read in parts of about 10,000 tokens, which the first study found as good as smaller parts and cheaper, and each definition is tried on some 20 files with both models before it runs on all.
+
+### Small local models, measured
+
+Three sizes of Qwen3.5 filled 8 fields (governing law, date, six yes/no questions) on a machine with 4 processor cores and no graphics card. “Right” counts a field left empty, or answered no, when the contract does not say it. An empty answer everywhere would therefore already score 67% on the short contracts and 39% on the long ones.
+
+|  | 0.8B | 2B | 4B |
+| --- | --- | --- | --- |
+| 20 short contracts, read whole: right | 77% | 85% | 89% |
+| Time for one | 15 s | 34 s | 63 s |
+| 12 long contracts, read whole: right | 60% | 81% | not run |
+| The same, only the 2 best pieces for each field | 61% | 73% | not run |
+| Time for one, whole, then pieces | 37 s, 22 s | 85 s, 53 s |  |
+
+- **Reading whole beats pieces** for the 2B model, by 8 points. The pieces were about half of the text and saved 38% of the time.
+- **The 4B model misses little and claims too much.** On the short contracts it found every “yes”, but only 59% of its “yes” answers were right.
+- **A quote in the text does not prove the answer.** Of the 4B model’s values whose quote was really there, 75% were right. So the large model should also confirm what the small one found in yes/no fields, and it needs only the quote and the text around it for that.
+- **A local model costs nothing per token, and time.** At 63 seconds a file, 1,000 short contracts take about 17 hours on such a machine.
+
+The sets are small (160 and 95 answers), so differences of a few points mean nothing. Claude was not measured here.
+
 ## How it runs
 
 1. **List the files** that the masks choose. Take their text from the existing chain, which reads PDF, Word, Excel, web pages and scans.
-2. **Look up** what is kept under three fingerprints: the file’s text, the field’s definition, and `about`. Ask only for what is missing.
+2. **Look up** what is kept under three fingerprints: the file’s text, the field’s definition, and `about`. Ask only for what is missing. If the definition has searches, files that match none are left out here.
 3. **Ask the model** once per file, for all missing fields, with a schema. A long file is read in parts. Rows are joined, and of a single value the first one with a checked quote is taken. Parts that disagree are asked once more, with their quotes side by side.
-4. **Check by code**: types, options, limits, and that the quoted words are in the file. A wrong answer is asked again once with the error, then left empty with the reason in `_files`.
-5. **Write** the tables, and announce the change, so open queries and pages reload.
+4. **Check by code**: types, options, limits, and that the quoted words are in the file. A wrong answer is asked again once with the error. If nothing helps, it is left empty with the reason in `_files`.
+5. **Ask the larger model**, if the definition names one, about what failed twice and to confirm each “yes” of a yes/no field. It gets the quote and the text around it, not the file.
+6. **Write** the tables, and announce the change, so open queries and pages reload.
 
 | What changed | What is asked again |
 | --- | --- |
@@ -114,7 +241,7 @@ Parquet is written by [hyparquet-writer](https://github.com/hyparam/hyparquet-wr
 
 **Updates are automatic once two say yes**, as for scripts that use the model. The definition says `"update": "auto"`, and an administrator allows it with a monthly token limit. Otherwise anyone who can edit a file could spend the owner’s tokens. Files rest for two minutes first, so a document being written is not read at every save. Before the first run, and before a field is reworded, the view tells how many files and tokens it would take.
 
-**A plain request reads the files, not an agent.** One request with a schema costs less, can be kept under a fingerprint, and gives a hostile document no tools to misuse. The assistant helps around it: it writes the definition from a sentence and a few sample files, runs it, and answers questions from the tables.
+**Plain requests fill the table, an agent prepares them.** One request with a schema costs less than an agent’s loop, can be kept under a fingerprint, and gives a hostile document no tools to misuse. The assistant helps around it: it writes the definition from a sentence and a few sample files, finds and corrects its searches, runs it, and answers questions from the tables.
 
 **A job does the work, in the way summaries do it**, not a project’s builder. A build runs at every save, inside one project, and others wait for its end. This work takes minutes, costs tokens and may cross projects. Its problems are shown in the Problems view with those of the builds.
 
@@ -154,19 +281,22 @@ DeepWiki’s open copy ([deepwiki-open](https://github.com/AsyncFuncAI/deepwiki-
 
 ## Steps
 
-Each step is a ticket. Steps 4 to 6 can go side by side.
+Each step is a ticket. Steps 4 to 7 can go side by side.
 
-1. **The function.** Definition format, field types, schema, checks of types and quotes, long files. Measured with real Claude on about 20 documents with known answers.
-2. **The fragment.** `run`, `try` and `status`, the job, kept answers, Parquet tables, evidence and database file. Queries, pages and notebooks work from here on.
+1. **The function.** Definition format, field types, schema, checks of types and quotes, long files. Haiku, Sonnet and Opus measured on 32 of the contracts with known answers. This settles which model reads and which one helps.
+2. **The fragment.** `run`, `try` and `status`, the job, every file read by the small model and doubtful answers by the large one, kept answers, Parquet tables, evidence and database file. Queries, pages and notebooks work from here on.
 3. **Automatic updates.** Changes followed, permission and monthly limit, estimates, problems shown.
 4. **The grid.** Columns added by prompt, a value’s words shown in the document, export, `suggest`.
-5. **Agents and scripts.** Commands exposed, a skill, `ai.extract`.
-6. **Other targets.** JSON lines, CSV, and the SQL data sources.
-7. **Later, if wanted.** Values corrected by hand and kept over updates, one row from several files, the same supplier under two names joined.
+5. **Search first.** `find` in a definition, the sample of unopened files, `only` by kind of file, and the assistant’s skill to write and correct searches.
+6. **Agents and scripts.** Commands exposed, a skill, `ai.extract`.
+7. **Other targets.** JSON lines, CSV, and the SQL data sources.
+8. **Later, if wanted.** Values corrected by hand and kept over updates, one row from several files, the same supplier under two names joined.
 
 ## Risks and what was not tried
 
-- **No model was asked.** Accuracy and cost are unknown until step 1 is measured. That needs the Claude CLI on Mikhail’s computer, as the other trials do.
+- **Only small local models were asked.** What Haiku, Sonnet and Opus get right on these contracts, and what they really cost, is unknown until step 1. The trial is ready (`extract.py`, 44 requests a model) and needs the Claude CLI on Mikhail’s computer, as the other trials do.
+- **The searches were measured on one kind of document.** Contracts are long and say one thing in many ways. Notes, invoices or code may be easier to search. The lawyers’ marks are also debatable in places.
+- **The agent that searches and reads as it goes was not tried.** Its verdict rests on published work and on the design.
 - **The Parquet files were read by DuckDB 2.0.1 for Node**, not by the WebAssembly build inside the platform. Step 2 tests that one.
 - **A right quote can carry a wrong value.** Code checks that the digits of a number are in its quote. It cannot tell the due date from the date of issue, which is what the description and the grid are for.
 - **Results can reveal files.** A file that some readers of the results folder may not open is left out, with a warning, as builds already do.
@@ -175,4 +305,6 @@ Each step is a ticket. Steps 4 to 6 can go side by side.
 
 ## Sources
 
-Read on 1 January 2027: parts of the source code of MikeOSS, CocoIndex, DocETL, LangExtract, Knowledge Table and deepwiki-open, and the pages of the other products linked above. In the platform: `org.statewalker.summaries`, `sql-tables`, `scripts`, `collections`, `build` and `system.agents`, at main 8e3a93b6. Related plan: [Data files as SQL tables](2026-12-31-data-files-as-sql-tables-plan.md).
+Read on 1 January 2027: parts of the source code of MikeOSS, CocoIndex, DocETL, LangExtract, Knowledge Table and deepwiki-open, and the pages of the other products linked above. In the platform: `org.statewalker.summaries`, `sql-tables`, `scripts`, `collections`, `build` and `system.agents`, at main 8e3a93b6. Related plan: [Data files as SQL tables](https://claude.ai/artifact/HEGiZoVLyyhXESqyEazNk6).
+
+For the strategies and the models: the studies and price pages linked beside each number, read on the same day. The articles are mostly preprints, and I read their figures without repeating them.
