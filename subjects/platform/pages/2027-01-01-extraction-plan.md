@@ -281,6 +281,8 @@ DeepWiki’s open copy ([deepwiki-open](https://github.com/AsyncFuncAI/deepwiki-
 
 ## Steps
 
+Agreed on 1 January 2027, and filed as the spec [statewalker-root#1266](https://github.com/statewalker/statewalker-root/issues/1266) with the tickets #1267 to #1274, in the order below.
+
 Each step is a ticket. Steps 4 to 7 can go side by side.
 
 1. **The function.** Definition format, field types, schema, checks of types and quotes, long files. Haiku, Sonnet and Opus measured on 32 of the contracts with known answers. This settles which model reads and which one helps.
