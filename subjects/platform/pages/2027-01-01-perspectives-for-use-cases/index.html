@@ -1,0 +1,150 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Perspectives for use cases</title>
+<meta name="claude:search" content="A proposal for the StateWalker platform: how an application stays logical when people install more fragments into it. A clickable drawing installs use cases (household, research, development) and shows where their views go in four ways, compared with Eclipse perspectives, VS Code profiles and Blender workspaces.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8f0f8);--sky:light-dark(#4fb3e8,#14507a);--soft:light-dark(#eaf5fc,#12263c);--mute:light-dark(#4b5d75,#a5b6c9);--line:light-dark(#c9dbe8,#28415b);--hot:light-dark(#c2500a,#ff9a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+section,header{padding:clamp(28px,4vw,56px) max(16px,calc((100vw - 1180px)/2))}
+header{background:var(--sky)}.soft{background:var(--soft)}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);max-width:22ch}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:21px}
+p{margin:0 0 14px;max-width:68ch}header p{font-size:18px}a{color:inherit;text-underline-offset:3px}
+.small{font-size:14px;color:var(--mute);margin-top:10px}header .small{color:inherit}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.ctl>span{flex:0 0 84px;font-weight:600}
+button{font:500 15px Inter,system-ui,sans-serif;color:inherit;background:none;border:1px solid transparent;border-radius:6px;min-height:44px;padding:6px 12px;text-align:start;cursor:pointer}
+.ctl button{border-color:var(--ink)}button:focus-visible{outline:3px solid var(--hot);outline-offset:1px}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mock{background:var(--bg);color:var(--ink);border-radius:10px;overflow:hidden;box-shadow:0 14px 40px #0003;margin-top:20px}
+.top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);min-height:62px}.top strong{font-family:Outfit;margin-inline-end:8px}
+.main{display:grid;grid-template-columns:150px 270px minmax(0,1fr);min-height:410px}
+.bar{background:var(--soft);padding:10px 8px;display:flex;flex-direction:column;gap:4px}
+.vs{padding:14px;border-inline-end:1px solid var(--line)}ul.v{list-style:none;margin:0;padding:0}.v li{padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.v li.new::after{content:"new";color:var(--hot);font-weight:600;font-size:13px;margin-inline-start:8px}.v li.lost{color:var(--hot)}
+.say{padding:18px}.nums{display:flex;gap:28px;flex-wrap:wrap;margin-top:18px}.nums b{display:block;font:600 34px/1 Outfit,sans-serif}.nums span{font-size:14px;max-width:16ch;display:block}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px;align-items:start}
+.two article{border-top:3px solid var(--line);padding-top:14px}.two .pick{border-color:var(--hot)}.cost{font-weight:600}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:20px 0}.big b{display:block;font:600 clamp(30px,5vw,52px)/1 Outfit,sans-serif}
+.scroll,pre{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}th{font-weight:600}
+ol,ul{padding-inline-start:20px;max-width:70ch}li{margin-bottom:6px}
+pre{background:var(--soft);padding:16px;border-radius:6px;font:14px/1.5 ui-monospace,Menlo,monospace;margin:14px 0}
+@media(max-width:760px){.two,.big{grid-template-columns:minmax(0,1fr)}.main{grid-template-columns:118px minmax(0,1fr)}.say{grid-column:1/-1;border-top:1px solid var(--line)}.vs{border:0}.ctl>span{flex-basis:100%}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td:first-child{font-weight:600}.stack td:not(:first-child)::before{content:attr(data-l) ": ";color:var(--mute)}}
+</style></head><body>
+<header>
+<h1>A perspective is a few places, chosen for one use case</h1>
+<p>People install what their use case needs, so any application can grow as large as the kitchen sink. My advice: every view falls into a place by its kind, and each use case brings a perspective that chooses among the places. Install something and compare the ways.</p>
+<div class="ctl" role="group" aria-label="Installed"><span>Installed</span><div class="ctl" id="packs" style="margin:0"></div></div>
+<div class="ctl" role="group" aria-label="Way"><span>Way</span><div class="ctl" id="ways" style="margin:0"></div></div>
+<div class="mock"><div class="top" id="top"></div><div class="main"><div class="bar" id="bar" role="group" aria-label="Bar"></div><div class="vs" id="views"></div><div class="say" id="say" aria-live="polite"></div></div></div>
+<p class="small">A drawing, not built. Its views are the platform's own, except the garden planner, which is made up. “About this file” and “Scripts” hold several views as tabs.</p>
+</header>
+
+<section>
+<h2>After three use cases, you have the kitchen sink</h2>
+<p>I added up the fragments of three use cases. Research and Code studio are our applications as they are today. There is no household application yet, so its 23 fragments are my choice.</p>
+<div class="big"><div><b>16 views</b>household</div><div><b>18 views</b>and research</div><div><b>30 views</b>and development, of the kitchen sink's 34. Also 47 of its 55 fragments</div></div>
+<h3>What happens to an installed view today</h3>
+<ul>
+<li><b>No place takes it.</b> Only the application's author can fill places. An installed view opens in whichever place is in front. Once closed, it is found in the View menu alone.</li>
+<li><b>An installed application can't bring its places.</b> It brings its first views and settings, and nothing else about its arrangement.</li>
+<li><b>Only the kitchen sink has places.</b> In the other applications each opened view adds one more icon to the bar.</li>
+</ul>
+<h3 style="margin-top:26px">Most of the answer is already declared</h3>
+<p>Every fragment puts its view in a group of the View menu: files, notes, assistant, development, sharing or activity. These match the six places of the kitchen sink. Sorted by that group alone, <b>31 of the 34 views land where they were placed by hand</b>. The other three are Wiki, Synchronized Folders and Changes to Review, and an application can go on placing those itself.</p>
+</section>
+
+<section class="soft">
+<h2>What others learned</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Where</th><th>What they have</th><th>What I take from it</th></tr></thead><tbody>
+<tr><td>Eclipse, the idea</td><td data-l="What they have">A perspective is a named set of views, and a plug-in can <a href="https://help.eclipse.org/latest/topic/org.eclipse.platform.doc.isv/reference/extension-points/org_eclipse_ui_perspectiveExtensions.html">add its views</a> to somebody else's. The <a href="https://www.eclipse.org/articles/Article-UI-Guidelines/Contents.html">guidelines</a> say: for one or two views, extend an existing one.</td><td data-l="What I take">Our places lack exactly this: being extended.</td></tr>
+<tr><td>Eclipse, the trouble</td><td data-l="What they have">Already in 2001 its team <a href="https://www.eclipse.org/lists/platform-ui-dev/msg00110.html">listed complaints</a>: open editors didn't follow, actions disappeared, perspectives opened by themselves, and several looked alike.</td><td data-l="What I take">Files stay open, no command disappears, nothing switches by itself.</td></tr>
+<tr><td>Eclipse, and change</td><td data-l="What they have">Once a person had rearranged a perspective, views added by new plug-ins <a href="https://www.eclipse.org/articles/using-perspectives/PerspectiveArticle.html">were ignored</a>.</td><td data-l="What I take">A new view is always added and marked, and the person's own order stays.</td></tr>
+<tr><td>VS Code</td><td data-l="What they have"><a href="https://code.visualstudio.com/docs/configure/profiles">Profiles</a> for a kind of work, each with its own extensions and layout. For one side bar, <a href="https://code.visualstudio.com/api/ux-guidelines/sidebars">3 to 5 views</a> is a comfortable most.</td><td data-l="What I take">A place has about five views. Beyond that they become tabs.</td></tr>
+<tr><td>Blender</td><td data-l="What they have">Workspaces per task, added from templates. Each can <a href="https://docs.blender.org/manual/en/5.0/interface/window_system/workspaces.html">choose its add-ons</a>.</td><td data-l="What I take">A perspective chooses what is shown. What is installed stays one list.</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<h2>Four ways</h2>
+<p>A place of ours is already most of an Eclipse perspective: named, with its own views and its own arrangement. The difference is what it is named after. Places follow <b>what you do</b> (ask, build). Perspectives follow <b>who you are at the moment</b> (a cabin's owner, a developer). The sizes are my guesses, in pull requests.</p>
+<div class="two">
+<article><h3>1. Places that take new views in</h3><p>Every view goes to the place of its kind. There is one set of places for everybody.</p><p>Simple, and nothing is ever lost. But with everything installed, somebody who came for the household still meets Build, with its eight entries.</p><p class="cost">1 pull request.</p></article>
+<article><h3>2. Perspectives, as in Eclipse</h3><p>The bar shows Household, Research and Development, each with all its views. They replace today's places.</p><p>Familiar to whoever used Eclipse. But each needs the files, the search and the chats again, so the lists are long and resemble each other.</p><p class="cost">2 pull requests, and the places of today go.</p></article>
+<article class="pick"><h3>3. Perspectives made of places</h3><p>Each use case brings a perspective: which places, in which order, with which views. With one installed you see no switch at all. With several, a switch stands at the top, and “Everything” shows way 1.</p><p>Each member has their own in front: in the same workspace, Alice keeps the household while Carol develops the cabin's web page. The price is a second level to understand.</p><p class="cost">Way 1, then about 3 pull requests. Way 1 isn't wasted.</p></article>
+<article><h3>4. A workspace for each use case</h3><p>Every use case stays an application of its own. They share the folders, not the chats, todos or team.</p><p>The calmest screen, and it works today. But one subject falls apart: a question asked in Research isn't among the household's chats.</p><p class="cost">Almost no work.</p></article>
+</div>
+</section>
+
+<section class="soft">
+<h2>What I advise: way 3, starting with way 1</h2>
+<div class="two"><div><h3>Who decides where a view goes</h3><p>The first that says something wins:</p><ol>
+<li><b>The person.</b> They move a view to another place, or out of the way. No update changes that.</li>
+<li><b>The perspective.</b> Its author knows which views are used together.</li>
+<li><b>The fragment,</b> by naming a kind. It still knows no application.</li></ol>
+<p>So a new view always has a place. The notice after an install says which one, with a button to go there. A kind we don't have yet brings a place of its own, if it has three or more views.</p>
+<p>An assistant may propose any of this (“arrange this for planning a garden”). The person accepts it.</p></div>
+<div><h3>What a switch changes, and what it never does</h3><ul>
+<li><b>Changes:</b> the places in the bar, their views and arrangement, the start page, and what comes first in the View and New menus.</li>
+<li><b>Never changes:</b> the open files, the current project, the settings, anybody's rights, and what an agent can do.</li>
+<li><b>Hides, never removes:</b> All Views, Search and Ctrl+P find everything in every perspective.</li>
+<li><b>Only on your click.</b> An install offers “Open Research”. It doesn't go there by itself.</li></ul>
+<p>Leaving out menu entries would be the next wish, as a folder's menu also grows. I'd wait: disappearing actions were one of the complaints about Eclipse.</p></div></div>
+<h3 style="margin-top:28px">How little is new</h3>
+<p>An application can already be installed as a fragment that brings others. It would only learn to name places, as the kitchen sink does. An installed application with places <b>is</b> a perspective.</p>
+<pre><code>// proposed; today `application` has only `layout` and `settings`
+defineFragment({
+  id: "org.statewalker.household",
+  title: "Household",
+  application: {
+    icon: "house",
+    places: [
+      { id: "files", takes: "files" },        // every view of this kind
+      { id: "notes", takes: "notes" },
+      { id: "ask", views: [ShowSessions.id, ShowCollections.id, ShowReviews.id] },
+      { id: "share", takes: "sharing" },
+    ],
+  },
+});</code></pre>
+<h3>Steps, each of use without the next</h3>
+<ol>
+<li><b>Places take views by kind,</b> in any application, and an installed view is marked and announced.</li>
+<li><b>An installed application brings its places,</b> with the switch at the top. What you chose is kept with your profile, so it follows you to other devices. Today it stays in one browser.</li>
+<li><b>Household, Research and Development as packages</b> of fragments that exist, tried with the use cases of Alice, Dan and Carol. This shows whether two levels are understood, before more is built on them.</li>
+<li><b>A person's own perspective:</b> move views, save under a name, share with the team, or let the assistant propose one.</li></ol>
+<p class="small">Counted in the code of the platform at b41ed73, 1 January 2027. The installs themselves were not run: what happens to an installed view is read from the code and its tests.</p>
+</section>
+<script>{
+const ABOUT='About this file',
+PK={household:{n:'Household',p:{Files:['Explorer','Search',ABOUT],Notes:['Notes','Todos'],Ask:['Chats','Collections','Changes to Review'],Share:['Team','PeerShare']}},
+research:{n:'Research',p:{Ask:['Chats','Collections','Reports'],Files:['Explorer','Search',ABOUT],Activity:['Changes to Review','Jobs']}},
+development:{n:'Development',p:{Build:['Explorer','Git','Scripts','Preview','Problems','Tests','Worker','Deployments'],Files:['Explorer','Search',ABOUT],Ask:['Chats','Wiki','Sites'],Share:['PeerShare','File Sync','Synchronized Folders'],Activity:['Changes to Review','Jobs']}}},
+GARDEN=['Beds','Sowing Calendar'],ORDER=['Files','Notes','Ask','Build','Share','Activity'],
+WAYS={today:['Today','What a place does not name is in the View menu only. Each use case after the first leaves more there.'],one:['1. Places','Every view has a place by its kind. Nothing is lost, and everybody sees all of it.'],two:['2. Eclipse','One entry per use case, with all its views. Explorer, Search and Chats come back in each.'],three:['3. Both','The switch at the top chooses the use case, the bar its places. Open files stay as you switch.'],four:['4. Workspaces','Each use case is a workspace of its own. Its chats, todos and team are not in the others.']};
+let on=['household','research','development'],garden=false,way='three',who='household',at='Files';
+const $=i=>document.getElementById(i),uniq=a=>[...new Set(a)];
+const merged=()=>{const m={};for(const o of ORDER){const v=uniq(on.flatMap(k=>PK[k].p[o]||[]));if(v.length)m[o]=v}if(garden)m.Notes=[...(m.Notes||[]),...GARDEN];return m};
+const own=k=>{const p=structuredClone(PK[k].p);if(garden&&k===who)p.Notes=[...(p.Notes||[]),...GARDEN];return p};
+const model=()=>{const names=on.map(k=>PK[k].n);
+if(way==='today'){const p=structuredClone(PK[on[0]].p),had=uniq(Object.values(p).flat());const rest=uniq([...on.slice(1).flatMap(k=>Object.values(PK[k].p).flat()),...(garden?GARDEN:[])]).filter(v=>!had.includes(v));if(rest.length)p['(View menu only)']=rest;return{p}}
+if(way==='one')return{p:merged()};
+if(way==='two')return{p:Object.fromEntries(on.map(k=>[PK[k].n,uniq([...Object.values(PK[k].p).flat(),...(garden&&k===who?GARDEN:[])])]))};
+if(way==='three'){const sw=on.length>1?[...names,'Everything']:[];return{p:who==='all'&&on.length>1?merged():own(who),sw}}
+return{p:own(who),sw:on.length>1?names:[],ws:true}};
+const btn=(k,v,t,p)=>`<button data-${k}="${v}" aria-pressed="${p}">${t}</button>`;
+const draw=()=>{if(!on.includes(who)&&!(who==='all'&&way==='three'&&on.length>1))who=on[0];
+const{p,sw=[],ws}=model(),ps=Object.keys(p);if(!ps.includes(at))at=ps[0];const list=p[at],lost=at[0]==='(';
+$('packs').innerHTML=Object.entries(PK).map(([k,v])=>btn('pack',k,v.n,on.includes(k))).join('')+btn('pack','garden','Garden planner (one fragment)',garden);
+$('ways').innerHTML=Object.entries(WAYS).map(([k,v])=>btn('way',k,v[0],k===way)).join('');
+const name=ws?'Workspace':way==='three'&&sw.length?'Cabin':way==='today'||on.length===1?PK[on[0]].n:'Cabin';
+$('top').innerHTML=`<strong>${name}</strong>`+sw.map(n=>{const k=n==='Everything'?'all':on.find(x=>PK[x].n===n);return btn('who',k,n,k===who)}).join('');
+$('bar').innerHTML=ps.map(n=>btn('at',n,n==='(View menu only)'?'In no place':n,n===at)).join('');
+$('views').innerHTML='<ul class="v">'+list.map(v=>`<li class="${lost?'lost':GARDEN.includes(v)?'new':''}">${v}</li>`).join('')+'</ul>';
+const most=Math.max(...ps.filter(n=>n[0]!=='(').map(n=>p[n].length)),none=p['(View menu only)']?.length||0;
+const g=!garden?'':way==='today'?'The garden planner is in no place.':way==='two'?`The garden planner joined ${PK[who].n}, which was in front.`:way==='four'?`The garden planner is in the workspace ${PK[who].n} only.`:'The garden planner is a kind of notes, so it stands in Notes.'+(way==='three'&&who!=='all'?' It joined the perspective in front, and Everything.':'');
+$('say').innerHTML=`<h3>${WAYS[way][0]}</h3><p>${WAYS[way][1]}</p>${g?`<p>${g}</p>`:''}<div class="nums"><div><b>${ps.filter(n=>n[0]!=='(').length}</b><span>entries in the bar</span></div><div><b>${most}</b><span>views in the longest one</span></div>${none?`<div><b style="color:var(--hot)">${none}</b><span>views in no place</span></div>`:''}</div>`};
+document.querySelector('header').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const[k,v]=Object.entries(b.dataset)[0];
+if(k==='pack'){if(v==='garden')garden=!garden;else if(!on.includes(v))on=Object.keys(PK).filter(x=>x===v||on.includes(x));else if(on.length>1)on=on.filter(x=>x!==v);if(garden&&v==='garden'&&who==='all')who=on[0]}
+if(k==='way')way=v;if(k==='who'){who=v;at=''}if(k==='at')at=v;
+draw();document.querySelector(`[data-${k}="${v}"]`)?.focus()});draw();
+}</script></body></html>
