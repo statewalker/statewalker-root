@@ -85,7 +85,7 @@ Steps 1 and 2 are useful whatever you choose.
 ## Details for the builder
 
 - The set-up link carries a token signed with the host’s key, like an invite but without a name. It stays after `#`, so it does not reach proxies’ logs.
-- People, keepers, invites and blocks are kept in one Durable Object of the host. It takes over from the list of names in a file, so Cloudflare gets the same guard as our own server.
+- People, keepers, invites and blocks are kept in one Durable Object of the host. It takes over from the list of names in a file, on every kind of host.
 - Being a keeper is checked on the server at each of these actions. It gives no access to other people’s workspaces.
 - On Cloudflare the deployment command prints the set-up link, because there is no server log to read at hand.
 - A public key stays the person of one name for good, as decided when passkeys were added.
