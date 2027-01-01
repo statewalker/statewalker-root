@@ -1,0 +1,2 @@
+import { geoJSONToTile } from "@maplibre/geojson-vt"; import { fromGeojsonVt } from "@maplibre/vt-pbf";
+export const GeoJSONVT = (features, z, x, y) => { const t = geoJSONToTile({ type: "FeatureCollection", features }, z, x, y, { extent: 4096, buffer: 64, tolerance: 3, maxZoom: 16, clip: true, wrap: false }); return t ? fromGeojsonVt({ mine: t }, { version: 2, extent: 4096 }) : new Uint8Array(); };

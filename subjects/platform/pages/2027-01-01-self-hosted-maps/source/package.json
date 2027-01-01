@@ -1,0 +1,2 @@
+{ "name": "self-hosted-maps-trials", "private": true, "type": "module",
+  "dependencies": { "@maplibre/geojson-vt": "7.1.1", "@maplibre/vt-pbf": "4.3.5", "@protomaps/basemaps": "5.7.2", "@statewalker/cellb": "^0.36.0", "@statewalker/webrun-files-node": "*", "esbuild": "*", "h3-js": "4.5.0", "leaflet": "1.9.4", "maplibre-gl": "6.23.1", "pmtiles": "4.5.0", "protomaps-leaflet": "5.1.0", "workerd": "1.20261217.1" } }
