@@ -90,6 +90,7 @@ Decisions that span several of this subject's projects. Name each file `adr/YYYY
 - [2027-01-01 tools-declared-once](adr/2027-01-01-tools-declared-once.md): an editor declares what kind each of its tools is, the page decides where it stands: bar, strip at the canvas, panel, selection, phone; large panels docked, small palettes may float (spec #1294).
 - [2027-01-01 command-categories-and-capabilities](adr/2027-01-01-command-categories-and-capabilities.md): each command has one of seven categories and, as its tag, one capability `<subject>.<read|write|run|share|manage>` or, when it only opens a view, its subject and the broad tag of a place; of these tags only capabilities may select commands for a token, and a command that joins one later waits for the person (platform#1097).
 - [2027-01-01 a-persons-key-and-passkeys](adr/2027-01-01-a-persons-key-and-passkeys.md): each browser's key stays the daily sign-in; a recovery keeps the person and what was shared with them (`--reassign` gives the name, with its runtimes, to somebody else); a passkey vouches once for a new browser's key.
+- [2027-01-01 the-first-visitor-keeps-a-new-server](adr/2027-01-01-the-first-visitor-keeps-a-new-server.md): whoever first opens a new server takes a name and keeps it; keepers see, invite and block people in Settings > People, each request signed by their key; a server that has people gets its keeper by the command.
 
 ## Research
 
