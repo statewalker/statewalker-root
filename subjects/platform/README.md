@@ -159,6 +159,7 @@ One cited note per question, `research/<slug>.md`, linked from the ticket that a
 
 ## Other knowledge
 
+- [`pages/`](pages/README.md): kept copies of the plans, comparisons and HTML prototypes shown to the human as live pages.
 - [`roadmap.md`](roadmap.md): the plan in prose. The tickets stay the source of truth.
 - [statewalker-platform `docs/modules.md`](https://github.com/statewalker/statewalker-platform/blob/main/docs/modules.md): every package, fragment and app of the platform: what it means, provides and requires, its entry points, and who uses it (#851).
 

@@ -128,6 +128,7 @@ research answer) changes the root only in these cases:
 | A plan opened, closed or changed direction | The subject README's dated "Entry points" |
 | A hard-to-reverse decision was made | An ADR in `subjects/<s>/adr/`, with its line in the README |
 | A root ticket's question was answered by research | A note in `subjects/<s>/research/`, with its line in the README |
+| A plan, comparison or prototype was shown to the human as a live page | Its copy in `subjects/<s>/pages/`, with its line in the index there ([`pages.md`](pages.md)) |
 | A session stopped with work left | A handoff note, which also archives the notes it replaces |
 | A project or subject was added, moved or removed | `subjects.json`, `GLOSSARY-MAP.md`, the README's Projects table (§4, §5) |
 

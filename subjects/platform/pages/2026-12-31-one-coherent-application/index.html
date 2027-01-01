@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>One coherent application</title>
+<meta name="claude:search" content="A review of the StateWalker kitchen sink application: whether its 52 fragments work as one application, what breaks between them with screenshots, and four ways to make them one, with a clickable drawing of an application organized in places. A UX consistency audit and proposal.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8f0f8);--sky:light-dark(#4fb3e8,#14507a);--soft:light-dark(#eaf5fc,#12263c);--mute:light-dark(#4b5d75,#a5b6c9);--line:light-dark(#c9dbe8,#28415b);--hot:light-dark(#c2500a,#ff9a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+section,header{padding:clamp(28px,4vw,60px) max(16px,calc((100vw - 1180px)/2))}
+header{background:var(--sky)}.soft{background:var(--soft)}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);max-width:20ch}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:21px}
+p{margin:0 0 14px;max-width:68ch}header p{font-size:18px}a{color:inherit;text-underline-offset:3px}
+img{max-width:100%;display:block;border:1px solid var(--line);border-radius:6px}
+figure{margin:18px 0 0}figcaption,.small{font-size:14px;color:var(--mute);margin-top:8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.find{padding-block:34px;border-top:1px solid var(--line)}.find:first-of-type{border:0}
+.fix{border-top:2px solid var(--hot);padding-top:10px;margin-top:16px}.fix b{color:var(--hot)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}th{font-weight:600}
+.no{color:var(--hot);font-weight:600}
+.mock{background:var(--bg);color:var(--ink);border-radius:10px;overflow:hidden;box-shadow:0 14px 40px #0003;margin-top:24px}
+.top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.top strong{font-family:Outfit}.find-any{flex:1 1 200px;border:1px solid var(--line);border-radius:6px;padding:6px 12px;color:var(--mute);font-size:14px}
+.main{display:grid;grid-template-columns:118px 210px minmax(0,1fr);min-height:330px}
+.places{background:var(--soft);padding:10px 8px;display:flex;flex-direction:column;gap:4px}
+button{font:500 15px Inter,system-ui,sans-serif;color:inherit;background:none;border:1px solid transparent;border-radius:6px;min-height:44px;padding:6px 12px;text-align:start;cursor:pointer}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:1px}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.apps{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.apps button{border-color:var(--ink)}
+.vs{padding:14px;border-inline-end:1px solid var(--line)}.vs ul,.say ul{list-style:none;margin:0;padding:0}.vs li{padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.say{padding:18px}.say li{padding:5px 0;font-size:15px}
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px}.ways article{border-top:3px solid var(--line);padding-top:14px}.ways .pick{border-color:var(--hot)}
+.cost{font-weight:600}ol,ul{padding-inline-start:20px;max-width:70ch}li{margin-bottom:6px}
+.shots{display:grid;gap:14px}
+@media(max-width:760px){.two,.ways{grid-template-columns:minmax(0,1fr)}.main{grid-template-columns:104px minmax(0,1fr)}.say{grid-column:1/-1;border-top:1px solid var(--line)}.vs{border:0}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td:not(:first-child)::before{content:attr(data-l) ": ";color:var(--mute)}.stack td:first-child{font-weight:600}}
+</style></head><body>
+<header>
+<h1>52 fragments share one window. They are not yet one application.</h1>
+<p>The frame holds: menus, dialogs, keys and themes look and work alike. What is missing lies between the features. My advice: give them common rules first, then let each application arrange them in a few places, as in this drawing.</p>
+<div class="apps" id="apps" role="group" aria-label="Application"></div>
+<div class="mock"><div class="top"><strong id="name"></strong><span class="find-any">Find anything: a file, a note, a todo, a chat, a command</span></div>
+<div class="main"><div class="places" id="places" role="group" aria-label="Places"></div><div class="vs" id="views"></div><div class="say" id="say"></div></div></div>
+<p class="small" style="color:inherit;margin-top:12px">A drawing, not built. Choose an application, then a place. The names of the places are proposals.</p>
+</header>
+
+<section>
+<h2>What breaks between the features</h2>
+<p>Judged on main at 59623067, on 31 December 2026: all 41 views opened at desktop width and 21 of them at phone width, then one subject carried through files, notes, todos, search, wiki and chats. No model was set, so no answer of an assistant was judged.</p>
+
+<div class="find"><h3>There is no centre: 41 views, all equal</h3>
+<p>Every fragment adds its views to one list. A tool for one setting (S3 Storages), an action (Chart from a Table…) and a daily place (Notes) have the same rank. Each opened view adds an icon without a name to the bar. After thirteen more views the bar holds 22 icons: Collections and Sites have the same one, and so have Todos and Jobs.</p>
+<figure><img src="many.jpg" alt="The kitchen sink with 22 icons in its bar, Collections, a script, Todos and Jobs open"><figcaption>Thirteen views opened from the View menu, one after the other.</figcaption></figure>
+<p class="fix"><b>One application would</b> have five or six named places. Of the 41 views, 19 stay as they are. The other 22 move into a shared view, the settings or a menu.</p></div>
+
+<div class="find"><h3>The features don't agree on which project you are in</h3>
+<p>The open file is <code>tools/visits.ts</code>. Git and the Preview have followed it to “tools”. Scripts, opened a moment earlier, stays on “lab”, so it doesn't show the script that is open beside it. The workbench already knows the project worked in; this view asks for it only once.</p>
+<figure><img src="stay.jpg" alt="Git and Preview show tools while Scripts shows lab"><figcaption>Git: tools. Preview: tools. Scripts: lab.</figcaption></figure>
+<p class="fix"><b>One application would</b> have one current project, which every view follows until you pin it.</p></div>
+
+<div class="find"><h3>What you can do with a thing depends on the feature that made it</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Thing</th><th>Search finds it</th><th>When you delete it</th><th>Git keeps its history</th></tr></thead><tbody id="things"></tbody></table></div>
+<p class="small">Reports, saved answers and the last column are read in the code and the READMEs. The rest was tried.</p>
+<div class="two"><figure><img src="del-explorer.jpg" alt="Delete Roofer on Friday.md? This cannot be undone."><figcaption>A note, deleted in the Explorer.</figcaption></figure><figure><img src="del-notes.jpg" alt="Note removed, with an Undo button"><figcaption>The same note, removed in Notes.</figcaption></figure></div>
+<p class="fix"><b>One application would</b> treat everything a person made alike: found by one search, removed with Undo.</p></div>
+
+<div class="find"><h3>One missing setting, told in four ways</h3>
+<div class="two"><div><p>No model is chosen. The chat says so and has a button. The wiki answers “How much is the roof?” with weather code. Summaries names the settings, without a way to them. Sites lets you choose the files first, then tells the owner that “its owner chooses one”.</p>
+<p class="fix"><b>One application would</b> say it once, in the same words, with the same button, before the work starts.</p></div>
+<div class="shots"><img src="nm-chat.jpg" alt="Chat: No agent answers yet, with Choose a model"><img src="nm-wiki.jpg" alt="Wiki: quoted from the wikis, an unrelated text about the weather"><img src="nm-summaries.jpg" alt="Summaries: choose one in the settings"><img src="nm-site.jpg" alt="Sites: No model answers: its owner chooses one"></div></div></div>
+
+<div class="find"><h3>Fragments stand in the menus in a heap, not by what they do</h3>
+<div class="two"><div><p>A folder's menu has 23 entries. The first 15 are in groups. The last 8 come from other fragments and stand together at the end: “Add a Web Page…” is far from “New File…”, and “Import from Bundle…” far from “Upload Files…”. The menu is taller than a 900 pixel screen.</p>
+<p>The same command also has two names: “Web Page…” in File, New, and “Add a Web Page…” here. The button that makes a thing says OK, Add, Create or Save.</p>
+<p class="fix"><b>One application would</b> put each entry in the group of its kind, under one name.</p></div><img src="menu.jpg" alt="The menu of a folder, cut at the bottom of the screen" style="max-height:640px;width:auto"></div></div>
+</section>
+
+<section class="soft">
+<h2>Four ways to make it one</h2>
+<p>They add up: each works without the next one. The sizes are my guesses, in pull requests.</p>
+<div class="ways">
+<article class="pick"><h3>1. Common rules</h3><p>Seven rules that every fragment keeps, a few shared pieces in the workbench, and an automatic check for each rule where a program can tell. New fragments then fit from the start.</p><p class="cost">2 or 3 pull requests. Nobody has to learn anything new.</p><p>It doesn't shorten the list of 41 views.</p></article>
+<article class="pick"><h3>2. Places</h3><p>An application names its places and which views belong to each. A place remembers its own arrangement. Fragments don't change; an application without places looks as today. It builds on the bar of icons you chose.</p><p class="cost">About 2 pull requests, after the rules.</p><p>It changes how people move around, so it needs your yes.</p></article>
+<article><h3>3. Everything you make is a file</h3><p>Todos become the checkboxes of your notes (#903), saved answers become pages, deleted files go to a trash (#902). Search, history, sharing and agents then work on all of them, with no code for each.</p><p class="cost">About 4 pull requests, and existing todos and answers have to move.</p><p>The deepest change, and the one that new features gain most from.</p></article>
+<article><h3>4. Several smaller applications</h3><p>Files, Notes, Research and Code studio exist, with 7 to 25 views each. The kitchen sink stays a place for tests, and people get the one made for them.</p><p class="cost">Almost no work.</p><p>The breaks above are in the fragments, so smaller applications keep them: only the first one shrinks.</p></article>
+</div>
+</section>
+
+<section>
+<h2>What I advise</h2>
+<p>Take 1, then 2. Decide 3 piece by piece, beginning with the trash: rule 3 needs it for files. Keep 4 as the answer to “what do we give to people”, because an application is coherent only for somebody. The kitchen sink is for nobody in particular; its first page says “Every feature of the platform”.</p>
+<div class="two"><div><h3>The seven rules</h3><ol><li>A view about a project follows the open file, unless it is pinned.</li><li>What can't work yet says why, in the shared words and with the button that solves it, before the work starts.</li><li>Removing something offers Undo. Only what can't be undone asks first.</li><li>What a person made is found by Search and opened by its name.</li><li>A view has one place, one icon of its own and a noun as its name. Settings and actions are not views.</li><li>A menu entry stands in the group of its kind, whatever fragment brings it.</li><li>One command has one name, and the button of its dialog says what it does.</li></ol></div>
+<div><h3>How it stays coherent</h3><p>Rules 1, 3, 5, 6 and 7 can be checked by a program on each pull request, beside the checks that are about to land (pull request 985). Rules 2 and 4 become steps of the use cases. The review by agents looks for what no rule says yet, and each confirmed finding becomes a rule.</p><h3 style="margin-top:22px">Where the 41 views go</h3><ul id="moves"></ul></div></div>
+</section>
+<script>{
+const P={Files:['Explorer','Search'],Notes:['Notes','Todos'],Ask:['Chats','Collections','Wiki','Reports','Sites'],Build:['Git','Preview','Problems','Tests','Scripts','Deployments'],Share:['Team','Sharing','Matrix'],Activity:['Jobs','Processes']};
+const W={Files:['Two File Panes is a way to look at Files','About this file: outline, properties, links, tags and map in one panel, in every place'],Notes:['Exports is a button of Notes','A todo can name the note it comes from'],Ask:['One question field over a choice of documents','Indexes, Summaries, MCP servers and Model Usage are in the settings'],Build:['All of it follows one current project',"Data and variables are tabs of Scripts"],Share:['PeerShare, its invite, File sync and Synchronized Folders become one view, Sharing','It lists who sees what, and which copies exist'],Activity:['What runs, what is done, what waits for your answer','Runs and the debugger are inside Processes']};
+const A={'Everything':Object.keys(P),'For a household':['Files','Notes','Ask','Share'],'For research':['Files','Ask','Notes','Activity'],'For developers':['Build','Files','Ask','Activity']};
+let app='For a household',pl='Files';const $=i=>document.getElementById(i);
+const draw=()=>{if(!A[app].includes(pl))pl=A[app][0];
+$('apps').innerHTML=Object.keys(A).map(a=>`<button data-a="${a}" aria-pressed="${a===app}">${a}</button>`).join('');
+$('name').textContent=app;$('places').innerHTML=A[app].map(p=>`<button data-p="${p}" aria-pressed="${p===pl}">${p}</button>`).join('');
+$('views').innerHTML='<ul>'+P[pl].map(v=>`<li>${v}</li>`).join('')+'</ul>';
+$('say').innerHTML='<h3>'+pl+'</h3><ul>'+W[pl].map(v=>`<li>${v}</li>`).join('')+'</ul>'};
+document.querySelector('header').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.a?'a':'p',v=b.dataset[k];if(k==='a')app=v;else pl=v;draw();document.querySelector(`[data-${k}="${v}"]`).focus()});draw();
+const T=[['A file','Yes','!Asks, “cannot be undone”','Yes'],['A quick note','Yes','!Undo in Notes, none in the Explorer','Yes'],['A todo','!No','Undo','!No'],['A chat','!No, only the field in Chats','!Asks, without saying if it is final','!No'],['A report','Yes, it is a page','As a file','Yes'],['A saved answer of the wiki','!No','!Its own command','!No']];
+const H=['','Search finds it','When you delete it','Git keeps its history'];
+$('things').innerHTML=T.map(r=>'<tr>'+r.map((c,i)=>`<td data-l="${H[i]}"${c[0]==='!'?' class="no"':''}>${c.replace(/^!/,'')}</td>`).join('')+'</tr>').join('');
+const M=[['19 stay views',Object.values(P).flat().filter(v=>v!=='Sharing')],['6 into the settings',['S3 Storages','Indexes','Summaries','MCP servers','Model Usage','Fragments']],['5 into one new panel about the open file',['Outline','File Properties','Links','Tags','Map of Links']],['4 into one new view, Sharing',['PeerShare','PeerShare Invite','File sync','Synchronized Folders']],['4 into their parent',["Scripts' Data","Scripts' Variables and Grant",'Runs','Debugger']],['3 become actions',['Chart from a Table…','Exports','Two File Panes']]];
+$('moves').innerHTML=M.map(([t,v])=>`<li><b>${t}:</b> ${v.join(', ')}</li>`).join('');
+}</script></body></html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Workbench layout proposal</title>
+<meta name="claude:search" content="A design proposal for the screen layout and look of a workbench application: three layouts compared on real screenshots with a switch between today and each proposal, then before and after pictures of tabs, floating windows, dialogs, colours and the phone screen.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#13151b);--ink:light-dark(#14161c,#eceef4);--soft:light-dark(#555b69,#a9afbd);--band:light-dark(#eaf0fd,#1b2234);--acc:light-dark(#1f5bd6,#8fb0ff);--on:light-dark(#fff,#10131b);--line:light-dark(#d9deea,#333a4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+section,header{padding:clamp(28px,4vw,56px) max(4vw,16px)}section>*,header>*{max-width:1240px;margin-inline:auto}
+.band{background:var(--band)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin-block:0 14px;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin-block:0 12px;letter-spacing:-.01em}h3{font-size:18px;margin:0 0 6px}
+p{margin-block:0 12px}.t{max-width:68ch;margin-inline:0}.w{max-width:1240px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-block:0 10px}
+.seg button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pic{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+#say{min-height:4.7em;margin-top:12px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+figure{margin:0}figcaption{font-size:14px;color:var(--soft);padding-bottom:6px;font-weight:500}
+.pair{margin-block:0 40px}.pair p{max-width:72ch}
+ul{margin:0;padding-inline-start:1.2em}li{margin-bottom:8px}
+.bar{display:grid;grid-template-columns:8.5em 1fr;gap:4px 12px;align-items:center;font-size:15px;margin-top:16px;max-width:760px;margin-inline:0!important}
+.bar i{display:block;height:26px;border-radius:5px;background:var(--acc);color:var(--on);font:600 14px/26px Inter,sans-serif;padding-inline:8px;white-space:nowrap}.bar .o{background:light-dark(#6b7283,#9aa2b4)}
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#14161c;overflow:auto}
+dialog img{width:auto;max-width:none;border:0;border-radius:0}dialog button{position:fixed;top:12px;right:12px;min-width:44px;min-height:44px;border:0;border-radius:9px;background:#fff;color:#14161c;font:600 15px Inter,sans-serif;padding:0 16px}
+.ph{max-width:820px;margin-inline:0}
+@media(max-width:760px){.three{grid-template-columns:minmax(0,1fr);gap:18px}.two.stackable{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header>
+<h1>Give the document the screen</h1>
+<p class="t">Today the open document gets 41% of the width of a 1440 px screen, and 23% of a small laptop's. My recommendation is <b>layout B</b>: one bar of icons opens every view, one view at a time beside the document, and results open below it. These are real screens of the kitchen sink app with a trial look laid over them. Nothing in the platform has changed.</p>
+</header>
+<section class="band" aria-label="Compare the layouts">
+<div class="seg" id="lay" role="group" aria-label="Layout"></div>
+<button class="pic" id="big" aria-label="Enlarge the picture"><img id="shot" src="img/b-app.webp" alt="" width="2000" height="1250"></button>
+<div class="seg" id="scn" role="group" aria-label="Scene" style="margin-top:10px"></div>
+<div id="say" aria-live="polite"></div>
+</section>
+<section>
+<h2>How the three layouts differ</h2>
+<div class="three">
+<div><h3>A. Same places, less around them</h3><p>The columns stay where they are, but narrower. The toolbar moves into the document's column, and the nearly empty bar at the left goes.</p><p>Smallest change. The views still hide behind small icons without names, and a small laptop stays cramped.</p></div>
+<div><h3>B. One bar of icons (recommended)</h3><p>The bar at the left names the groups: files, search, git, collections, notes, chats, builds, processes. The right side stays closed until something needs it, such as a preview or a chat.</p><p>Known from VS Code, and the SandClaw storybook is built the same way. It needs work in the shell: each view has to say which group it belongs to.</p></div>
+<div><h3>C. A screen for each kind of work</h3><p>Write, Research, Build and Automate each open their own set of views.</p><p>Clearest for a newcomer. But someone has to decide the kinds for every application, and on a small laptop the switch covers the menus. It can be added on top of B later, as saved arrangements.</p></div>
+</div>
+<div class="bar" aria-label="Width of the open Word document on a 1100 px screen"><b style="grid-column:1/-1">Width left for a Word file on a small laptop (1100 px)</b>
+<span>Today</span><i class="o" style="width:23%">255</i><span>A</span><i class="o" style="width:42%">460 px</i><span>B</span><i style="width:75%">822 px</i><span>C, Write</span><i class="o" style="width:75%">830 px</i></div>
+<p class="t" style="margin-top:12px;color:var(--soft);font-size:15px">B and C win here because their right side starts closed. Folding it today gives part of the same gain, but nothing then shows what is behind it.</p>
+</section>
+<section class="band">
+<h2>The new look</h2>
+<p class="t">It goes with any of the three layouts. Tap a picture to enlarge it.</p>
+<div id="pairs"></div>
+</section>
+<section>
+<h2>On a phone</h2>
+<p class="t">Menus, tools and tabs take 218 px above the text today. In the proposal they take 104: the menus fold into one button, the tools move down to the thumb, the bar at the foot gets names, and a text opens as it reads.</p>
+<div class="two ph"><figure><figcaption>Today</figcaption><button class="pic"><img src="img/phone-0.webp" width="780" height="1688" alt="Phone today: two header rows, a toolbar and tabs above a text split in two"></button></figure><figure><figcaption>Proposed</figcaption><button class="pic"><img src="img/phone-1.webp" width="780" height="1688" alt="Phone proposed: one header row, the text, tools and a named bar at the foot"></button></figure></div>
+</section>
+<section class="band">
+<h2>Rules I would write down</h2>
+<ul class="t">
+<li><b>Three text sizes:</b> 13 px for the interface, 12 px for details, 15 px for reading. Today menus and lists are 14, tabs 13, details 12.</li>
+<li><b>One icon size:</b> 16 px with a thinner line, 18 px in the icon bar. Buttons are 28 px high, and 44 px on touch screens.</li>
+<li><b>One accent colour</b> for what is selected, focused or the main action. Green, amber and red only say how something went.</li>
+<li><b>Two surfaces:</b> the document is white, everything around it is lightly tinted. Panels keep no cards and no frames.</li>
+<li><b>Finished jobs tell the bell only.</b> A message appears over the page when something failed or needs an answer.</li>
+<li><b>The View menu shrinks.</b> It has 46 entries and is twice as tall as the screen. Views would open from the icon bar, and “More views” lists the rest by group.</li>
+<li><b>Side panels lie over the document</b> between 640 and 1023 px, as in the storybooks, instead of squeezing it.</li>
+</ul>
+</section>
+<section>
+<h2>What the trial does not show</h2>
+<ul class="t">
+<li>In a narrow column the Word toolbar is cut at the right. In the real version what does not fit goes into its “…” menu.</li>
+<li>The buttons of the icon bar and C's switch are drawn, not wired. Closing the right side by default is a setting of each application's layout.</li>
+<li>The blue is an example. An application's own accent would take its place; the kitchen sink's red would look like an error, so it needs another one.</li>
+</ul>
+</section>
+<dialog id="dlg" aria-label="Enlarged picture"><img id="full" alt=""><button id="cls">Close</button></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),L={today:'Today',a:'A',b:'B, recommended',c:'C'},S={app:'Text and app',word:'Word file',small:'Small laptop'};
+const say={today:{app:'Three rows of bars come before the text. The side views are icons without names, and the preview takes a third of the screen.',word:'The page is shrunk to 73% to fit between the two columns.',small:'The page is shrunk to 31% and cannot be read. The tools take two rows.'},
+a:{app:'The text gets 800 px instead of 595. Everything is where it was.',word:'The page has more room, beside a preview it does not need.',small:'Better, but still squeezed by both sides.'},
+b:{app:'While you build an app: files at the left, the running app at the right, problems and tests below the text.',word:'While you read or write: the right side and the results are closed, and the page is at 100%. One press on an icon brings them back.',small:'The same page at 1100 px, readable.'},
+c:{app:'“Build” opens the files, the running app and the problems.',word:'“Write” opens only the files and the page.',small:'The switch covers the menus View, Run and Help here: they would have to fold into one button.'}};
+let l='b',s='app';
+const draw=()=>{for(const [id,o,v] of [['lay',L,l],['scn',S,s]])$(id).innerHTML=Object.entries(o).map(([k,t])=>`<button id="${id}-${k}" data-k="${k}" aria-pressed="${k===v}">${t}</button>`).join('');
+$('shot').src=`img/${l}-${s}.webp`;$('shot').height=s==='small'?1273:1250;$('shot').alt=`${L[l]}: ${S[s]}. ${say[l][s]}`;$('say').textContent=say[l][s]};
+for(const id of ['lay','scn'])$(id).addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;id==='lay'?l=k:s=k;draw();$(`${id}-${k}`).focus({preventScroll:true})});
+draw();
+const P=[['tabs','Tabs and tools','The tools belong to the document, so they sit under its tab and no longer shift the whole page. The open tab joins its document; a coloured line shows where you are working. A side view has its name and its tools in one row.',1440,400,1],
+['float','Floating windows','An empty strip was the only handle. Now one title row has a visible grip, a button that puts the window back in its place, and Close. The window in use has a coloured edge. A build\'s state is a dot and a word, as it no longer looks like a button.',960,732,1],
+['dialog','Dialogs','The button says what it does, “Create” and not “OK”, and stands last. The dialog says where the file goes. The page behind stays visible: it is dimmed by a third, not by 80%.',1200,480,1],
+['dark','Dark theme','Today black on black, with only thin lines between the parts. The proposal separates the document from what is around it, as in the light theme.',1400,875,1]];
+$('pairs').innerHTML=P.map(([n,h,t,w,q])=>`<div class="pair"><h3>${h}</h3><p>${t}</p><div class="two stackable">${['Today','Proposed'].map((c,i)=>`<figure><figcaption>${c}</figcaption><button class="pic"><img src="img/${n}-${i}.webp" width="${w}" height="${q}" loading="lazy" alt="${h}, ${c.toLowerCase()}"></button></figure>`).join('')}</div></div>`).join('');
+document.addEventListener('click',e=>{const p=e.target.closest('.pic');if(!p)return;const i=p.querySelector('img');$('full').src=i.src;$('full').alt=i.alt;$('dlg').showModal()});
+$('cls').onclick=()=>$('dlg').close();
+}
+</script>
+</body></html>

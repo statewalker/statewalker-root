@@ -8,6 +8,7 @@
 //      has its folder, README.md and handoff indexes, and a GLOSSARY-MAP.md row listing the same projects.
 //   5. Every handoff note is listed in its folder's index, every index line names a note there, and
 //      every line has the form tools/status.mjs parses.
+//   6. Every page kept in a subject's pages/ (or docs/pages/) is listed in its README.md.
 // Exits 1 and lists every problem when any check fails.
 import fs from "node:fs";
 import path from "node:path";
@@ -110,6 +111,21 @@ for (const s of Object.values(subjects)) {
     }
     const parsed = parseHandoffIndex(index, "").length;
     if (parsed !== listed.size) problems.push(`${s.folder}/${kind}/README.md: ${listed.size - parsed} line(s) not in the form "- [name](file): <#n | project#n | no ticket>, <title>"`);
+  }
+}
+
+const pageFolders = [...Object.values(subjects).map((s) => `${s.folder}/pages`), "docs/pages"];
+for (const folder of new Set(pageFolders)) {
+  const dir = path.join(ROOT, folder);
+  if (!fs.existsSync(dir)) continue;
+  const readme = path.join(dir, "README.md");
+  const index = fs.existsSync(readme) ? fs.readFileSync(readme, "utf8") : "";
+  const listed = new Set([...index.matchAll(/^- \[[^\]]+\]\(([^)]+)\)/gm)].map((m) => m[1]));
+  const entries = fs.readdirSync(dir);
+  for (const e of entries) {
+    if (e === "README.md" || entries.includes(`${e}.md`)) continue; // the pictures of <e>.md
+    const page = e.endsWith(".md") ? e : `${e}/index.html`;
+    if (!listed.has(page)) problems.push(`${folder}/${page}: missing from ${folder}/README.md`);
   }
 }
 

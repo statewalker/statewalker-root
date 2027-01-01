@@ -142,6 +142,9 @@ harness plans order their work by what it needs.
   left as issues. A new session must be able to rebuild the state from GitHub and the root alone.
   Write a handoff note only for what issues can't hold (`docs/agents/issue-tracker.md`,
   "Checkpoints"; `docs/process/handoffs.md`).
+- **Keep a copy of every page you show the human.** A plan, comparison or HTML prototype published
+  on claude.ai is also committed here, in `subjects/<s>/pages/`, and pushed before the session ends
+  (`docs/process/pages.md`).
 - **Name every issue you ask the human about.** Wherever you ask the human something (a question
   in chat, a `Waiting on human:` comment, a decision sent to the orchestrating session), give each
   issue, pull request and option a one-line description beside its number:
