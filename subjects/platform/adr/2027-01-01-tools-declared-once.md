@@ -24,7 +24,11 @@ put them in a menu or a phone's bar. Only the rich text editor has tools at the 
    for them. What floats stays inside the document's area and can be moved and docked by keyboard.
 4. **A panel exists once for all editors** and follows the document in front, as the Outline does:
    Properties, and Layers, which is the Outline with parts to hide, lock and reorder.
-5. **Everything is in the menus too.** A tool that can't work now is greyed, not removed. Only the
+5. **In a text nothing appears by itself over the words** (the human, 2027-01-01: "contextual
+   toolbars should not cover the text on focus"). A handle beside the paragraph, as in Notion and
+   TipTap, opens its tools on a click, and they stay clear of the paragraph. On a canvas the tools
+   stand beside the selected shape.
+6. **Everything is in the menus too.** A tool that can't work now is greyed, not removed. Only the
    tools at the selection come and go.
 
 ## Considered
