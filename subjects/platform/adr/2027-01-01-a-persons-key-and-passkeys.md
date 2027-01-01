@@ -20,7 +20,8 @@ invite or another device at hand.
    browser add its key. Access lists and tokens never name that proof.
 2. **A recovery keeps the person** (`invite --recover`): a new key opens the name, every device and
    passkey before is dropped, and what others shared stays. Giving a name to somebody else is a
-   different act with its own word (`--reassign`), and shares nothing of the person before.
+   different act with its own word (`--reassign`): what others shared with the person before ends,
+   but the runtimes, files and settings under the name go to the new holder.
 3. **A passkey vouches for one key, once.** It signs a digest of the host, the new browser's key and
    the host's one-use challenge. The host checks the page's exact address, that the person was
    verified, and the signature. The name is not in the digest, since the browser learns it from the
