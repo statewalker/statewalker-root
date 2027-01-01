@@ -171,7 +171,7 @@ Each step is a ticket. Steps 4 to 6 can go side by side.
 - **A right quote can carry a wrong value.** Code checks that the digits of a number are in its quote. It cannot tell the due date from the date of issue, which is what the description and the grid are for.
 - **Results can reveal files.** A file that some readers of the results folder may not open is left out, with a warning, as builds already do.
 - **Extracting from its own results** would never end, so the results folder is always left out of the masks.
-- **One more point**, about a third party's rights, is on the live page only.
+- One more point is on the live page only.
 
 ## Sources
 

@@ -59,7 +59,7 @@ EmDash’s facts come from its [authentication guide](https://github.com/emdash-
 2. **Recovery loses what others shared.** With a recovery link the person keeps their own workspaces, but everybody else has to share theirs again, because access lists hold the old key. This was deliberate: the keeper may be giving the name to somebody else.
 3. **Nobody can be blocked on the whole host.** The keeper has no list of people, and can only act workspace by workspace.
 4. **Teams exist in access lists, but nothing fills them.** The sign-in never puts a team in a token ([platform#639](https://github.com/statewalker/statewalker-platform/issues/639) has part of this).
-5. **A fifth point**, not fixed yet, is on the live page only.
+5. One more point is on the live page only.
 
 These come from reading the code. I did not attack a running server.
 
@@ -71,7 +71,7 @@ The common idea: today only “another of your devices” can let a new browser 
 | --- | --- | --- | --- |
 | 1. Keep the key safe | Our own gap | The browser is asked to keep the key when it is made. The page suggests a second device or a passkey. Recovery offers “same person, new browser”, which keeps what was shared | Small |
 | 2. Passkeys | EmDash | “Sign in with a passkey” on any device that syncs them, and no keeper needed after a loss. The same passkey can open the vault, which already supports one | Medium |
-| 3. People screen for the keeper | Both | List of people, last sign-in, block somebody and end their sessions, limits on sign-in attempts | Medium |
+| 3. People screen for the keeper | Both | List of people, last sign-in, block somebody and end their sessions | Medium |
 | 4. Sign-in providers | Both | Cloudflare Access first, then Google, GitHub and Microsoft. Allowed email domains replace single invites, and company groups become teams | Large |
 | 5. OAuth for outside agents | EmDash has it working | Claude or an IDE connects by itself. Already decided in [root#932](https://github.com/statewalker/statewalker-root/issues/932); EmDash is a useful reference | Already planned |
 
