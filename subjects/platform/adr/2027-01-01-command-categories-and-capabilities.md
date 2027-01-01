@@ -19,11 +19,15 @@ for `agents.*` would have given commit, deploy and schedules.
 1. **A category is one broad name for each command**, of seven: Files, Notes, Assistant,
    Development, Sharing, Activity, Workspace. The first six are also the broad tags of views.
 2. **A subject is a tag of one word** (`git`), each in one category. It finds and places. A command
-   that only opens something on a person's page has its subject alone.
+   that only opens something on a person's page has its subject and no capability. One that opens a
+   view has the broad tag of its place too (perspectives-made-of-places, point 1).
 3. **A capability is a tag `<subject>.<action>`**, with more detail or none, the action one of
    `read`, `write`, `run`, `share`, `manage`. A command that does something has exactly one.
-4. **Only a capability, or a prefix of one, selects commands for a token.** So no word added for a
-   search, a menu or a place can widen one. Marks (`agents.ask-first`) and the tags of outside tools
+4. **Of the tags a command declares, only capabilities select commands for a token**: a capability,
+   or a prefix with a star over capabilities (`git.*`, `git.write.*`). A one-word tag selects
+   nothing. So no word added for a search, a menu or a place can widen a token. A command's exact id
+   selects it as before, and alone for admin commands. So do the implied `level.…` and `fragment.…`
+   tags, which no fragment declares. Marks (`agents.ask-first`) and the tags of outside tools
    (`outside.<server>`) are not capabilities.
 5. **`read` means the command's `access` isn't `write`.** A test holds our fragments to it. For
    fragments made elsewhere the authorizer checks it as a token is used.
