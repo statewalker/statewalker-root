@@ -6,7 +6,9 @@ questions, one at a time). Settles decision 8 of ADR
 [agent-and-ui-protocols](2026-12-19-agent-and-ui-protocols.md). MCP version read: 2026-07-28
 (`basic/authorization`, `client-registration`). Point 5 narrowed 2026-12-27 by
 [fragment-installation](2026-12-27-fragment-installation.md): the owner's commands on fragments are
-never granted to an agent, not even by exact id.
+never granted to an agent, not even by exact id. Point 3 narrowed 2027-01-01 by
+[command-categories-and-capabilities](2027-01-01-command-categories-and-capabilities.md): which tags
+select, and that a command joining one later waits for the person.
 
 ## Context
 
