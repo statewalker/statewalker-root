@@ -15,7 +15,7 @@ Its code does most of what the announcement says, with these differences:
 | Agents start with no access | True for services. Reading public web pages is open from the start, and an administrator can give everyone web search and a shared library |
 | Agents never hold secrets | True. GitHub’s own token is broad, though (`repo`): the limit to one repository is the Gatekeeper’s |
 | Typed, narrow capabilities | True. On GitHub: a repository, an issue or a pull request. Issues without the source code, the example in the announcement, is not offered |
-| Mask fields | Not found in any of the 20 or so connectors |
+| Mask fields | Rare. The Microsoft calendar shows only busy times, or titles and places too, or everything, as chosen for each connection. I found no general way to hide fields |
 | Log every read | True, with the resource it came from |
 | Approve sensitive actions | True. Every write waits in a list, and the connector’s author says which kinds a person may approve for good. Merging a pull request never is |
 | Sensitive data closes the doors | Built, but only BigQuery marks its data so. Then web pages close and every write waits for a person |
