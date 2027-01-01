@@ -194,7 +194,7 @@ The gap is that wide because Opus costs 40 times more per token, in and out, whi
 | Test | Small | Large |
 | --- | --- | --- |
 | [Short texts of about 550 tokens](https://towardsdatascience.com/extraction-models-vs-cheap-llms-what-you-get-for-the-lower-price): facts found that the text states | Mistral 5 Nano 99%, Haiku 5.5 97%, GPT-6 Luna 97% | not tested |
-| The same facts in 50,000 tokens of text | Haiku 5.5 82% | not tested |
+| Facts to conclude from several places, in 50,000 tokens of text | Haiku 5.5 82%, against 98% in short texts. It still finds the facts that the text states | not tested |
 | [Hard PDFs of 26 pages](https://arxiv.org/pdf/2611.33791), with rules to interpret: score of the values (F1) | Haiku 5.5 60, GPT-6 Luna 53 | Opus 5.5 93, Sonnet 5.5 87 |
 | [5,000 texts, 21 models](https://arxiv.org/html/2604.25359v1): values right | Qwen3.5-35B 83%, GPT-5 Mini 78% | GPT-5.4 83%, Claude Sonnet 4.6 81% |
 
@@ -305,6 +305,6 @@ Each step is a ticket. Steps 4 to 7 can go side by side.
 
 ## Sources
 
-Read on 1 January 2027: parts of the source code of MikeOSS, CocoIndex, DocETL, LangExtract, Knowledge Table and deepwiki-open, and the pages of the other products linked above. In the platform: `org.statewalker.summaries`, `sql-tables`, `scripts`, `collections`, `build` and `system.agents`, at main 8e3a93b6. Related plan: [Data files as SQL tables](https://claude.ai/artifact/HEGiZoVLyyhXESqyEazNk6).
+Read on 1 January 2027: parts of the source code of MikeOSS, CocoIndex, DocETL, LangExtract, Knowledge Table and deepwiki-open, and the pages of the other products linked above. In the platform: `org.statewalker.summaries`, `sql-tables`, `scripts`, `collections`, `build` and `system.agents`, at main 8e3a93b6. Related plan: [Data files as SQL tables](2026-12-31-data-files-as-sql-tables-plan.md).
 
 For the strategies and the models: the studies and price pages linked beside each number, read on the same day. The articles are mostly preprints, and I read their figures without repeating them.
