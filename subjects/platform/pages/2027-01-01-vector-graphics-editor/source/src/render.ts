@@ -6,7 +6,7 @@ import { type Box, boxOf, inv, type Matrix, mul, scale } from "./matrix.js";
 import { boundsOf, flat, kindOf, type Op, FONT } from "./kinds.js";
 import type { Change, Node, Scene } from "./scene.js";
 import RBush from "rbush";
-import Tess2 from "tess2";
+import { triangles } from "./fill.js";
 
 interface Item { minX: number; minY: number; maxX: number; maxY: number; id: string }
 interface Shown { box: Container; art?: Container; at: number; node?: Node }
@@ -21,12 +21,9 @@ const dashed = (ops: readonly Op[], dash: number[]): Op[] => {
   for (const r of flat(ops)) { if (!r.length) continue; out.push(["M", r[0].x, r[0].y]); for (let j = 1; j < r.length; j++) { let a = r[j - 1]; const b = r[j]; for (;;) { const d = Math.hypot(b.x - a.x, b.y - a.y); if (d <= left) { if (on) out.push(["L", b.x, b.y]); left -= d; break; } a = { x: a.x + (b.x - a.x) * left / d, y: a.y + (b.y - a.y) * left / d }; out.push(on ? ["L", a.x, a.y] : ["M", a.x, a.y]); on = !on; left = dash[++i % dash.length]; } } }
   return out;
 };
-/** An area as triangles that never lie over one another, by SVG's two rules: PixiJS's own fill takes
- * neither an outline that crosses itself (a loop of ink) nor holes it isn't told of. */
-export function area(ops: readonly Op[], k: number, rule: "nonzero" | "evenodd", color: string, steps: number): Mesh | undefined {
-  const contours = flat(ops, steps).filter((r) => r.length > 2).map((r) => r.flatMap((p) => [p.x * k, p.y * k])); if (!contours.length) return;
-  const t = Tess2.tesselate({ contours, windingRule: rule === "nonzero" ? Tess2.WINDING_NONZERO : Tess2.WINDING_ODD, elementType: Tess2.POLYGONS, polySize: 3, vertexSize: 2 }); if (!t?.elements.length) return;
-  const m = new Mesh({ geometry: new MeshGeometry({ positions: new Float32Array(t.vertices), uvs: new Float32Array(t.vertices.length), indices: new Uint32Array(t.elements) }), texture: Texture.WHITE }); m.tint = color; return m;
+function area(ops: readonly Op[], k: number, rule: "nonzero" | "evenodd", color: string, steps: number, simple = false): Mesh | undefined {
+  const t = triangles(flat(ops, steps).filter((r) => r.length > 2).map((r) => r.map((p) => ({ x: p.x * k, y: p.y * k }))), rule, simple); if (!t.indices.length) return;
+  const m = new Mesh({ geometry: new MeshGeometry({ positions: new Float32Array(t.positions), uvs: new Float32Array(t.positions.length), indices: new Uint32Array(t.indices) }), texture: Texture.WHITE }); m.tint = color; return m;
 }
 
 export class View {
@@ -100,7 +97,7 @@ export class View {
     const d = kind.draw(n, this.scene), box = new Container(), g = new Graphics(), c = g.context; box.scale.set(1 / k);
     const put = (m?: Mesh) => { if (m) box.addChild(m); }, steps = Math.max(8, Math.min(64, Math.round(14 * Math.sqrt(k))));
     if (d.paint === "ink") { put(area(d.ops, k, "nonzero", y.stroke ?? "#111", 1)); return box; }
-    if (y.fill && y.fill !== "none" && n.kind !== "arrow") put(area(d.ops, k, "evenodd", y.fill, steps));
+    if (y.fill && y.fill !== "none" && n.kind !== "arrow") put(area(d.ops, k, "evenodd", y.fill, steps, n.kind === "rect" || n.kind === "ellipse"));
     if (y.stroke && y.stroke !== "none" && (y.width ?? 1) > 0) { c.beginPath(); trace(c, y.dash ? dashed(d.ops, y.dash) : d.ops, k); c.stroke({ color: y.stroke, width: (y.width ?? 1) * k, join: "round", cap: "round" }); }
     if (d.head) { c.beginPath(); trace(c, d.head, k); c.fill({ color: y.stroke ?? "#111" }); }
     box.addChild(g); return box;
