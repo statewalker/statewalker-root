@@ -4,6 +4,8 @@
 
 One small model can serve notes, diagrams, plans and maps: build the model and the editor ourselves, and adapt free libraries for drawing, ink, text, dragging and tiles. None of the finished editors fits: tldraw needs a paid license in production, Excalidraw can’t skew and has no open kinds of objects, and the two Rust editors are still in alpha.
 
+**The server holds the drawing, the page shows it.** A Durable Object keeps the shapes in its database, works out what a drag can reach, cuts shapes and makes vector tiles. Trials of each part ran in the Workers runtime on this machine, with plain JavaScript libraries only.
+
 ## The common model
 
 ![Tools, the page, scripts and agents all call the commands; the commands change one flat table of objects, which renderers, files and tiles read](2027-01-01-vector-graphics/common-model.webp)
@@ -35,9 +37,9 @@ All keep a tree of objects with a transform and a style, and most keep links as 
 
 Frames, components and vector networks are left for later; the model has room for them as further kinds.
 
-## Dragging, built on Dragology
+## Dragging: states from the server, motion in the page
 
-Dragology fits, and the trial’s dragging now stands on it. A gesture says which states it can reach; Dragology finds the state that brings the grabbed point under the pointer. Each drag ends in one step to undo.
+Dragology’s way of thinking fits: a gesture says which states it can reach, and the state that brings the grabbed point under the pointer is shown. We take its algorithms and split them in two. When somebody grabs something, the object answers once with all reachable states as plain data. The page follows the pointer through them by itself, and the object decides again at the drop.
 
 | Gesture | Declared as |
 | --- | --- |
@@ -48,22 +50,30 @@ Dragology fits, and the trial’s dragging now stands on it. A gesture says whic
 | End of an arrow | On the shape below the pointer, or free |
 | Rows in Layers | The closest of all places, with the row floating at the pointer |
 
-**How it is joined.** Dragology draws SVG through React. On the canvas we use only its solver: it sees one invisible point, and PixiJS draws the result. Layers uses its own renderer whole.
+**What the object sends.** A plane or a line with its limits, a curve as points close enough together, a list of places, or a choice of these, with the lines to snap to. Against Dragology’s own answers, 3,200 pointer positions in eight gestures were never further from the pointer than its own by more than 0.2 pixels.
 
-**What it costs.** About 0.5 ms for each pointer move, for 1 or 200 selected objects. Dragging in a Layers list of 290 rows had a middle frame of 17 ms and a worst one of 44 ms. React and Dragology add 123 kB compressed to the page; on the platform React is there already.
+| Gesture | Worked out in the object | Sent once |
+| --- | --- | --- |
+| Move, with the lines of all other shapes | 0.4 ms | 3.7 kB |
+| Size | 0.05 ms | 0.2 kB |
+| Skew | 0.65 ms | 4.9 kB |
+| Turn | 0.2 ms | 2.9 kB |
+| A row in a list of 290 | under 4 ms | 14 kB |
+
+**In the page** a pointer move then costs 0.003 to 0.03 ms, instead of up to 0.45 ms with Dragology’s general solver. No move waits for the network; only the first answer does, and it is asked for at the press, before the drag begins.
+
+**With two people.** Others see a few numbers for each step of the drag. When somebody changes the drawing in the middle of a drag, the object sends new states; when the dragged shape was deleted, it says that nothing can be reached. Each change comes with how to show it (200 ms, slowing down), and the page draws the motion.
 
 **What stays our own code.** Pen and eraser strokes, the selection rectangle, moving the view and pinching: these record a movement, they don’t lead to a state.
 
-**What to know before relying on it** (version 0.2.0, MIT, one small research team):
+**Where the trial stands.** All gestures on the canvas use the new code, worked out in the page because the trial editor has no server; the same code ran in the object in a trial of its own. Still missing:
 
-- Its own renderer knows move, turn and scale only. Skew works for us because we give it the point’s place ourselves.
-- It handles no cancelled touch, so Layers can’t be reordered by finger in the trial.
-- The object that builds a gesture is exported as a type only; we take it through a small detour.
-- It asks for plain functions: a state may not change a word such as a class name, or its animation fails.
+- Layers still uses Dragology whole, so rows can’t be reordered by finger. Its places come from the object in the same way; drawing the motion is small work, and then Dragology and React leave this page.
+- What bends in two directions at once isn’t covered; no gesture of the editor needs it.
 
 ## Editing big geometries with tiles
 
-Tiles are for drawing only; editing works on whole shapes. A click finds the whole shape, takes it out of its tiles and makes it an ordinary object. All tools then work on it, and it is written back at the end. Terra Draw and Mapbox Draw do the same with two sources.
+Tiles are for drawing only; editing works on whole shapes. A click finds the whole shape, takes it out of its tiles and makes it an ordinary object. All tools then work on it, and it is written back at the end. First measured with the page doing everything by itself:
 
 | Measured in the trial | 104,865 shapes | 1,014,648 shapes |
 | --- | --- | --- |
@@ -75,10 +85,62 @@ Tiles are for drawing only; editing works on whole shapes. A click finds the who
 | Writing 1,000 back | 92 ms | 1.4 s |
 
 - **Up to about 10,000 objects** no tiles are needed: moving one takes 51 ms a frame without a graphics card, and less with one.
-- **Up to a few hundred thousand** the page can cut the tiles itself, in flat coordinates without a map projection.
-- **A million and more** belongs on the server: it keeps the shapes, cuts tiles and sends only what is seen.
+- **Above that** the object keeps the shapes, cuts the tiles and sends only what is seen.
 
 The drawing stayed exact to the pixel at a distance of a billion units from the origin, at 200 times zoom.
+
+## Shapes and tiles in a Durable Object
+
+The whole path works: shapes in the object’s SQLite, found, moved and cut there, tiles cut from the database and kept until a shape in them changes, and MapLibre drawing them.
+
+| Measured | 97,420 shapes | 1,014,648 shapes |
+| --- | --- | --- |
+| Database | 9.8 MB | 107.5 MB |
+| Finding the shape at a point | 4 ms | 5 ms |
+| Moving one shape | 6 ms | 15 ms |
+| Taking a circle out of all shapes it touches | 55 ms for 226 | slow, see below |
+| A close tile (zoom 3 to 11), cut anew | 5 to 25 ms | 4 to 20 ms |
+| The tile of the whole drawing after one change | 0.5 s | 0.8 s |
+| All overview tiles, the first time | 2.7 s | about 32 s |
+| A kept tile | 3 to 30 ms | 3 to 15 ms |
+
+Times include the way to the object and back on one machine. In the page, a moved shape stood in its new place 0.13 s after the command, seven tiles being cut again.
+
+- **Finding:** SQLite in a Durable Object has no spatial index, so each shape is listed under the one to four cells it touches. That does the same.
+- **Overview tiles** are made from the four tiles below them, so no tile costs more than some ten thousand shapes. Shapes smaller than three pixels are drawn together as one square. The first time this belongs in a background job: asked for in one go, a million shapes ended the object.
+- **While a change is on its way** the page hides the old shape in the tile and shows the new one above it, so nobody waits for tiles.
+- **A cut through 2,158 of a million shapes** took 7 seconds in the one run I made, while the machine was compiling something else. I then made forgetting old tiles cheaper: 1,952 of 97,420 take 0.24 s. I haven’t repeated the run with a million.
+
+**What cuts the tiles**
+
+| Candidate | Found | Verdict |
+| --- | --- | --- |
+| [geojson-vt](https://github.com/mapbox/geojson-vt) 5.0, Mapbox | ISC, JavaScript. Builds 97,420 shapes in 0.4 s, holds 198 MB, more than the 128 MB an object has. Any change means building again. Longitudes and latitudes only | Not on the server |
+| [geojson-vt](https://github.com/maplibre/geojson-vt) 7.1, MapLibre | ISC, JavaScript. Same speed, 204 MB. Takes flat coordinates, and changes one shape in 85 ms | In the page, for up to some hundred thousand shapes without a server |
+| [Martin](https://github.com/maplibre/martin) 2.1 | MIT or Apache-2.0. A Rust server over PostGIS or files; reads GeoJSON files whole | Out: native code, needs a machine of its own, and PostGIS is GPL |
+| [Leaflet](https://github.com/Leaflet/Leaflet) 1.9 | BSD-2. Its clipping and simplifying exist as small packages by the same author: [lineclip](https://github.com/mapbox/lineclip) and simplify-js | Take lineclip |
+| [vt-pbf](https://github.com/maplibre/vt-pbf) 4.3, [vector-tile](https://github.com/mapbox/vector-tile-js) 3.0, [pbf](https://github.com/mapbox/pbf) 5.2 | MIT and BSD-3, JavaScript | Take, for writing and reading tiles |
+
+Our own cutter on top of these is about 120 lines and never holds more than one tile in memory.
+
+## MapLibre as the engine
+
+**Yes for large, map-like layers; not for drawings.** MapLibre GL 6.23 can now show flat planes without a map projection (marked as experimental), draws our tiles and texts, and reloads single tiles after a change.
+
+| Needed | MapLibre |
+| --- | --- |
+| Filled shapes and lines from tiles | Good: whole town in 1 s, a frame in the middle 37 ms without a graphics card |
+| Texts at shapes, turned, in several lines | Good, with our own line breaks, growing with the zoom; letters drawn from the browser’s fonts |
+| One object above another, each with fill, line and text | Only with layers of their own for each object: 300 objects took 5 seconds to set up. In one layer, the text of a lower card shows through the upper one |
+| Skewed text, curves, gradients | Not possible: curves become many short lines |
+| Handles, guides, ink | Ours, above it |
+| Size | 415 kB compressed, against 411 kB for the whole trial editor |
+
+So MapLibre draws the ground (plans, maps, large still layers), and our PixiJS canvas draws the objects being worked on and all ordinary drawings. Both can read the same tiles.
+
+## Only what runs in a Durable Object
+
+I ran every library of the server half once inside an object: earcut, clipper2-ts, simplify-js, lineclip, delaunator, rbush, flatbush, polylabel, concaveman, geojson-vt, vt-pbf, vector-tile, pbf, perfect-freehand, perfect-arrows, fractional-indexing, pretext with recorded widths, and Paper.js. All work, all are plain JavaScript, and none brings native code or WebAssembly. The object with the tiles has 29 kB of code compressed, the one with the drawing 82 kB (Paper.js would add 112 kB).
 
 ## Adapt or build
 
@@ -88,16 +150,16 @@ The drawing stayed exact to the pixel at a distance of a billion units from the 
 
 | Library | License | For | Verdict |
 | --- | --- | --- | --- |
-| [PixiJS](https://github.com/pixijs/pixijs) 8.24 | MIT | Drawing on the canvas | Take; its own fill of self-crossing ink is wrong, so we fill with tess2 |
-| [Dragology](https://github.com/declarative-dragging/dragology) 0.2 | MIT | Dragging | Take; keep it behind one small file |
+| [PixiJS](https://github.com/pixijs/pixijs) 8.24 | MIT | Drawing on the canvas | Take; its own fill of self-crossing ink is wrong, so we make the triangles |
+| [Dragology](https://github.com/declarative-dragging/dragology) 0.2 | MIT | Dragging | Take its algorithms, in our own small file that also runs on the server |
 | [perfect-freehand](https://github.com/steveruizok/perfect-freehand) 1.2 | MIT | Ink | Take |
 | [perfect-arrows](https://github.com/steveruizok/perfect-arrows) 0.3 | MIT | Arrows | Take; no release since 2022, small enough to keep ourselves |
 | [pretext](https://github.com/chenglou/pretext) 1.0 | MIT | Breaking text into lines | Take; same line count as the browser for 300 of 300 texts |
 | [Paper.js](https://github.com/paperjs/paper.js) 0.17 | MIT | Unite, subtract, intersect | Take, loaded when used; it keeps curves |
-| [geojson-vt](https://github.com/maplibre/geojson-vt) 7.1 | ISC | Cutting tiles | Take |
-| [rbush](https://github.com/mourner/rbush) 4, fractional-indexing 4, tess2 1.0 | MIT, CC0, SGI-B | Finding, order, filling | Take |
+| [geojson-vt](https://github.com/maplibre/geojson-vt) 7.1 | ISC | Cutting tiles in the page | Take |
+| [rbush](https://github.com/mourner/rbush) 4, fractional-indexing 4 | MIT, CC0 | Finding, order | Take |
 | [three.js](https://github.com/mrdoob/three.js) 0.188 | MIT | 3D view | Take, loaded when used |
-| MapLibre GL 6, deck.gl 10, Terra Draw 1.42 | BSD-3, MIT, MIT | Real maps | Later, for a map fragment |
+| MapLibre GL 6, deck.gl 10, Terra Draw 1.42 | BSD-3, MIT, MIT | Real maps | MapLibre for large still layers, see above; the others later, for a map fragment |
 | Excalidraw 0.18, Quickdraw 0.3 | MIT | Whole editors | Not needed; Excalidraw files can be imported |
 
 **Leave out:**
@@ -110,7 +172,67 @@ The drawing stayed exact to the pixel at a distance of a billion units from the 
 | LibreDWG | GPL |
 | elkjs | EPL or GPL |
 
-pretext is no faster than the browser for a first measure (0.36 ms against 0.12 ms a text). Its value is the lines themselves, without the page; on a server it still needs a canvas to measure letters.
+pretext is no faster than the browser for a first measure (0.36 ms against 0.12 ms a text). Its value is the lines themselves, without the page, on a server too (see below).
+
+## Geometry
+
+**Filling: earcut replaces tess2.** It is 2 to 10 times faster, but wrong for outlines that cross themselves, as ink does. Clipper2 cleans those first, and earcut fills the result. The trial editor now works this way.
+
+| Filling, in ms | earcut alone | Clipper2, then earcut | tess2 |
+| --- | --- | --- | --- |
+| 28 ordinary shapes | 0.6 | 1.1 | 1.5 |
+| Ink of the note, 64 strokes | 1.5, overlaps painted twice | 5.9 | 9.0 |
+| 20 loops that cross themselves | wrong in 30% of the points | 1.8 | 3.3 |
+| Star with 10,000 points | 21 | 121 | 198 |
+| 20,000 houses | 13 | not measured | 113 |
+
+**Uniting and cutting: Clipper2 for straight edges, Paper.js for curves.** Of the fast libraries, only Clipper2 made no mistake. It also widens and narrows outlines. Only Paper.js keeps curves as curves.
+
+| One operation, in ms | Two 40-point stars | Two 2,000-point stars | 400 boxes and a circle | 300 turned shapes with shared edges |
+| --- | --- | --- | --- | --- |
+| clipper2-ts 3.0 | 0.13 | 20 | 3.1 | all right |
+| martinez-polygon-clipping 0.9 | 0.14 | 27 | 3.9, 2 of 3 wrong | 1 failed, 1 wrong |
+| polygon-clipping 0.15 | 0.31 | 129 | 11 | 10 failed |
+| jsts 2.12 (JTS in JavaScript) | 0.72 | 437 | 19 | 24 failed |
+| Paper.js 0.17 | 1.0 | 817 | 32 | all right |
+| polyclip-ts 0.16 (inside @turf/intersect) | 2.6 | 1,876 | 39 | all right |
+
+**The other libraries**, all with free licenses:
+
+| Library | License | For | Verdict |
+| --- | --- | --- | --- |
+| [earcut](https://github.com/mapbox/earcut) 3.3 | ISC | Filling | Take, in the trial |
+| [clipper2-ts](https://www.npmjs.com/package/clipper2-ts) 3.0 | BSL-1.0 | Cleaning outlines, cutting, offsets | Take; in the trial for cleaning |
+| [simplify-js](https://github.com/mourner/simplify-js) 1.2 | BSD-2 | Fewer points in ink | Take, in the trial; 2,000 points became 277 at a quarter of a pixel, in 0.2 ms |
+| [rbush](https://github.com/mourner/rbush) 4 | MIT | Finding objects that change | Keep; one change takes 0.01 ms |
+| [flatbush](https://github.com/mourner/flatbush) 4.10 | ISC | Finding still shapes in tiles | Take in step 4; a million shapes load in 0.23 s instead of 1.3 s, but the list can’t change |
+| [polylabel](https://github.com/mapbox/polylabel) 2.1 | ISC | Best place for a label inside a shape | Take when labels come |
+| [concaveman](https://github.com/mapbox/concaveman) 2.0 | ISC | Hull around points, also convex | Take when a tool needs it; 5,000 points in 9 ms |
+| [which-polygon](https://github.com/mapbox/which-polygon) 2.2 | ISC | Which shape is at a point | Not needed: rbush and our own check do the same |
+| [Turf.js](https://github.com/Turfjs/turf) 7.5 | MIT | Lengths, areas, buffers on a globe | Later, for the map fragment; it measures on a sphere, wrong for a flat drawing |
+
+**Java libraries as a source of algorithms.** Porting is allowed: [JTS](https://github.com/locationtech/jts) can be taken under EDL 1.0, a BSD-style license, and [GeoBlitz](https://github.com/micycle1/GeoBlitz) is MIT. Each port keeps the license notice. Worth porting when needed:
+
+- **From JTS:** simplifying neighbouring areas so that shared borders stay shared (for tiles), cutting that survives nearly equal edges, offsets of changing width, and finding a place along a line.
+- **From GeoBlitz:** uniting circles while keeping arcs, snapping loose ends together, a fast check of many points against one area. It is marked as experimental.
+
+## Measuring text once
+
+Letter widths can be recorded once in a browser, saved on the server and used for all later line breaking without a canvas. pretext supports this: it takes our widths instead of a canvas.
+
+I recorded the widths of 190 letters (Latin, accents, Cyrillic) and the corrections for pairs of them, in three fonts. Node then broke 900 texts, of 12 to 25 pixels, into lines:
+
+| Font | Same lines as the browser | Without the pairs | Table, compressed |
+| --- | --- | --- | --- |
+| Inter | 300 of 300 | 254 | 12 kB |
+| DejaVu Serif | 297 of 300 | 276 | 2 kB |
+| Geist | 298 of 300 | 139 | 18 kB |
+
+- **Cost:** recording all three fonts took half a second, once. Each text then took 0.07 ms.
+- **Pairs matter.** Widths of single letters alone are not enough.
+- **One table serves every size,** because widths grow with the size. Each weight and style is a font of its own.
+- **A letter that isn’t in the table** has to be measured later in a browser and added. Scripts that join letters, such as Arabic, need whole words measured; I haven’t tried them.
+- **When one exact result matters,** as in print or shared pages, the drawing should use the lines broken from the table everywhere, in the browser too. Then the few differences vanish.
 
 ## On the platform
 
@@ -129,10 +251,10 @@ Two people can work in one drawing, because the file merges by line. Files over 
 
 ## Steps
 
-1. **Drawing fragment:** model, commands, file format, PixiJS canvas, shapes, paths, text, arrows, groups, layers, dragging with Dragology, SVG export.
+1. **Drawing fragment:** model, commands, file format, PixiJS canvas, shapes, paths, text, arrows, groups, layers, SVG export. Its server part holds the drawing and answers what a drag can reach.
 2. **Ink and notes:** pen, highlighter, eraser, drawings inside Markdown notes.
 3. **SVG on the same canvas:** the SVG editor keeps its file handling and takes over these tools.
-4. **Large drawings:** tiles made on the server, editing by taking shapes out.
+4. **Large drawings:** shapes in the object’s database, found, cut and changed there; tiles cut and kept there; MapLibre below our canvas; editing by taking shapes out.
 5. **Kinds from other fragments:** the floor plan with its 3D view as the first example.
 
 Maps, slides and CAD constraints come after these, each with its own plan.
@@ -142,6 +264,9 @@ Maps, slides and CAD constraints come after these, each with its own plan.
 - Measured in a browser without a graphics card, on made-up shapes; not tried on a real tablet with a pen.
 - Opening 50,000 objects without tiles took 23 seconds, which has to be fixed in step 1.
 - No images, gradients, frames, guides by hand or work of two people at once on the canvas.
+
+* The server parts ran in the Workers runtime on one machine, not in Cloudflare’s cloud: no real network between page and object.
+* The server trials and the editor aren’t joined yet, and cutting shapes on the server can’t be undone in its trial.
 
 ## Sources
 

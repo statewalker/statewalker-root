@@ -3,13 +3,14 @@ import { around, at, type Box, boxOf, corners, I, inv, type Matrix, move, mul, p
 import { type Anchor, boundsOf, hits, kindOf, ownBox, type Sub } from "./kinds.js";
 import { frameOf, tops } from "./commands.js";
 import { type Node, newId } from "./scene.js";
-import { lessThan, moreThan, param } from "dragology";
-import { gesture } from "./drag.js";
+import simplify from "simplify-js";
+import { gesture, type Keys } from "./drag.js";
+import type { Reach } from "./reach.js";
 import type { Editor } from "./editor.js";
 
 export interface Press { p: Point; x: number; y: number; shift: boolean; alt: boolean; ctrl: boolean; pressure: number; pen: boolean; double?: boolean }
 export interface Tool { title: string; key: string; icon: string; cursor: string; down?(e: Editor, a: Press): Drag | void; key2?(e: Editor, key: string): boolean; leave?(e: Editor): void }
-export interface Drag { move?(a: Press): void; end?(a: Press, far: boolean): void; cancel?(): void }
+export interface Drag { /** What can be reached from here, for the one who follows the pointer. */ reach?(keys: Keys): Reach; move?(a: Press): void; end?(a: Press, far: boolean): void; cancel?(): void }
 
 export function pick(e: Editor, a: Point): Node | undefined {
   const { scene, view } = e, s = 4 / view.zoom;
@@ -22,10 +23,11 @@ export function taken(e: Editor, n: Node, inGroup?: string): Node {
   let out = n; for (let p = n.parent ? e.scene.get(n.parent) : undefined; p && p.kind !== "layer" && p.id !== inGroup; p = p.parent ? e.scene.get(p.parent) : undefined) out = p;
   return out;
 }
-const snapTo = (e: Editor, ids: readonly string[], b: Box, far: number) => {
+/** How far `b` has to go to stand on each line of the other objects in sight, and that line. */
+const lines = (e: Editor, ids: readonly string[], b: Box) => {
   const mine = new Set(ids.flatMap((i) => [i, ...[...e.scene.under(i)].map((n) => n.id)])), seen = e.view.seen, others = e.view.in(seen).filter((n) => !mine.has(n.id) && n.kind !== "ink" && n.kind !== "arrow" && !e.scene.is("locked", n)).slice(0, 300).map((n) => boundsOf(n, e.scene)!);
-  const best = (own: number[], all: number[]) => { let d = far, at: number | undefined; for (const o of own) for (const v of all) if (Math.abs(v - o) < Math.abs(d)) { d = v - o; at = v; } return at === undefined ? { d: 0 } : { d, at }; };
-  return { x: best([b.x, b.x + b.w / 2, b.x + b.w], others.flatMap((o) => [o.x, o.x + o.w / 2, o.x + o.w])), y: best([b.y, b.y + b.h / 2, b.y + b.h], others.flatMap((o) => [o.y, o.y + o.h / 2, o.y + o.h])) };
+  const all = (own: number[], lines: number[]): [number, number][] => lines.flatMap((v) => own.map((o): [number, number] => [v - o, v]));
+  return { x: all([b.x, b.x + b.w / 2, b.x + b.w], others.flatMap((o) => [o.x, o.x + o.w / 2, o.x + o.w])), y: all([b.y, b.y + b.h / 2, b.y + b.h], others.flatMap((o) => [o.y, o.y + o.h / 2, o.y + o.h])) };
 };
 /** To a hundredth of a pixel, so that what is stored has no more digits than were drawn. */
 const fine = (e: Editor, v: number) => { const k = 10 ** Math.max(0, Math.ceil(2 + Math.log10(e.view.zoom))); return Math.round(v * k) / k; };
@@ -36,10 +38,9 @@ function moving(e: Editor, a: Press): Drag {
   type S = { dx: number; dy: number; copy: boolean; lines: { x?: number; y?: number }[] };
   return gesture<S>(e, a, {
     start: { dx: 0, dy: 0, copy: false, lines: [] }, grab: (s) => ({ x: a.p.x + s.dx, y: a.p.y + s.dy }),
-    spec(d, { shift, alt, ctrl }) {
-      const from: S = { dx: 0, dy: 0, copy: alt, lines: [] }, x = param<S>("dx"), y = param<S>("dy");
-      const free = shift ? d.closest([d.vary(from, x), d.vary(from, y)], { stickiness: 4 }) : d.vary(from, [x, y]); if (ctrl || !w) return free;
-      return free.changeResult(({ dropState: s }) => { const to = snapTo(e, ids, { ...w, x: w.x + s.dx, y: w.y + s.dy }, 6 / e.view.zoom), okX = !shift || s.dx !== 0, okY = !shift || s.dy !== 0; return { dropState: { ...s, dx: s.dx + (okX ? to.x.d : 0), dy: s.dy + (okY ? to.y.d : 0), lines: [...(okX && to.x.at !== undefined ? [{ x: to.x.at }] : []), ...(okY && to.y.at !== undefined ? [{ y: to.y.at }] : [])] } }; });
+    reach(d, { shift, alt, ctrl }) {
+      const from: S = { dx: 0, dy: 0, copy: alt, lines: [] }, free = shift ? d.closest([d.vary(from, ["dx"]), d.vary(from, ["dy"])], 4 / e.view.zoom) : d.vary(from, ["dx", "dy"]); if (ctrl || !w) return free;
+      const to = lines(e, ids, w); return d.snap(free, 6 / e.view.zoom, to.x, to.y);
     },
     show(s) {
       if (s.copy && !copies) { for (const [id, m] of was) put(id, m); ids = copies = e.now("duplicate", { ids: own, by: [0, 0] }); e.select(ids); }
@@ -58,7 +59,7 @@ export function byHandle(e: Editor, what: string, a: Press): Drag | void {
   const inFrame = (m: Matrix) => mul(f.m, mul(m, back));
   if (what === "turn") {
     const own = parts(f.m).turn, step = Math.PI / 12, by = (r: number) => around(mid.x, mid.y, turn(r));
-    return gesture<{ r: number }>(e, a, { start: { r: 0 }, grab: (s) => at(by(s.r), a.p.x, a.p.y), spec: (d, { shift }) => shift ? d.closest(Array.from({ length: 24 }, (_, i) => ({ r: i * step - own }))) : d.vary({ r: 0 }, param("r")), show(s) { let g = ((s.r * 180) / Math.PI) % 360; if (g > 180) g -= 360; if (g <= -180) g += 360; e.hint = `${Math.round(g)}°`; carry(by(s.r)); }, done: touch });
+    return gesture<{ r: number }>(e, a, { start: { r: 0 }, grab: (s) => at(by(s.r), a.p.x, a.p.y), reach: (d, { shift }) => shift ? d.only(Array.from({ length: 24 }, (_, i) => ({ r: i * step - own }))) : d.vary({ r: 0 }, ["r"], { r: [-Math.PI, Math.PI] }), show(s) { let g = ((s.r * 180) / Math.PI) % 360; if (g > 180) g -= 360; if (g <= -180) g += 360; e.hint = `${Math.round(g)}°`; carry(by(s.r)); }, done: touch });
   }
   const sx = what.includes("w") ? -1 : what.includes("e") ? 1 : 0, sy = what.includes("n") ? -1 : what.includes("s") ? 1 : 0, one = start.size === 1 ? [...start.values()][0] : undefined, own = one && kindOf(one).resize;
   type S = { w: number; h: number; skew: number };
@@ -67,11 +68,11 @@ export function byHandle(e: Editor, what: string, a: Press): Drag | void {
   const now: S = { w: b.w, h: b.h, skew: 0 };
   return gesture<S>(e, a, {
     start: now, grab(s) { if (s.skew) return at(mul(f.m, bent(s)), p0.x, p0.y); return at(f.m, p0.x + (s.w - b.w) * sx, p0.y + (s.h - b.h) * sy); },
-    spec(d, { shift, alt }) {
-      if (alt && !(sx && sy)) return d.vary(now, param("skew"), { constraint: (s) => [lessThan(s.skew, 1.4), moreThan(s.skew, -1.4)] });
-      const least = 1 / e.view.zoom, atLeast = (s: S) => [moreThan(s.w, least), moreThan(s.h, least)];
-      if (shift && sx && sy) return d.varyFunc([1], ([k]) => ({ w: b.w * k, h: b.h * k, skew: 0 }), { constraint: atLeast });
-      return d.vary(now, [...(sx ? [param<S>("w")] : []), ...(sy ? [param<S>("h")] : [])], { constraint: (s) => [...(sx ? [moreThan(s.w, least)] : []), ...(sy ? [moreThan(s.h, least)] : [])] });
+    reach(d, { shift, alt }) {
+      if (alt && !(sx && sy)) return d.vary(now, ["skew"], { skew: [-1.4, 1.4] });
+      const least = 1 / e.view.zoom, to: [number, number] = [least, Infinity];
+      if (shift && sx && sy) return d.varyFunc([1], ([k]) => ({ w: b.w * k, h: b.h * k, skew: 0 }), [[least / Math.min(b.w || Infinity, b.h || Infinity), Infinity]]);
+      return d.vary(now, [...(sx ? ["w" as const] : []), ...(sy ? ["h" as const] : [])], { w: to, h: to });
     },
     show(s) {
       if (s.skew) { if (own) restore(); e.hint = `${Math.round((s.skew * 180) / Math.PI)}° skew`; carry(inFrame(bent(s))); return; }
@@ -86,7 +87,7 @@ const made = (kind: "rect" | "ellipse"): Tool["down"] => (e, a) => {
   const id = newId(), from = a.p, back = inv(e.scene.world(e.scene.get(e.layer ?? ""))); type S = { w: number; h: number };
   return gesture<S>(e, a, {
     start: { w: 0, h: 0 }, grab: (s) => ({ x: from.x + s.w, y: from.y + s.h }),
-    spec: (d, { shift }) => shift ? d.closest([d.varyFunc([0], ([k]) => ({ w: k, h: k })), d.varyFunc([0], ([k]) => ({ w: k, h: -k }))]) : d.vary({ w: 0, h: 0 }, [param("w"), param("h")]),
+    reach: (d, { shift }) => shift ? d.closest([d.varyFunc([0], ([k]) => ({ w: k, h: k })), d.varyFunc([0], ([k]) => ({ w: k, h: -k }))]) : d.vary({ w: 0, h: 0 }, ["w", "h"]),
     show(s) { const w = fine(e, Math.abs(s.w)), h = fine(e, Math.abs(s.h)), part = { m: mul(back, move(from.x + Math.min(0, s.w), from.y + Math.min(0, s.h))), props: { w, h } }; if (e.scene.get(id)) e.scene.patch(id, part); else e.now("create", { node: { id, kind, parent: e.layer, style: { ...e.paint }, ...part } }); e.hint = `${Math.round(w)} × ${Math.round(h)}`; },
     done(kept) { if (!kept) return; e.last = { name: "create", args: { node: e.scene.get(id) } }; e.take("select"); e.select([id]); },
   });
@@ -97,7 +98,7 @@ export function arrowEnd(e: Editor, a: Press, id: string, which: "from" | "to", 
   const p = at(back, a.p.x, a.p.y), start: S = { x: p.x, y: p.y }; let under: string | undefined; const other = was.props[which === "from" ? "to" : "from"].node;
   const g = gesture<S>(e, a, {
     start, grab: (s) => at(there, s.x, s.y),
-    spec: (d, { ctrl }) => d.reactTo(() => (ctrl ? undefined : under), (node) => d.vary<S>({ ...start, ...(node && { node }) }, [param("x"), param("y")])),
+    also: () => under, reach: (d, { ctrl }) => d.vary({ ...start, ...(under && !ctrl && { node: under }) }, ["x", "y"]),
     show(s) { e.target = s.node; const n = e.scene.get(id) ?? was; e.scene.put({ ...n, order: e.scene.get(id)?.order ?? e.scene.above(was.parent), props: { ...was.props, [which]: { x: fine(e, s.x), y: fine(e, s.y), ...(s.node && { node: s.node }) } } }); },
     done(kept) { if (!kept) return; e.last = { name: fresh ? "create" : "set", args: fresh ? { node: e.scene.get(id) } : { ids: [id], props: { [which]: e.scene.get(id)!.props[which] } } }; if (fresh) e.take("select"); e.select([id]); },
   });
@@ -111,7 +112,11 @@ const ink = (marker: boolean): Tool["down"] => (e, a) => {
   put();
   return {
     move(b) { if (Math.hypot(b.p.x - last.x, b.p.y - last.y) * e.view.zoom < 1.2) return; last = b.p; points.push(+(b.p.x - a.p.x).toFixed(2), +(b.p.y - a.p.y).toFixed(2), b.pen ? +b.pressure.toFixed(2) : 0.5); put(); },
-    end() { e.scene.commit(); e.last = { name: "create", args: { node: { ...e.scene.get(id)!, props: { size, points: `${points.length / 3} points` } } } }; e.changed(); },
+    end() {
+      // A pen gives some hundred points a second; what can't be seen missing goes.
+      const all = Array.from({ length: points.length / 3 }, (_, i) => ({ x: points[i * 3], y: points[i * 3 + 1], p: points[i * 3 + 2] })); points.splice(0, points.length, ...simplify(all, 0.3 / e.view.zoom, true).flatMap((q) => [q.x, q.y, (q as typeof all[0]).p])); put();
+      e.scene.commit(); e.last = { name: "create", args: { node: { ...e.scene.get(id)!, props: { size, points: `${points.length / 3} points, ${all.length} drawn` } } } }; e.changed();
+    },
     cancel() { e.scene.cancel(); e.changed(); },
   };
 };
@@ -161,7 +166,7 @@ export const TOOLS: Record<string, Tool> = {
       const to = e.scene.world(n), back = inv(to), p0 = at(back, a.p.x, a.p.y), one = n.props.subs[hit.s].points[hit.i], own = hit.part === "point" ? { x: one.x, y: one.y } : { x: one[hit.part]![0], y: one[hit.part]![1] }; type S = { x: number; y: number };
       return gesture<S>(e, a, {
         start: own, grab: (s) => at(to, p0.x + s.x - own.x, p0.y + s.y - own.y),
-        spec: (d, { shift }) => shift ? d.closest([d.vary(own, param("x")), d.vary(own, param("y"))], { stickiness: 4 }) : d.vary(own, [param("x"), param("y")]),
+        reach: (d, { shift }) => shift ? d.closest([d.vary(own, ["x"]), d.vary(own, ["y"])], 4 / e.view.zoom) : d.vary(own, ["x", "y"]),
         show(s) {
           const subs: Sub[] = structuredClone(n.props.subs), p = subs[hit.s].points[hit.i], x = fine(e, s.x), y = fine(e, s.y);
           if (hit.part === "point") { p.x = x; p.y = y; } else { p[hit.part] = [x, y]; const o = hit.part === "in" ? "out" : "in"; if (p[o] && !a.alt) { const l = Math.hypot(...p[o]!), k = Math.hypot(x, y) || 1; p[o] = [(-x / k) * l, (-y / k) * l]; } }
