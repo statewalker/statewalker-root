@@ -2,7 +2,7 @@
 
 > Jan 1, 2027. Kept copy of [the live page](https://claude.ai/artifact/Sq7pWBnSejjyPhHqEt5Wpj), taken 2027-01-01.
 
-A small file, `<name>.extraction.json`, names the files by masks and describes the fields to find in them. The owner’s model fills typed Parquet tables from those files, with the exact words behind each value. SQL queries, query pages, notebooks and scripts then read these tables as they read any data file today. Only a file whose text changed, or a field whose description changed, is asked again. By default a small, cheap model reads every file, and a larger one is asked where a check fails. For rare things in many files, the definition can carry searches that choose the files first.
+A small file, `<name>.extraction.json`, names the files by masks and describes the fields to find in them. The owner’s model fills typed Parquet tables from those files, with the exact words behind each value. SQL queries, query pages, notebooks and scripts then read these tables as they read any data file today. Only a file whose text changed, or a field whose description changed, is asked again. By default a small, cheap model reads every file alone. A definition can name a larger one, asked where a check fails. For rare things in many files, the definition can carry searches that choose the files first.
 
 Most of the machinery exists in the platform: text of PDF, Word, Excel and scanned files, file masks, typed answers from a model, resumable jobs, token limits, checked quotes, DuckDB. The work is one new fragment, `org.statewalker.extractions`.
 
@@ -157,7 +157,7 @@ The search commands of today answer at most 100 results, or 200 lines for a patt
 
 ## Which model
 
-**Proposed: a small model reads everything, and a large one is asked only where a check fails or a “yes” needs confirming.** At today’s prices, a small model that reads all the files costs far less than a large one that reads a third of them.
+**A small model reads everything. Where the definition names a large one, it is asked where a check fails and to confirm each “yes”.** At today’s prices, a small model that reads all the files costs far less than a large one that reads a third of them.
 
 ### Price and time
 
@@ -217,7 +217,29 @@ Three sizes of Qwen3.5 filled 8 fields (governing law, date, six yes/no question
 - **A quote in the text does not prove the answer.** Of the 4B model’s values whose quote was really there, 75% were right. So the large model should also confirm what the small one found in yes/no fields, and it needs only the quote and the text around it for that.
 - **A local model costs nothing per token, and time.** At 63 seconds a file, 1,000 short contracts take about 17 hours on such a machine.
 
-The sets are small (160 and 95 answers), so differences of a few points mean nothing. Claude was not measured here.
+The sets are small (160 and 95 answers), so differences of a few points mean nothing. Claude’s answers on the same contracts follow.
+
+### Haiku, Sonnet and Opus, measured
+
+**Haiku alone is about as often right as Opus alone, for a twentieth of the price.** The function of step 1 filled the same 8 fields of the same 32 contracts on 1 January 2027, through the Claude CLI: 190 requests, none failed. “A + B” means that A reads the contract, and B confirms each “yes” and repairs what failed the checks.
+
+|  | Right, short | Right, long | “Yes” answers that are right, short | The same, long | “Yes” found, short | The same, long | 1,000 short files | 1,000 long files | One file, short, then long |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Nothing answered | 67% | 39% |  |  |  |  |  |  |  |
+| Haiku 5.5 | 89% | 86% | 63% | 86% | 85% | 86% | $1.54 | $4.20 | 8 s, 18 s |
+| Sonnet 5.6 | 91% | 88% | 65% | 88% | 85% | 83% | $16.65 | $44.25 | 4 s, 7 s |
+| Opus 5.6 | 92% | 89% | 71% | 88% | 85% | 86% | $33.77 | $92.37 | 5 s, 10 s |
+| Haiku + Sonnet | 92% | 87% | 76% | 96% | 80% | 77% | $7.84 | $17.68 | 11 s, 21 s |
+| Haiku + Opus | 93% | 87% | 77% | 91% | 85% | 83% | $13.02 | $27.68 | 11 s, 21 s |
+| Sonnet + Opus | 93% | 87% | 77% | 88% | 85% | 80% | $28.89 | $65.16 | 7 s, 11 s |
+
+Prices are list prices, without discounts, for the tokens really used, reasoning included. A short contract has 4,000 to 13,000 characters, a long one 28,000 to 48,000.
+
+- **No plan is clearly the most often right.** The best and the worst differ by 6 answers of 160 on the short contracts, and by 3 of 95 on the long ones. Another run could change their order.
+- **A second model removes wrong “yes” answers.** On short contracts, 63% of Haiku’s “yes” answers are right, and 76 or 77% after Sonnet or Opus has confirmed them. That costs 4 to 8 times as much as Haiku alone.
+- **It also removes some right ones.** On long contracts Haiku finds 86% of the cases, 83% once Opus confirms and 77% once Sonnet does.
+
+**Decided on 1 January 2027: Haiku reads alone by default.** A definition can name Opus as the larger model, for tables where a wrong “yes” costs more than the request. Without one, a value that fails the checks twice is left empty, with the reason.
 
 ## How it runs
 
@@ -296,7 +318,7 @@ Each step is a ticket. Steps 4 to 7 can go side by side.
 
 ## Risks and what was not tried
 
-- **Only small local models were asked.** What Haiku, Sonnet and Opus get right on these contracts, and what they really cost, is unknown until step 1. The trial is ready (`extract.py`, 44 requests a model) and needs the Claude CLI on Mikhail’s computer, as the other trials do.
+- **The models were measured once, on 32 contracts.** The trial tells large differences, not small ones, and says nothing of invoices or notes. Each definition is still tried on some files before it runs on all.
 - **The searches were measured on one kind of document.** Contracts are long and say one thing in many ways. Notes, invoices or code may be easier to search. The lawyers’ marks are also debatable in places.
 - **The agent that searches and reads as it goes was not tried.** Its verdict rests on published work and on the design.
 - **The Parquet files were read by DuckDB 2.0.1 for Node**, not by the WebAssembly build inside the platform. Step 2 tests that one.
