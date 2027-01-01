@@ -1,0 +1,32 @@
+{
+  "name": "vector-graphics-trial",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@chenglou/pretext": "^1.0.0",
+    "@maplibre/geojson-vt": "^7.1.1",
+    "@types/rbush": "^4.0.0",
+    "@types/three": "^0.188.0",
+    "dragology": "^0.2.0",
+    "earcut": "^3.3.0",
+    "esbuild": "^0.28.2",
+    "fractional-indexing": "^4.0.0",
+    "paper": "^0.17.1",
+    "perfect-arrows": "^0.3.7",
+    "perfect-freehand": "^1.2.3",
+    "pixi.js": "^8.24.0",
+    "rbush": "^4.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tess2": "^1.0.0",
+    "three": "^0.188.0",
+    "typescript": "^7.1.2"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0"
+  }
+}

@@ -1,0 +1,2 @@
+import http from "node:http"; import { readFile } from "node:fs/promises"; import { join, extname } from "node:path";
+const root = new URL("./dist", import.meta.url).pathname; http.createServer(async (q, r) => { try { const p = new URL(q.url, "http://x").pathname; const b = await readFile(join(root, p === "/" ? "index.html" : p)); r.setHeader("content-type", { ".js": "text/javascript", ".html": "text/html" }[extname(p === "/" ? "a.html" : p)] ?? "application/octet-stream"); r.end(b); } catch { r.statusCode = 404; r.end(); } }).listen((+process.env.PORT || 4567));
