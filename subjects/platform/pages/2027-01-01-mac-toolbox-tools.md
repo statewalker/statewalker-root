@@ -2,7 +2,12 @@
 
 > Jan 1, 2027. Kept copy of [the live page](https://claude.ai/artifact/KbAY8J5CeH8AMLRftEg1dc), taken 2027-01-01.
 
-Build four sets of tools, in this order: **PDF documents, recordings to text, document translation, pictures**. People demonstrably pay for these four, they work on files the platform already stores, searches and gives to agents, and the libraries tried for them run on our hosts. Leave out the Mac utilities, the video downloader and, as products of their own, the small developer tools.
+Build the tools that need no AI first: **PDF documents, then pictures, then other documents**. Recordings to text, searchable scans and translation follow. People demonstrably pay for these sets, they work on files the platform already stores, searches and gives to agents, and the libraries tried for them run on our hosts. Leave out the Mac utilities, the video downloader and, as products of their own, the small developer tools.
+
+Two rules were set on 1 January 2027:
+
+- **No GPL-like packages** (GPL, LGPL, AGPL), not even as an optional install. This rules out FFmpeg, libheif for HEIC photos, 7-Zip and LibreOffice.
+- **Tools without AI first**, for PDFs, pictures and documents.
 
 The revenue figures show that people pay, not what we would earn. Most belong to leaders with years of distribution.
 
@@ -53,18 +58,20 @@ Within PDF, one provider shows what is used most. Smallpdf reports [compress 34%
 
 | Order | Fragment | Commands | What exists already | Size |
 | --- | --- | --- | --- | --- |
-| 1 | `org.statewalker.pdf-tools` | Compress; merge, split, reorder, rotate; pictures to PDF and back; password; fill a form, place a signature; redact for good; make a scan searchable | The viewer, text reading and text recognition (`pdf`, `ocr`) | Medium |
-| 2 | `org.statewalker.transcripts` | Transcribe audio or video with times; save as Markdown or subtitles. The recording then becomes a document for search, wikis and reports | Jobs, search, collections, reports | Medium |
-| 3 | `org.statewalker.translate` | Translate a Word, PowerPoint, Markdown or subtitle file into a copy that keeps its layout | Agents already edit Word and PowerPoint files in place | Small |
-| 4 | Commands in `org.statewalker.image` | Compress, resize, convert (HEIC too), remove location and camera data, blur an area; then remove the background | The viewer and thumbnails | Small, background removal apart |
-| Later | `org.statewalker.media` | Cut, mute, take the sound out, then compress and burn in subtitles | Nothing | Large for compression |
+| 1 | `org.statewalker.pdf-tools` | Merge, split, reorder, rotate; compress; pictures to PDF and back; password; redact for good; fill a form, place a signature | The viewer and text reading (`pdf`) | Medium |
+| 2 | Commands in `org.statewalker.image` | Compress, resize, crop, rotate, convert (PNG, JPEG, WebP, AVIF), remove location and camera data, blur an area, watermark | The viewer and thumbnails | Small |
+| 3 | Documents | Markdown to PDF, and other conversions that keep the layout without LibreOffice | Editors and readers of Word, PowerPoint and Markdown | Medium |
+| 4 | `org.statewalker.transcripts` | Transcribe audio or video with times; save as Markdown or subtitles. The recording then becomes a document for search, wikis and reports | Jobs, search, collections, reports | Medium |
+| 5 | `org.statewalker.pdf-tools` | Make a scan searchable | Text recognition (`ocr`) | Small |
+| 6 | `org.statewalker.translate` | Translate a Word, PowerPoint, Markdown or subtitle file into a copy that keeps its layout | Agents already edit Word and PowerPoint files in place | Small |
+| Later | `org.statewalker.media` | Cut, mute, take the sound out | Nothing | Medium; compressing video only in the page |
 
 Why this order:
 
-1. **PDF first.** It has the widest paid use, and every other document fragment gains from it. Redaction and searchable scans are what companies pay most for, and they fit a server the customer runs.
-2. **Transcripts second.** They bring a new kind of source into the assistant, the wikis and the reports, which none of the converters does.
-3. **Translation third.** The demand is proven and our part is small, since the owner’s model does the translating.
-4. **Pictures fourth.** Much used, rarely paid for alone, and cheap to add.
+1. **PDF first.** It has the widest paid use, and every other document fragment gains from it. Redaction is what companies pay most for, and it fits a server the customer runs.
+2. **Pictures and documents next.** They are much used, need no model and cost nothing to run.
+3. **Recordings to text** bring a new kind of source into the assistant, the wikis and the reports. They need a speech model.
+4. **Translation last.** The demand is proven and our part is small, since the owner’s model does the translating.
 
 Each tool is an ordinary command. People find it in a file’s menu, agents and MCP clients call it, it runs on many files as a job, and it always writes a new file. That is also Toolbox’s rule: originals never change.
 
@@ -96,9 +103,9 @@ What limits each environment:
 - **Node and Bun** can compress video much faster with Mediabunny’s server package: 10 s of 720p in 2.1 s. It installs 357 MB of native code.
 - **Large engines.** ffmpeg (35 MB) and Typst (28 MB) pass the 25 MB limit of a shipped file, so they must be cut in parts.
 - **Small repairs.** HEIC, 7z, ffmpeg and Typst needed changes to how they load before workerd accepted them.
-- **Licences.** ffmpeg.wasm is GPL, so it should stay an optional install, apart from our MIT packages. HEIC and 7z are LGPL.
+- **Licences.** ffmpeg.wasm is GPL; the HEIC and 7z libraries are LGPL. None of them is used. A video can still be compressed in the page, with the browser’s own codecs.
 
-Not tried yet: PDF compression, redaction, form filling, the searchable layer and background removal. Each needs a short trial before its ticket is written.
+PDF compression, redaction, a filled form with a signature and an invisible text layer were tried afterwards, and pass in Node and workerd. Background removal was not tried.
 
 ## All 102 tools
 
