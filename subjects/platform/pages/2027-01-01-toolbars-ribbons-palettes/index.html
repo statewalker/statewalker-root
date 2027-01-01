@@ -39,7 +39,7 @@ pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);padding:16
 .row{display:flex;align-items:center;gap:6px;border-radius:5px}.row>button:first-child,.row>span{flex:1;justify-content:flex-start;padding:0 8px;min-height:30px;text-align:start;overflow:hidden}.row>span{padding-block:5px}.row.on{background:var(--s);color:var(--a)}.f{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;padding:4px 0}.f>b{font-weight:500}
 .pal{position:absolute;z-index:3;background:var(--w);border:1px solid var(--l);border-radius:9px;box-shadow:0 6px 20px #0003;max-width:calc(100% - 8px)}.pal.g{padding:3px 5px;border-inline-start:1px solid var(--l)}.pal.v{flex-direction:column;padding:3px}.pal.pan{width:214px;padding-bottom:8px}
 .sel{position:absolute;z-index:4;display:flex;align-items:center;gap:2px;background:var(--w);border:1px solid var(--a);border-radius:8px;padding:2px 5px;box-shadow:0 4px 14px #0003;white-space:nowrap}
-.doc{height:100%;overflow:auto;background:var(--w);padding:38px max(18px,10%)}.doc>*{margin:0 0 10px;padding:3px 6px;border-radius:4px;cursor:text;font-size:16px;line-height:1.5}.doc>.on{background:var(--s)}.doc .h{font-size:25px;font-weight:600}.doc .q{border-inline-start:3px solid var(--l);padding-inline-start:12px;color:var(--m)}.doc .l::before{content:"• "}.doc .hr{border-top:2px solid var(--l);height:8px;padding:0}.doc table{font-size:14px}.doc td{border:1px solid var(--l);padding:5px 8px;font-weight:400}
+.mock .hand{position:absolute;z-index:3;color:var(--m)}.mock .hand:hover,.mock .hand[aria-expanded=true]{background:var(--s);color:var(--a)}.doc{height:100%;overflow:auto;background:var(--w);padding:38px max(18px,10%)}.doc>*{margin:0 0 10px;padding:3px 6px;border-radius:4px;cursor:text;font-size:16px;line-height:1.5}.doc>.on{background:var(--s)}.doc .h{font-size:25px;font-weight:600}.doc .q{border-inline-start:3px solid var(--l);padding-inline-start:12px;color:var(--m)}.doc .l::before{content:"• "}.doc .hr{border-top:2px solid var(--l);height:8px;padding:0}.doc table{font-size:14px}.doc td{border:1px solid var(--l);padding:5px 8px;font-weight:400}
 .code{height:100%;overflow:auto;background:var(--w);padding:12px 0;font:14px/1.3 ui-monospace,Menlo,monospace}.ln{display:flex;align-items:center;white-space:pre;min-height:28px;padding-inline-end:12px}.ln.on{background:light-dark(#fff3c4,#4b3f12)}.mock .ln button{min-width:40px;min-height:28px;color:transparent}.mock .ln button[aria-pressed=true]{background:none;color:#d92d20}.ln em{font-style:normal;color:var(--a);margin-inline-start:18px;font-family:Inter,sans-serif}
 .foot{display:flex;gap:2px;align-items:center;border-top:1px solid var(--l);background:var(--c);padding:4px 6px;overflow-x:auto}.mock .foot button{min-width:42px;min-height:42px}.foot .g{gap:0}
 .sheet{position:absolute;inset:auto 0 0;z-index:5;background:var(--w);border-top:1px solid var(--l);border-radius:12px 12px 0 0;box-shadow:0 -8px 24px #0003;max-height:58%;overflow:auto}
@@ -89,13 +89,14 @@ pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);padding:16
 <tr><td>Done once</td><td>Bar over the document, can float by group</td><td>The same bar, shorter</td><td>Run control first in the bar, can float</td><td>Bar at the foot, the rest under “…”</td></tr>
 <tr><td>Values</td><td>In the bar; all of them in Properties</td><td>Those of the tool in hand in the bar; all in Properties</td><td>None</td><td>Properties, as a sheet from below</td></tr>
 <tr><td>Parts</td><td>Outline, slides, closed at first</td><td>Layers, open at first</td><td>Variables, call stack, open at first</td><td>Sheet from below</td></tr>
-<tr><td>At the selection</td><td>Bold, link, comment</td><td>Colour, copy, delete</td><td>Values at the line</td><td>The same</td></tr>
+<tr><td>At the selection</td><td>A handle beside the paragraph, which opens its tools on a click</td><td>Colour, copy, delete</td><td>Values at the line</td><td>The same</td></tr>
 </tbody></table>
-<h3 style="margin-top:28px">Five rules</h3>
+<h3 style="margin-top:28px">Six rules</h3>
 <ul>
 <li><b>Everything is also in the menus.</b> Whatever a person closes or floats, its tools stay there, in the list of commands and on their keys.</li>
 <li><b>A palette belongs to its kind of document.</b> Layers leave when a text comes to the front, and come back with the drawing, where they were.</li>
 <li><b>A panel exists once.</b> There is one Properties and one Layers for all editors, as there is one Outline. They fill with the document in front.</li>
+<li><b>Nothing covers a text by itself.</b> Its tools open from the handle, beside the paragraph and never over it.</li>
 <li><b>What floats stays inside the document's area</b> and can be moved and docked with the keyboard.</li>
 <li><b>A tool that can't work now is greyed, not removed,</b> so the others keep their places. Only the strip at the selection comes and goes.</li>
 </ul>
@@ -132,7 +133,7 @@ context.outline({ entries, active, go, hide, lock, move });</pre>
 <h3 style="margin-top:28px">Steps</h3>
 <ol>
 <li><b>Values join the list.</b> Zoom, paragraph style and the like become tools the page draws, so they also reach the menus and the phone.</li>
-<li><b>The strip at the selection</b> becomes the page's. The rich text editor gives up its own, and Word and Markdown get one.</li>
+<li><b>The handle beside the paragraph</b> becomes the page's, with its tools, for the rich text, Word and Markdown editors. The bar that the rich text editor shows over selected text goes. A canvas gets a strip at the selected shape.</li>
 <li><b>Properties, and Layers from the Outline.</b> Both follow the document in front.</li>
 <li><b>Tools in the hand and palettes.</b> The strip at the canvas's edge, groups and panels pulled out and docked again, places remembered, the phone's foot bar.</li>
 <li><b>A small editor for SVG images</b> proves it on a real canvas. Then maps, and the process debugger's Run control, which is a whole panel today.</li>
@@ -159,7 +160,7 @@ const W={
  debug:{n:'Debugger',file:'total.ts',hand:[],groups:[['Run',[B('go','play','Continue'),B('over','step-forward','Step Over'),B('into','arrow-down-to-line','Step Into'),B('out','arrow-up-from-line','Step Out'),B('again','rotate-ccw','Restart'),B('stop','circle-stop','Stop')]],['File',[B('save','save','Save')]]],pans:['vars','stack','breaks']}};
 const WAY={ours:'One system',bar:'Toolbar',ribbon:'Ribbon',float:'Floating palettes'};
 const PN={layers:['Layers','layers'],props:['Properties','sliders-horizontal'],outline:['Outline','list-tree'],vars:['Variables','variable'],stack:['Call stack','layers'],breaks:['Breakpoints','circle-dot']};
-const NOTE={ours:{c:'Tools are at the edge, the values of the tool in the bar, layers and properties docked. Select a shape: what you need most comes to it.',doc:'A text needs no strip and no open panel, so it gets a bar. Click a paragraph: the strip comes to it. Outline and Properties are one click away.',debug:'Run control comes first in the bar and covers nothing. The values stand at the line, the rest in docked panels.'},
+const NOTE={ours:{c:'Tools are at the edge, the values of the tool in the bar, layers and properties docked. Select a shape: what you need most comes to it.',doc:'A text needs no strip and no open panel, so it gets a bar. Nothing covers the words: the handle beside the paragraph opens its tools. Outline and Properties are one click away.',debug:'Run control comes first in the bar and covers nothing. The values stand at the line, the rest in docked panels.'},
  bar:{c:'Everything in one row, as today. The five drawing tools look like any other button, and the layers wait behind one. On a phone most tools go under “…”.',doc:'For a text a bar is enough. Make the screen a phone to see how much goes under “…”.',debug:'Fine for running. Variables and the call stack wait behind buttons.'},
  ribbon:{c:'Names beside the icons, easy to learn. But to draw a shape, recolour it and save, you change tabs each time.',doc:'What Word does. Good names, more height, and a change of tab between Bold and Insert.',debug:'A lot of height for eight commands.'},
  float:{c:'Photoshop as it was. All is in sight, except the parts of the picture under the palettes. Try moving things out of the way.',doc:'The palettes cover the lines you read, and nothing is where the eye expects it.',debug:'The palettes hide code, which is what VS Code was told about its debug bar.'}};
@@ -175,7 +176,7 @@ const ord=['drawing','map','doc','debug'],w=()=>W[S.work],cv=()=>!!w().canvas,li
 const snap=()=>JSON.stringify([S.work,list(),S.sel]),keep=()=>{past.push(snap());next=[];S.msg='Changed'};
 const back=(a,b)=>{const i=a.findLastIndex(x=>JSON.parse(x)[0]===S.work);if(i<0)return;b.push(snap());const[,l,s]=JSON.parse(a.splice(i,1)[0]);D[S.work]=l;S.sel=s};
 const has=a=>a.some(x=>x.startsWith(`["${S.work}"`));
-function reset(){S.off={};S.sheet='';S.more=false;S.tab=0;S.pts=null;S.tool='select';S.zoom=1;
+function reset(){S.off={};S.hand=false;S.sheet='';S.more=false;S.tab=0;S.pts=null;S.tool='select';S.zoom=1;
  S.open=Object.fromEntries(w().pans.map(p=>[p,S.way==='float'||S.way==='ours'&&S.work!=='doc']));
  S.sel=S.work==='drawing'?2:S.work==='map'?3:1;
  if(S.way==='float'){const W0=$('mock').clientWidth||900,n=phone();let x=8,y=8;if(w().hand.length){S.off.hand=[8,8];x=64}
@@ -241,10 +242,14 @@ function fit(){hidden=[];const bar=$('bar');if(!bar)return;const end=bar.querySe
  const parts=[...bar.querySelectorAll('.g:not(.end)')].flatMap(g=>g.dataset.g==='vals'?[g]:[...g.querySelectorAll('[data-a]')]);
  while(over()&&parts.length){const p=parts.pop();if(p.dataset.a)hidden.unshift(p.dataset.a);const g=p.closest('.g');p.remove();if(!g.querySelector('[data-a],[data-col]'))g.remove()}
  if(S.more&&hidden.length){const all=[...w().hand,...w().groups.flatMap(g=>g[1])];$('mid').insertAdjacentHTML('beforeend',`<div class="more">${hidden.map(id=>btn(all.find(b=>b.id===id),1)).join('')}</div>`)}}
-function strap(){if(S.way!=='ours'||S.work==='debug'||!cur()||S.sheet)return;const el=cv()?$('box'):$('stage').querySelector('.on');if(!el)return;const s=$('stage').getBoundingClientRect(),r=el.getBoundingClientRect();
+function strap(){if(S.way!=='ours'||S.work==='debug'||!cur()||S.sheet)return;if(!cv())return handle();const el=cv()?$('box'):$('stage').querySelector('.on');if(!el)return;const s=$('stage').getBoundingClientRect(),r=el.getBoundingClientRect();
  const all=w().groups.flatMap(g=>g[1]),pick=cv()?['dup','del']:['b','i','h','del'];
  $('stage').insertAdjacentHTML('beforeend',`<div class="sel" id="sel">${cv()?sw():''}${pick.map(i=>btn(all.find(b=>b.id===i))).join('')}</div>`);
  const b=$('sel'),y=r.top-s.top-44;b.style.top=(y<4?Math.min(r.bottom-s.top+8,s.height-44):y)+'px';b.style.left=Math.max(4,Math.min(r.left-s.left,s.width-b.offsetWidth-4))+'px'}
+function handle(){const st=$('stage'),el=st.querySelector('.on');if(!el)return;const s=st.getBoundingClientRect(),r=el.getBoundingClientRect(),all=w().groups.flatMap(g=>g[1]);
+ st.insertAdjacentHTML('beforeend',`<button class="hand" id="hand" data-hand="1" aria-label="Tools of the paragraph" aria-expanded="${!!S.hand}" title="Tools of the paragraph" style="left:${Math.max(0,r.left-s.left-32)}px;top:${r.top-s.top}px">${ic('grip-vertical')}</button>`);
+ if(!S.hand)return;st.insertAdjacentHTML('beforeend',`<div class="sel" id="sel">${['h','q','l','b','i','s','dup','del'].map(i=>btn(all.find(b=>b.id===i))).join('')}</div>`);
+ const b=$('sel'),y=r.bottom-s.top+6;b.style.top=(y+40>s.height?r.top-s.top-44:y)+'px';b.style.left=Math.max(4,Math.min(r.left-s.left,s.width-b.offsetWidth-4))+'px'}
 function measure(){const M=$('mock').getBoundingClientRect(),s=$('stage').getBoundingClientRect(),R=[...$('mock').querySelectorAll('.pal,.sheet,.sel,.more')].map(e=>e.getBoundingClientRect());let n=0;const N=40;
  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=s.left+(i+.5)*s.width/N,y=s.top+(j+.5)*s.height/N;if(!R.some(r=>x>r.left&&x<r.right&&y>r.top&&y<r.bottom))n++}
  $('cov').textContent=Math.round(100-n/N/N*100)+' %';$('free').textContent=Math.round(n/N/N*s.width*s.height/(M.width*M.height)*100)+' %';
@@ -277,7 +282,7 @@ M.addEventListener('keydown',e=>{const g=e.target.closest('[data-grip]');if(g){c
  if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();act(e.shiftKey?'redo':'undo');draw();return}
  if(e.key==='Enter'&&e.target.matches('[data-o]')){S.sel=+e.target.dataset.o;draw()}});
 M.addEventListener('click',e=>{const t=e.target.closest('button,[data-o],svg#svg'),d=t?.dataset;if(!t||t.matches('.grip'))return;
- if(t.id==='more')S.more=!S.more;else if(d.a)act(d.a);else if(d.col){S.c=d.col;if(cur()){keep();cur().c=d.col}}else if(d.tab)S.tab=+d.tab;
+ if(d.hand){S.hand=!S.hand}else if(d.o!==undefined&&!cv()){S.sel=+d.o;S.hand=false}else if(t.id==='more')S.more=!S.more;else if(d.a)act(d.a);else if(d.col){S.c=d.col;if(cur()){keep();cur().c=d.col}}else if(d.tab)S.tab=+d.tab;
  else if(d.open){if(phone()&&S.way==='ours')S.sheet=S.sheet===d.open?'':d.open;else{if(phone())for(const p in S.open)if(p!==d.open)S.open[p]=false;S.open[d.open]=!S.open[d.open]}}
  else if(d.shut){S.open[d.shut]=false;S.sheet='';if(S.way==='ours')delete S.off['p:'+d.shut]}else if(d.dock)delete S.off[d.dock];
  else if(d.hide!==undefined){if(S.work==='map')S.hid[d.hide]=!S.hid[d.hide];else list()[d.hide].off=!list()[d.hide].off}
