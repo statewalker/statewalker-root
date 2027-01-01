@@ -2,7 +2,7 @@
 
 > Jan 1, 2027. Kept copy of [the live page](https://claude.ai/artifact/Sq7pWBnSejjyPhHqEt5Wpj), taken 2027-01-01.
 
-A small file, `<name>.extraction.json`, names the files by masks and describes the fields to find in them. The owner’s model fills typed Parquet tables from those files, with the exact words behind each value. SQL queries, query pages, notebooks and scripts then read these tables as they read any data file today. Only a file whose text changed, or a field whose description changed, is asked again. By default a small, cheap model reads every file, and a larger one is asked where a check fails. For rare things in many files, the definition can carry searches that choose the files first.
+A small file, `<name>.extraction.json`, names the files by masks and describes the fields to find in them. The owner’s model fills typed Parquet tables from those files, with the exact words behind each value. SQL queries, query pages, notebooks and scripts then read these tables as they read any data file today. Only a file whose text changed, or a field whose description changed, is asked again. By default a small, cheap model reads every file alone. A definition can name a larger one, asked where a check fails. For rare things in many files, the definition can carry searches that choose the files first.
 
 Most of the machinery exists in the platform: text of PDF, Word, Excel and scanned files, file masks, typed answers from a model, resumable jobs, token limits, checked quotes, DuckDB. The work is one new fragment, `org.statewalker.extractions`.
 
@@ -157,7 +157,7 @@ The search commands of today answer at most 100 results, or 200 lines for a patt
 
 ## Which model
 
-**Proposed: a small model reads everything, and a large one is asked only where a check fails or a “yes” needs confirming.** At today’s prices, a small model that reads all the files costs far less than a large one that reads a third of them.
+**A small model reads everything. Where the definition names a large one, it is asked where a check fails and to confirm each “yes”.** At today’s prices, a small model that reads all the files costs far less than a large one that reads a third of them.
 
 ### Price and time
 
@@ -239,7 +239,7 @@ Prices are list prices, without discounts, for the tokens really used, reasoning
 - **A second model removes wrong “yes” answers.** On short contracts, 63% of Haiku’s “yes” answers are right, and 76 or 77% after Sonnet or Opus has confirmed them. That costs 4 to 8 times as much as Haiku alone.
 - **It also removes some right ones.** On long contracts Haiku finds 86% of the cases, 83% once Opus confirms and 77% once Sonnet does.
 
-**Proposed after this trial: Haiku reads alone by default.** A definition can name Opus as the larger model, for tables where a wrong “yes” costs more than the request. This would change the plan as agreed, which asks the larger model by default.
+**Decided on 1 January 2027: Haiku reads alone by default.** A definition can name Opus as the larger model, for tables where a wrong “yes” costs more than the request. Without one, a value that fails the checks twice is left empty, with the reason.
 
 ## How it runs
 
