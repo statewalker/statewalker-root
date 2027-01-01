@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Styles and branding</title>
+<meta name="claude:search" content="A proposal, with pictures, for giving one application platform several design styles and customer brands. The reader switches between six looks and three screens of the same app, then reads what works today, what is missing, and the steps to build it.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f4f4f1);--soft:light-dark(#55554f,#b5b5ae);--plane:light-dark(#d8d8d4,#33332f);--line:light-dark(#c9c9c4,#45453f);--y:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;font-weight:500;letter-spacing:-.02em;margin:0 0 14px;max-width:21ch;text-wrap:balance}
+h2{font-size:clamp(24px,2.8vw,32px);line-height:1.12;font-weight:500;letter-spacing:-.015em;margin:0 0 14px;max-width:26ch;text-wrap:balance}
+h3{font-size:17px;font-weight:600;margin:0 0 4px}p{margin:0 0 12px;max-width:68ch}.lead{font-size:18px}
+.stage{background:var(--plane)}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+button{font:500 15px/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:start}
+button small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+button[aria-pressed=true]{background:var(--y);color:#111;border-color:#111}button[aria-pressed=true] small{color:#333}
+button:focus-visible,a:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+img{display:block;max-width:100%;height:auto}#shot{width:100%;aspect-ratio:1.6;background:#888;border:1px solid var(--line)}
+#say{margin:12px 0 0;max-width:80ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:28px 36px;margin-top:20px}
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:760px}
+figure{margin:0}figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+table{border-collapse:collapse;width:100%;margin-top:10px}th,td{text-align:start;vertical-align:top;padding:10px 14px 10px 0;border-top:1px solid var(--line)}th{font-weight:600;border-top:0}
+pre{overflow-x:auto;background:var(--plane);padding:16px;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;margin:14px 0 0}
+ol{padding-inline-start:22px;margin:0;max-width:74ch}li{margin-bottom:12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+.note{font-size:14px;color:var(--soft)}a{color:inherit}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft)}}
+</style></head><body>
+<section class="band" style="padding-bottom:24px"><div class="in">
+<h1>One platform, any look: brand, style and frame</h1>
+<p class="lead">The kitchen sink app can look like Claude Desktop, ChatGPT, Cloudflare OS or Gemini, or carry a customer's own brand, almost without touching the fragments. Colours and fonts already work through today's branding setting. Two things are missing: shapes, and a second arrangement of the page that puts the conversation first.</p>
+</div></section>
+<section class="band stage" style="padding-top:20px"><div class="in">
+<div class="pick" id="styles" role="group" aria-label="Style"></div>
+<div class="pick" id="scenes" role="group" aria-label="Screen"></div>
+<img id="shot" src="img/home-paper.webp" alt="The kitchen sink application in the chosen style" width="1680" height="1050">
+<p id="say" aria-live="polite"></p>
+<p class="note">These are screenshots of the real app, on the new layout with one bar of icons, with a prototype's styles laid over it. Drawn by hand: the greeting, “New chat”, the list of chats, the user's name and the marks. The chat's answer was scripted. “Nordlys Energi” is an invented customer.</p>
+</div></section>
+<section class="band"><div class="in">
+<h2>All four products share one arrangement; only the skin differs</h2>
+<p>Each has a column of named entries with recent chats, one thing in the middle, a start page with a large message box, and no menu bar. So the platform needs one new frame, not four layouts.</p>
+<div class="cols">
+<div><h3>Claude Desktop → “Paper”</h3><p>Warm off-white, a serif for greetings and answers, clay accent, grey-beige selection. Documents open beside the chat.</p></div>
+<div><h3>ChatGPT → “Mono”</h3><p>Black on white with greys only, round buttons, a very round message box. People choose the accent colour themselves.</p></div>
+<div><h3>Cloudflare OS → “Ember”</h3><p>Tight corners, thin lines, small capitals over sections, one orange accent, a faint pattern behind the start page.</p></div>
+<div><h3>Gemini → “Aurora”</h3><p>Pill shapes, thin icons, a blue glow that rises from the bottom, the document as a rounded sheet on that ground.</p></div>
+</div>
+<p class="note" style="margin-top:16px">Mono's greys and Ember's neutrals start from the public packages of <a href="https://developers.openai.com/apps-sdk/concepts/ui-guidelines">OpenAI</a> and Cloudflare (Kumo). Ember's arrangement follows a <a href="https://blog.cloudflare.com/cloudflare-os/">screenshot from Cloudflare</a>, Aurora's one of <a href="https://9to5google.com/2026/07/21/gemini-mac-neural-expressive-redesign/">Gemini for Mac</a>. Paper's and Aurora's colours are matched by eye.</p>
+</div></section>
+<section class="band stage"><div class="in">
+<h2>Three settings that don't depend on each other</h2>
+<div class="cols">
+<div><h3>Brand: who it is</h3><p>Name, logo, icon, accent colour, greeting. Set by the application's owner. A brand wins over the style it stands on.</p></div>
+<div><h3>Style: how it looks</h3><p>A named set of colours for light and dark, fonts and shapes. The application names its style, and may let each person choose another in Settings.</p></div>
+<div><h3>Frame: where things are</h3><p>“Workbench” is the bar of icons with menus, for files and code. “Assistant” is the named column with a start page, for chats and research.</p></div>
+</div>
+<pre>branding: {
+  title: "Nordlys Energi", accent: "#0f6b5c", logo: "assets/logo.svg",
+  style: "mono",                         // new: a named style
+  tokens: { light: { sidebar: "#0d3b36" }, dark: {} },   // exists: wins over the style
+  shape: { control: "6px", composer: "10px" },           // new: corners, icons, widths
+},
+layout: { frame: "assistant", views: [ … ] },            // new: the frame</pre>
+</div></section>
+<section class="band"><div class="in">
+<h2>What the prototype showed about today's code</h2>
+<table class="stack"><thead><tr><th>Part</th><th>Today</th><th>What is needed</th></tr></thead><tbody id="gaps"></tbody></table>
+</div></section>
+<section class="band" style="padding-top:0"><div class="in two">
+<figure><img src="img/beside-paper.webp" width="1680" height="1050" loading="lazy" alt="A chat with a document open beside it, in the Paper style"><figcaption>Assistant frame, Paper: a document beside the chat, moved there with today's “Move to the right”</figcaption></figure>
+<figure><img src="img/work-aurora.webp" width="1680" height="1050" loading="lazy" alt="The editor with files, in the Aurora style"><figcaption>Workbench frame, Aurora: the same style on the editor</figcaption></figure>
+</div></section>
+<section class="band stage"><div class="in">
+<h2>On a phone the styles hold without extra work</h2>
+<div class="phones">
+<figure><img src="img/phone-today.webp" width="585" height="1266" loading="lazy" alt="Phone, new default look"><figcaption>New default</figcaption></figure>
+<figure><img src="img/phone-aurora.webp" width="585" height="1266" loading="lazy" alt="Phone, Aurora"><figcaption>Aurora</figcaption></figure>
+<figure><img src="img/phone-paper.webp" width="585" height="1266" loading="lazy" alt="Phone, Paper"><figcaption>Paper</figcaption></figure>
+</div></div></section>
+<section class="band"><div class="in">
+<h2>How I would build it, after the new layout is merged</h2>
+<ol>
+<li><strong>Named styles and shapes.</strong> The values above, four styles beside the default, and text colours of their own for the bars. Every app can then choose a style with one line.</li>
+<li><strong>The assistant frame.</strong> Named column, recent chats, start page, document beside the chat; on a phone the column is a drawer. Chat, Assistant and Research use it; Files and Code studio keep the workbench.</li>
+<li><strong>Settings, Appearance.</strong> Light, dark or as the system; style and accent colour, where the application allows it.</li>
+<li><strong>Checks.</strong> A test reads every style and fails when text is too faint, and screenshots of each style are kept to compare. The app template shows a full customer brand.</li>
+</ol>
+<h2 style="margin-top:36px">Limits to know before choosing</h2>
+<ol>
+<li>The styles take the manner of these products, not their identity: our own names, no logos of theirs, and open fonts (Google Sans Flex, Source Serif, Geist, Inter, all under the Open Font License). Claude's and OpenAI's own typefaces are not used.</li>
+<li>A fragment cannot bring a style. That keeps the decision of 2026-12-19 that the brand belongs to the application. Styles that people install from a marketplace would need that decision reopened.</li>
+<li>In the four styles, text reaches a contrast of 4.5 to 1 or more on its grounds, in light and dark. A customer's colours can fail this, so the page has to correct or refuse them, as it already does for the accent.</li>
+</ol>
+</div></section>
+<script>{
+const S={today:['New default','platform look'],paper:['Paper','like Claude'],mono:['Mono','like ChatGPT'],ember:['Ember','like Cloudflare OS'],aurora:['Aurora','like Gemini'],acme:['Nordlys Energi','a customer’s brand']},
+V={home:'Start page',chat:'Chat','chat-dark':'Chat, dark',work:'Editor and files'},
+T={today:'The look now being merged, for comparison. The chat fills the width of the page, and an empty chat has no greeting.',paper:'Off-white grounds, a serif for greetings and answers, clay accent.',mono:'Greys only; the message box and buttons are round.',ember:'Tight corners, thin lines, one orange accent.',aurora:'Pills and a blue glow; the content is a rounded sheet.',acme:'Built on Mono: own name, mark, green accent, dark bars, squarer corners. Only the values changed.'},
+W={home:'Assistant frame.',chat:'Assistant frame.','chat-dark':'Assistant frame, dark theme.',work:'Workbench frame.'};
+let s='paper',v='home';const $=i=>document.getElementById(i);
+const has=(s,v)=>!(s==='acme'&&v==='chat-dark');
+const draw=()=>{if(!has(s,v))v='chat';
+$('styles').innerHTML=Object.entries(S).map(([k,[a,b]])=>`<button id="s-${k}" data-s="${k}" aria-pressed="${k===s}">${a}<small>${b}</small></button>`).join('');
+$('scenes').innerHTML=Object.entries(V).map(([k,a])=>`<button id="v-${k}" data-v="${k}" aria-pressed="${k===v}" ${has(s,k)?'':'disabled'}>${a}</button>`).join('');
+$('shot').src='img/'+(v==='chat-dark'?`chat-${s}-dark`:`${v}-${s}`)+'.webp';$('shot').alt=`${S[s][0]}, ${V[v]}`;
+$('say').textContent=(s==='today'?'Workbench frame.':W[v])+' '+T[s]};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.id;if(b.dataset.s)s=b.dataset.s;if(b.dataset.v)v=b.dataset.v;draw();$(id)?.focus()});draw();
+$('gaps').innerHTML=[
+['Colours','Nearly every colour in the shell and the fragments is a named value, so a style replaces them all. States (green, amber, red) are fixed in about ten places.','Nothing for a style. State colours become named values too.'],
+['Fonts','Text and code fonts can be set.','A separate font for headings and answers.'],
+['Shapes','One corner radius. Buttons, tabs, the message box, icon thickness and widths are fixed.','About 15 named values. The prototype needed some 30 style rules for them.'],
+['Dark bars beside white pages','Not possible: the menus, the file list and the tab names use the document’s text colour, so they vanish on a dark bar.','Text colours of their own for the bars.'],
+['Message bubble','Always the accent colour.','A colour of its own, a small change in the chat fragment. The accent is too loud there in these styles.'],
+['Arrangement','One frame. The layout setting says which views open, not how the page is built.','The assistant frame, chosen by the application.'],
+['Start page','An empty chat with suggestions, at the top of a wide page.','A greeting and the message box in the middle.'],
+['Light and dark','A person switches between the two.','“As the system”.']
+].map(r=>`<tr>${r.map((c,i)=>`<td data-l="${['Part','Today','What is needed'][i]}">${i?c:`<strong>${c}</strong>`}</td>`).join('')}</tr>`).join('');
+}</script></body></html>

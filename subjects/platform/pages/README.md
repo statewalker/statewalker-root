@@ -1,0 +1,30 @@
+# Pages
+
+Kept copies of the plans, comparisons and clickable designs that were shown to the human as live
+pages on claude.ai. Each says what was known or proposed on its date, and is not updated: decisions
+are in [`../adr/`](../adr/), and the state of the work is in the tickets. The rules for adding one
+are in [`docs/process/pages.md`](../../../docs/process/pages.md).
+
+GitHub shows an HTML page as source: open its `index.html` from a clone in a browser.
+
+## Index
+
+Newest last. "Live" opens only for people the page is shared with.
+
+- [2026-12-28 fragment-uis-review](2026-12-28-fragment-uis-review.md) ([live](https://claude.ai/artifact/6t6LV2ha3uA6ph2Jqz71CW)): review of the fragments' interfaces by scenario, 14 findings and their fixes (#1135).
+- [2026-12-29 two-pane-files](2026-12-29-two-pane-files/index.html) ([live](https://claude.ai/artifact/55iGsVYf7CgD7cY5JwGnoe)): HTML prototype, two file panes beside the tree in four variants (platform#793).
+- [2026-12-30 notebooks-and-vals-plan](2026-12-30-notebooks-and-vals-plan.md) ([live](https://claude.ai/artifact/FNAZaJ2u3XpcoperM4v6jp)): plan, notebooks and scripts as one application that is deployed on its own (#1158).
+- [2026-12-30 ai-assisted-applications-plan](2026-12-30-ai-assisted-applications-plan.md) ([live](https://claude.ai/artifact/KvQd5EoNKHcyPRN5ZDQ8gq)): plan, applications like NotebookLM, DeepWiki and LLM wikis (#1185).
+- [2026-12-30 commands-in-the-agents-shell](2026-12-30-commands-in-the-agents-shell.md) ([live](https://claude.ai/artifact/6snMBd98aeaAvZMrehBgGB)): what the prototype of our commands in the agent's shell measured (#1190).
+- [2026-12-31 application-review-system](2026-12-31-application-review-system.md) ([live](https://claude.ai/artifact/2qNejbuqXyM3t6EsUr6DvY)): plan, a system that explores, checks and fixes applications (#1203).
+- [2026-12-31 kitchen-sink](2026-12-31-kitchen-sink.md) ([live](https://claude.ai/artifact/RZKWH1vaN1c98CfcxAgmNS)): the kitchen sink application, every fragment with a screenshot (platform#897).
+- [2026-12-31 fragments-and-storybooks](2026-12-31-fragments-and-storybooks.md) ([live](https://claude.ai/artifact/X16r7NA8SeFHGxPCL9sm7z)): what the sandbox's storybooks have that the fragments lacked (platform#900).
+- [2026-12-31 workbench-layout](2026-12-31-workbench-layout/index.html) ([live](https://claude.ai/artifact/1Ath2vSUbAGeMdzjm2btuz)): HTML page, the workbench's layouts to choose from; "one bar of icons" was chosen (platform#977).
+- [2026-12-31 styles-and-branding](2026-12-31-styles-and-branding/index.html) ([live](https://claude.ai/artifact/MBNYo3d7VxPSxpXeYPsJbD)): HTML page, four design styles and a customer's own brand (#1210).
+- [2026-12-31 data-files-as-sql-tables-plan](2026-12-31-data-files-as-sql-tables-plan.md) ([live](https://claude.ai/artifact/HEGiZoVLyyhXESqyEazNk6)): plan, CSV, Excel and Parquet files queried with DuckDB, and pages made of queries (#1225).
+- [2026-12-31 cloudflare-os-and-lovable](2026-12-31-cloudflare-os-and-lovable.md) ([live](https://claude.ai/artifact/6Yt2KUPoozzgf3t4maFjtq)): comparison of Cloudflare OS, Lovable and the platform, with nine steps (#1233).
+- [2026-12-31 cloudflare-os-integration-plan](2026-12-31-cloudflare-os-integration-plan.md) ([live](https://claude.ai/artifact/1YGUAGkobRdsNEeeH4mNbJ)): comparison of Cloudflare OS with the platform, and the steps of an integration (#1241).
+- [2026-12-31 one-coherent-application](2026-12-31-one-coherent-application/index.html) ([live](https://claude.ai/artifact/AxkiiezBW4aRJQFWDniM4e)): HTML page, how the fragments become one application with places (#1246).
+- [2027-01-01 login-and-identities](2027-01-01-login-and-identities.md) ([live](https://claude.ai/artifact/HH3qZrrL5oEJsJsRisWZvf)): comparison of sign-in on the platform, EmDash and Cloudflare OS, with five steps (platform#1073, platform#1074).
+- [2027-01-01 cloudflare-access](2027-01-01-cloudflare-access.md) ([live](https://claude.ai/artifact/9DsSNGq43BkZerXt4kse7n)): Cloudflare Access with CellB and with our public keys (cellb.dev#716).
+- [2027-01-01 extraction-plan](2027-01-01-extraction-plan.md) ([live](https://claude.ai/artifact/Sq7pWBnSejjyPhHqEt5Wpj)): plan, tables filled by a model from files.
