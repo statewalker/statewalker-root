@@ -28,8 +28,8 @@ export function gesture<S extends object>(e: Editor, a: Press, g: Gesture<S>): D
   return {
     reach: (k) => g.reach(d, k),
     move(b) {
-      const k = `${b.shift}${b.alt}${b.ctrl}${g.also?.()}`, t = performance.now(); if (k !== keys) { keys = k; way = ""; const text = JSON.stringify(g.reach(d, b)); now = JSON.parse(text); cost.asked++; cost.bytes += text.length; }
-      const f = follow<S>(now, b.p, way); s = f.s; way = f.way; cost.frames++; cost.ms += performance.now() - t; g.show(s);
+      const k = `${b.shift}${b.alt}${b.ctrl}${g.also?.()}`, t = performance.now(); if (k !== keys && !e.given) { keys = k; way = ""; const text = JSON.stringify(g.reach(d, b)); now = JSON.parse(text); cost.asked++; cost.bytes += text.length; }
+      if (e.given) now = e.given; const f = follow<S>(now, b.p, way); s = f.s; way = f.way; cost.frames++; cost.ms += performance.now() - t; g.show(s);
     },
     end(_, far) { end(far); }, cancel() { end(false); },
   };
