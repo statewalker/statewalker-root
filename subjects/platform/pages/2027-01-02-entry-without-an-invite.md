@@ -22,6 +22,16 @@ Signing in does not change this, because anybody can make a passkey. A keeper ma
 
 A browser that has a key already goes straight to its last application, without any page in between.
 
+## Starting in the browser alone
+
+The main way in needs no server. **Start in This Browser** runs the application in the page, without an account and without a network. The server is there for sharing, collaboration and scaling, and the same application runs in both places.
+
+- **One name.** The name is made from the browser's key, such as `gentle-sparrow-uq3ug6`. The server gives a visitor the same name, so an application keeps its owner and its ID when it moves.
+- **Moving.** File > Move This Application… takes it to the server, with its files and its work half done. It can be taken back.
+- **One list.** The menu shows the applications on the server and those in this browser.
+- **Limits.** What a visitor brings counts towards their storage and their number of applications. Their code waits for a keeper's trust on the server, and runs again in the browser.
+- **One tab at a time** holds a browser's applications. They are lost with the browser's data, so moving one to the server is also how to keep it safe.
+
 ## The tables
 
 One Durable Object of the host keeps them in its SQLite. It is the object that holds the list of people today. The content of an application stays in that application’s own objects.
@@ -76,12 +86,12 @@ These are starting values, and a keeper can change each of them.
 | --- | --- | --- |
 | Applications | 3 | 20 |
 | Storage, all applications together | 200 MB | 2 GB |
-| Kept without any use | 30 days | No end |
+| Kept without any use | No end, until a keeper turns the clean-up on | No end |
 | New visitors from one network address | 10 an hour |  |
 
 - **A full storage** refuses new writes. Reading and deleting still work.
-- **The visitor is told** from the start that their work is kept for 30 days after the last visit, and that signing in keeps it.
-- **Keys nobody uses** should be removed too. An anonymous key goes once it has no application and was not used for 30 days. One that belongs to a person is never removed by itself.
+- **Nobody is removed by surprise.** The clean-up is off until a keeper turns it on, and proposes 90 days without any activity.
+- **Keys nobody uses** go with the clean-up, together with their applications. One that belongs to a person is never removed by itself.
 - **A robot leaves nothing behind.** A key is registered only when somebody presses Start, and the application is made at that moment.
 
 ## What the admin sees
