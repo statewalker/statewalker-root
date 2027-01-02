@@ -109,7 +109,7 @@ export async function trial(
       await run("system.workbench/set-setting", { key, value, scope: "user" });
 
     const context = await browser.newContext({
-      viewport: { width: 1600, height: 1000 },
+      viewport: { width: 1920, height: 1000 },
     });
     const page = await context.newPage();
     page.setDefaultTimeout(20_000);

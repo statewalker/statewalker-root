@@ -50,7 +50,47 @@ const MEASURED = {
     },
   },
 };
-const ASKS = [
+/** Sixty longer invoices of six suppliers: more than an assistant can well read one after another. */
+const ARCHIVE = Array.from({ length: 60 }, (_, i) => {
+  const supplier = ["Alder Timber Ltd", "Bolt & Nut Supply", "Corvin Glues GmbH", "Delta Freight BV", "Ekholm Varnish AB", "Foss Tools Ltd"][i % 6] as string;
+  const cents = 10_000 + ((i * 7919) % 90_000);
+  const date = new Date(Date.UTC(2026, 0, 5 + i));
+  const due = new Date(date.getTime() + 30 * 86_400_000);
+  const day = (d: Date) => d.toISOString().slice(0, 10);
+  const long = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const paid = i % 3 !== 0;
+  const money = (c: number) => (c / 100).toFixed(2);
+  const net = Math.round(cents / 1.2);
+  const terms = `The goods stay the property of ${supplier} until they are paid in full. Complaints about the goods are to be made in writing within eight days of delivery. Delays that come from the carrier, the weather or the authorities give no right to damages. Pallets and crates are lent and are to be given back in good order; those that are not given back within three months are charged at their cost. `;
+  return {
+    file: `${String(i + 1).padStart(3, "0")}-${supplier.split(" ")[0]?.toLowerCase()}.md`,
+    supplier, cents, paid, due: day(due),
+    text: `# ${supplier}\n\nInvoice A-${1000 + i}, ${long(date)}\n\nDelivery note ${7000 + i * 3}, order of the month ${1 + (i % 12)}\n\n| Goods | Net, EUR |\n| --- | --- |\n| ${["Boards", "Screws", "Glue", "Transport", "Varnish", "Blades"][i % 6]}, ${3 + (i % 9)} lots | ${money(net)} |\n\nVAT 20%: ${money(cents - net)}\n\nTotal to pay: ${money(cents)} EUR, at the latest on ${long(due)}\n\n${paid ? `Payment received on ${long(new Date(date.getTime() + 12 * 86_400_000))}, thank you.\n\n` : ""}## Terms\n\n${terms.repeat(4)}\n`,
+  };
+});
+const sums = (of: typeof ARCHIVE) => {
+  const by = new Map<string, number>();
+  for (const a of of) by.set(a.supplier, (by.get(a.supplier) ?? 0) + a.cents);
+  return `${of.length} invoices, ${of.reduce((n, a) => n + a.cents, 0) / 100} euros: ${[...by].map(([n, c]) => `${n} ${c / 100}`).join(", ")}`;
+};
+const ASKS: { name: string; ask: string; expected: string; anew?: boolean }[] = [
+  {
+    name: "many",
+    anew: true,
+    ask: "Make a table of the invoices in notes/workshop/archive: supplier, number, date, total with tax, and whether it is paid. Then tell me how much we still have to pay, and to whom.",
+    expected: sums(ARCHIVE.filter((a) => !a.paid)),
+  },
+  {
+    name: "many-late",
+    ask: "Add the date each one is due to that table. How many unpaid ones are late on 1 March 2026, and how much is that?",
+    expected: sums(ARCHIVE.filter((a) => !a.paid && a.due < "2026-03-01")),
+  },
+  {
+    name: "keep",
+    anew: true,
+    ask: "I want to keep a table of the supplier invoices in notes/workshop/invoices in the project, which I can fill again when new ones come in: supplier, number, date, total with tax, and whether it is paid. Make it, fill it, and tell me how much we still have to pay, and to whom.",
+    expected: "As `table`, and a definition in the project that was filled.",
+  },
   {
     name: "table",
     ask: "Make a table of the supplier invoices in notes/workshop/invoices: supplier, number, date, total with tax, and whether it is paid. Then tell me how much we still have to pay, and to whom.",
@@ -104,8 +144,12 @@ async function say(t: Trial, text: string, row: Row) {
 const place = (t: Trial, name: string) =>
   t.page.getByRole("button", { name, exact: true }).first().click().catch((e) => console.log(e.message));
 const definitions = async (t: Trial) => {
-  const { entries } = await t.run("system.files/list", { uri: uri("workshop") });
-  return (entries as Json[]).map((e) => e.uri as string).filter((u) => u.endsWith(".extraction.json"));
+  const found: string[] = [];
+  for (const folder of ["", "workshop", "workshop/invoices", "workshop/archive"]) {
+    const { entries } = await t.run("system.files/list", { uri: uri(folder) });
+    for (const e of entries as Json[]) if (e.uri.endsWith(".extraction.json")) found.push(e.uri);
+  }
+  return found;
 };
 async function rowsOf(t: Trial) {
   const { files } = await t.run(`${E}/grid`, { definition: DEFINITION });
@@ -157,6 +201,7 @@ await trial(app, "tables", kitchenSinkApp.id, async (t) => {
   await t.step("documents", "setup", async () => {
     await t.write("workshop/.project/manifest.json", JSON.stringify({ name: "workshop", natures: ["org.statewalker.scripts"], scripts: { ai: true } }, null, 2));
     for (const [file, text] of Object.entries(INVOICES)) await t.write(`${AT}/${file}`, text);
+    if (/many/.test(process.env.ONLY ?? "")) for (const { file, text } of ARCHIVE) await t.write(`workshop/archive/${file}`, text);
     await t.write(`${AT}/volta.docx`, docx([["Volta Energie", 0], ["Invoice VE-20260131 of 31 January 2026"], ["Electricity of January, 1,390 kWh"], ["Total with taxes: 389.20 euros"], ["Paid by direct debit on 10 February 2026."]]));
     await t.write(`${AT}/marsh.xlsx`, xlsx("Invoice", [["Marsh Haulage", ""], ["Invoice", "MH-77"], ["Date", "6 February 2026"], ["Transport of timber", "450.00"], ["VAT 20%", "90.00"], ["Total, EUR", "540.00"], ["Deposit received, with thanks", "200.00"], ["Still to pay", "340.00"], ["Pay by", "20 February 2026"]]));
     const made = await t.page.context().newPage();
@@ -166,9 +211,10 @@ await trial(app, "tables", kitchenSinkApp.id, async (t) => {
     await t.run("org.statewalker.scripts/set-grant", { project: uri("workshop"), ai: { tokens: 1_000_000 } });
   });
 
-  for (const { name, ask, expected } of ASKS)
+  for (const { name, ask, expected, anew } of ASKS)
     await t.step(`assistant: ${name}`, "question", async (row) => {
       Object.assign(row, { asked: ask, expected });
+      if (anew) await t.run("org.statewalker.assistant/clear", { confirm: false });
       const before = await definitions(t);
       try {
         await say(t, ask, row);
@@ -181,7 +227,7 @@ await trial(app, "tables", kitchenSinkApp.id, async (t) => {
         }
         // the conversation, then what was made
         await place(t, "Ask");
-        await t.page.getByText(/^Make a tab/).first().click().catch((e) => console.log(e.message));
+        await t.page.getByText(/^(Make a tab|I want to)/).first().click().catch((e) => console.log(e.message));
         await pause(1500);
         await t.shot(`${name}-answer`);
         await place(t, "Files");
