@@ -1,0 +1,121 @@
+From 46647df58b09b4adf34d246bc19085cb668049c2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 18:06:38 +0000
+Subject: [PATCH] Tables from files in the agent's shell: a definition and its
+ files are named by paths (#1246)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_014VQ7zmd1rv8YYj9czt4RFM
+---
+ fragments/org.statewalker.assistant/src/shell.ts       |  2 +-
+ .../org.statewalker.assistant/tests/shell.test.ts      |  8 +++++++-
+ fragments/org.statewalker.extractions/src/commands.ts  |  5 ++++-
+ fragments/org.statewalker.extractions/src/fill.ts      |  2 ++
+ .../org.statewalker.extractions/tests/agents.test.ts   | 10 ++++++++++
+ 5 files changed, 24 insertions(+), 3 deletions(-)
+
+diff --git a/fragments/org.statewalker.assistant/src/shell.ts b/fragments/org.statewalker.assistant/src/shell.ts
+index 0f6dd8092..e61800fbe 100644
+--- a/fragments/org.statewalker.assistant/src/shell.ts
++++ b/fragments/org.statewalker.assistant/src/shell.ts
+@@ -61,7 +61,7 @@ export function shellNames(commands: readonly Command[]): Map<string, Command> {
+ class Usage extends Error {}
+ 
+ /** The arguments that are always files or folders, by their names: any word is a path. */
+-const FILES = /^(uris?|under|folders?|left|right|a|b)$/;
++const FILES = /^(uris?|under|folders?|left|right|a|b|definition)$/;
+ /** Those that take a file or something else (a project's name, a version): a
+  * word is a path where it looks like one (`/notes`, `./a.md`). No other argument is changed. */
+ const FILE_OR_NAME = /^(from|to|files?|database|base|build|project)$/;
+diff --git a/fragments/org.statewalker.assistant/tests/shell.test.ts b/fragments/org.statewalker.assistant/tests/shell.test.ts
+index 99d11e4a6..803986b19 100644
+--- a/fragments/org.statewalker.assistant/tests/shell.test.ts
++++ b/fragments/org.statewalker.assistant/tests/shell.test.ts
+@@ -145,7 +145,11 @@ test("only an argument that is a file is made a URI: no text, and no project's n
+     properties: { files: { type: "array", items: { type: "string" } }, sql: text("A query") },
+     required: ["files"],
+   });
+-  const { ran, run } = shell({ commands: [create, build, compare, query] });
++  const tables = command("org.statewalker.extractions/status", {
++    properties: { definition: text("The definition's file") },
++    required: ["definition"],
++  });
++  const { ran, run } = shell({ commands: [create, build, compare, query, tables] });
+   const markdown = "# Title\n\n![a](../a%20b.png) 50% // done";
+   await run("files-new-document", ["r.docx", markdown]);
+   await run("build-status", ["--project", "notes"]);
+@@ -159,12 +163,14 @@ test("only an argument that is a file is made a URI: no text, and no project's n
+     "--sql",
+     "from a",
+   ]);
++  await run("extractions-status", ["bills.extraction.json"]);
+   expect(ran.map(([, args]) => args)).toEqual([
+     { uri: "resource://my/notes/docs/r.docx", markdown },
+     { project: "notes" },
+     { project: "resource://my/notes" },
+     { left: "resource://my/notes/docs/a", right: "resource://my/notes/b" },
+     { files: ["resource://my/notes/docs/a.csv", "resource://my/notes/b.csv"], sql: "from a" },
++    { definition: "resource://my/notes/docs/bills.extraction.json" },
+   ]);
+ });
+ 
+diff --git a/fragments/org.statewalker.extractions/src/commands.ts b/fragments/org.statewalker.extractions/src/commands.ts
+index ed72d565d..4126379ea 100644
+--- a/fragments/org.statewalker.extractions/src/commands.ts
++++ b/fragments/org.statewalker.extractions/src/commands.ts
+@@ -12,6 +12,7 @@ import {
+   uriPath,
+ } from "@statewalker/core.sdk";
+ import { agentOf, heldToPart } from "@statewalker/core.sdk/access";
++import { pathOf as collectionPath } from "@statewalker/fragment.collections/collection";
+ import { pathOf } from "@statewalker/fragment.sql-tables/sources";
+ import { Unanswered } from "@statewalker/system.agents/data";
+ import { noModel } from "@statewalker/system.agents/no-model";
+@@ -215,7 +216,9 @@ export const commands = () => [
+     return { files: read_, tokens };
+   }),
+ 
+-  command(Suggest, async (ctx, { files, wish }) => {
++  command(Suggest, async (ctx, { files: given, wish }) => {
++    // as a definition has them: the agent's shell makes addresses of paths
++    const files = given.flatMap((file) => collectionPath(file) ?? []);
+     // told to the caller alone: what they may read is enough
+     const asked = { files, tables: {} };
+     const plan = await planOf(ctx, `resource://-/-${SUFFIX}`, asked, () => true);
+diff --git a/fragments/org.statewalker.extractions/src/fill.ts b/fragments/org.statewalker.extractions/src/fill.ts
+index 91135f932..69d484852 100644
+--- a/fragments/org.statewalker.extractions/src/fill.ts
++++ b/fragments/org.statewalker.extractions/src/fill.ts
+@@ -126,6 +126,8 @@ export async function definitionAt(
+   scope: Scope,
+   uri: string,
+ ): Promise<ReturnType<typeof readDefinition> | undefined> {
++  // a path that an agent wrote in place of the address is no file, and the command says so
++  if (!uri.startsWith("resource://")) return undefined;
+   rightsOf(scope).assert(uri, "read");
+   if (!uri.endsWith(SUFFIX)) return undefined;
+   const content = scope.workspace.resource(uri).require(FileContent);
+diff --git a/fragments/org.statewalker.extractions/tests/agents.test.ts b/fragments/org.statewalker.extractions/tests/agents.test.ts
+index 31e8e1cc4..cb83e9092 100644
+--- a/fragments/org.statewalker.extractions/tests/agents.test.ts
++++ b/fragments/org.statewalker.extractions/tests/agents.test.ts
+@@ -94,6 +94,16 @@ test("a definition is proposed from samples, checked, and asked for once more wh
+   await expect(c.suggest({ files })).rejects.toThrow();
+ });
+ 
++test("what an agent's shell makes of paths: addresses of files, and a path in place of one", async () => {
++  const { c } = await start();
++  model.proposes = [{ title: "Bills", tables: BILLS.tables }];
++  const got = await c.suggest({ files: ["resource://notes/in/*.md", "!/notes/in/b.md"] });
++  expect(got.definition.files).toEqual(["notes/in/*.md", "!notes/in/b.md"]);
++  expect(got.read).toEqual([`${N}/in/a.md`]);
++  for (const definition of ["./bills.extraction.json", "/notes/bills.extraction.json"])
++    await expect(c.status({ definition })).rejects.toMatchObject({ code: "not-found" });
++});
++
+ const TESTS = `${api.ID}.tests`;
+ const Ask = declare(TESTS).command("rows", {
+   title: "Rows",
+-- 
+2.43.0
+

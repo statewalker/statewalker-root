@@ -50,22 +50,36 @@ const MEASURED = {
     },
   },
 };
-/** Sixty longer invoices of six suppliers: more than an assistant can well read one after another. */
+/** Sixty longer invoices of six suppliers, each with its own language, layout and way to write a date, an
+ * amount and that it was paid: more than an assistant can well read one after another. */
 const ARCHIVE = Array.from({ length: 60 }, (_, i) => {
-  const supplier = ["Alder Timber Ltd", "Bolt & Nut Supply", "Corvin Glues GmbH", "Delta Freight BV", "Ekholm Varnish AB", "Foss Tools Ltd"][i % 6] as string;
   const cents = 10_000 + ((i * 7919) % 90_000);
   const date = new Date(Date.UTC(2026, 0, 5 + i));
   const due = new Date(date.getTime() + 30 * 86_400_000);
-  const day = (d: Date) => d.toISOString().slice(0, 10);
-  const long = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-  const paid = i % 3 !== 0;
-  const money = (c: number) => (c / 100).toFixed(2);
+  const got = new Date(date.getTime() + 12 * 86_400_000);
+  const paid = i % 7 !== 0 && i % 5 !== 1;
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  const say = (d: Date, l: string, o: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }) =>
+    d.toLocaleDateString(l, { ...o, timeZone: "UTC" });
+  const num = (d: Date) => say(d, "de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+  const money = (c: number, l = "en-GB") => (c / 100).toLocaleString(l, { minimumFractionDigits: 2 });
   const net = Math.round(cents / 1.2);
-  const terms = `The goods stay the property of ${supplier} until they are paid in full. Complaints about the goods are to be made in writing within eight days of delivery. Delays that come from the carrier, the weather or the authorities give no right to damages. Pallets and crates are lent and are to be given back in good order; those that are not given back within three months are charged at their cost. `;
+  const n = 1000 + i;
+  const lots = 3 + (i % 9);
+  const kinds: [string, () => string][] = [
+    ["Alder Timber Ltd", () => `# ${"Alder Timber Ltd"}\n\nInvoice A-${n}, ${say(date, "en-GB")}\n\n| Goods | Net, EUR |\n| --- | --- |\n| Boards, ${lots} lots | ${money(net)} |\n\nVAT 20%: ${money(cents - net)}\n\nTotal to pay: ${money(cents)} EUR, at the latest on ${say(due, "en-GB")}\n${paid ? `\nWe thank you for your payment of ${say(got, "en-GB")}.\n` : ""}`],
+    ["Boulonnerie Roux", () => `Boulonnerie Roux, Lyon\n\nLe ${say(date, "fr-FR")}\n\nMadame, Monsieur,\n\nVeuillez trouver ci-dessous le détail de notre livraison de ${lots} caisses de boulons, facture ${n}/BR. Le montant hors taxes est de ${money(net, "fr-FR")} €, auquel s'ajoute la TVA, soit ${money(cents, "fr-FR")} € toutes taxes comprises. ${paid ? `Cette facture a été réglée par chèque le ${say(got, "fr-FR")}.` : `Nous attendons votre règlement pour le ${say(due, "fr-FR")}.`}\n\nBien cordialement,\nH. Roux\n`],
+    ["Corvin Klebstoffe GmbH", () => `Corvin Klebstoffe GmbH\n======================\n\nRE-Nr.: CK${n}\nDatum: ${num(date)}\n\nLeim, ${lots} Gebinde\n\nZwischensumme .......... ${money(net, "de-DE")}\nMwSt. 20 % ............. ${money(cents - net, "de-DE")}\nSumme EUR .............. ${money(cents, "de-DE")}\n\n${paid ? `Betrag dankend erhalten am ${num(got)}.` : `Fällig am ${num(due)}.`}\n`],
+    ["Delta Freight BV", () => `DELTA FREIGHT BV\nref ${n} / ${iso(date)}\n\ncarriage of ${lots} pallets, ${money(net)}; tax ${money(cents - net)}\nsum due ${iso(due)}: EUR ${money(cents)}\nstatus: ${paid ? "settled" : "open"}\n`],
+    ["Ekholm Varnish AB", () => `## Statement from Ekholm Varnish AB\n\nFor ${lots} cans of varnish sent on ${say(date, "en-US")} we charge EUR ${money(cents)} with VAT (our invoice no. E${n}, of the same day). ${paid ? `Your bank transfer reached us on ${say(got, "en-US")}; nothing is left to pay.` : `The sum has not reached us yet; it is due by ${say(due, "en-US")}.`}\n`],
+    ["Foss Tools", () => `Foss Tools, sharpening and repair\nBill ${n}\n\n${lots} blades sharpened\n${money(net)} plus VAT ${money(cents - net)} = ${money(cents)} euros\n\nDate of the bill ${num(date)}, to be paid by ${num(due)}.\n${paid ? "Cash received. Foss\n" : ""}`],
+  ];
+  const [supplier, text] = kinds[i % 6] as [string, () => string];
+  const terms = `The goods stay the property of the seller until they are paid in full. Complaints about the goods are to be made in writing within eight days of delivery. Delays that come from the carrier, the weather or the authorities give no right to damages. Pallets and crates are lent and are to be given back in good order; those that are not given back within three months are charged at their cost. `;
   return {
-    file: `${String(i + 1).padStart(3, "0")}-${supplier.split(" ")[0]?.toLowerCase()}.md`,
-    supplier, cents, paid, due: day(due),
-    text: `# ${supplier}\n\nInvoice A-${1000 + i}, ${long(date)}\n\nDelivery note ${7000 + i * 3}, order of the month ${1 + (i % 12)}\n\n| Goods | Net, EUR |\n| --- | --- |\n| ${["Boards", "Screws", "Glue", "Transport", "Varnish", "Blades"][i % 6]}, ${3 + (i % 9)} lots | ${money(net)} |\n\nVAT 20%: ${money(cents - net)}\n\nTotal to pay: ${money(cents)} EUR, at the latest on ${long(due)}\n\n${paid ? `Payment received on ${long(new Date(date.getTime() + 12 * 86_400_000))}, thank you.\n\n` : ""}## Terms\n\n${terms.repeat(4)}\n`,
+    file: `scan-${String(((i * 37) % 60) + 1).padStart(3, "0")}.md`,
+    supplier, cents, paid, due: iso(due),
+    text: `${text()}\n---\n\n${terms.repeat(4)}\n`,
   };
 });
 const sums = (of: typeof ARCHIVE) => {
@@ -123,14 +137,24 @@ async function say(t: Trial, text: string, row: Row) {
   const allowed: string[] = [];
   row.more = { allowed };
   const late = Date.now() + 15 * 60_000;
-  await t.run("org.statewalker.assistant/send", { text });
-  for (let i = 0; i < 25; i++) {
+  let over = false;
+  const sent = t.run("org.statewalker.assistant/send", { text }).finally(() => {
+    over = true;
+  });
+  sent.catch(() => {});
+  while (!over) {
+    await pause(1000);
     const { approvals } = await t.run("org.statewalker.assistant/approvals");
-    const [next] = approvals;
-    if (!next || Date.now() > late) break;
-    allowed.push(next.reason);
-    await t.run("org.statewalker.assistant/answer-approval", { id: next.id, allow: true });
+    for (const { id, reason } of approvals) {
+      allowed.push(reason);
+      await t.run("org.statewalker.assistant/answer-approval", { id, allow: true });
+    }
+    if (Date.now() > late) {
+      await t.run("org.statewalker.assistant/stop").catch(() => {});
+      throw new Error("No end after 15 minutes");
+    }
   }
+  await sent;
   const { events } = await t.run("org.statewalker.assistant/history");
   const from = events.findLastIndex((e: Json) => e.role === "user");
   const mine = events.slice(from);

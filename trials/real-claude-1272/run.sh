@@ -9,8 +9,8 @@ mkdir -p "$1" "$2"
 work=$(cd "$1" && pwd)
 export OUT; OUT=$(cd "$2" && pwd)
 export MODEL_ENDPOINT=${MODEL_ENDPOINT:-http://127.0.0.1:8790/v1} MODEL=${MODEL:-sonnet} FAST_MODEL=${FAST_MODEL:-haiku}
-# the tables with their grid, on main 4a2d2462
-COMMIT=${COMMIT:-884e36cb1d7723716c9b691b75f240d3877f08a7}
+# the tables with their grid (PR 1244), on main 4bd9aa4d
+COMMIT=${COMMIT:-e2a1e7757cdd5e7c5255c2950b6edcf59f4521ba}
 at="$work/platform"
 if [ ! -f "$at/.built" ]; then
   [ -d "$at/.git" ] || git init -q "$at"
@@ -19,6 +19,12 @@ if [ ! -f "$at/.built" ]; then
   (cd "$at" && pnpm install --frozen-lockfile \
     && pnpm --filter "@statewalker/kitchen-sink.app^..." run build) > "$OUT/build.log" 2>&1
   touch "$at/.built"
+fi
+# the fixes this trial led to, applied once
+if [ ! -f "$at/.patched" ] && ls "$here"/*.patch >/dev/null 2>&1; then
+  (cd "$at" && git apply "$here"/*.patch \
+    && pnpm --filter @statewalker/fragment.extractions --filter @statewalker/fragment.assistant run build) >> "$OUT/build.log" 2>&1
+  touch "$at/.patched"
 fi
 mkdir -p "$at/apps/kitchen-sink/real"
 cp "$here"/scripts/*.ts "$at/apps/kitchen-sink/real/"
