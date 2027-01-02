@@ -68,7 +68,8 @@ on that weight. In `org.statewalker.hello`:
     `error.<code>` with the schema's `description` as the default. OpenAPI shows the errors as `4xx`
     `oneOf` the error schemas; MCP as an `isError` result with `structuredContent` `{ code, data }`;
     agents the same. An undeclared throw becomes `internal`: a generic message to the caller, the
-    details logged.
+    details logged. (Amended 2027-01-01: who administers the runtime is told the reason, and a
+    storage's refusal is told to everybody: [git in picked folders](2027-01-02-git-in-picked-folders.md).)
 11. **What `api.ts` exports.** `ID`, every token
     (commands, adapters, changes, view types) with its types, and the public constants. It imports
     only the kernel's declaration API and, at build time, the schema library, never implementation
