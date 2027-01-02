@@ -576,7 +576,7 @@ State of 2 January 2027. None of this is in the main version yet, except where s
 
 ## What can be built on top
 
-An application is a list of fragments with a name, a look and a layout. The repository holds twelve, and each runs in a browser tab, on a server or in the cloud.
+An application is a list of fragments with a name, a look and a layout. The repository holds twelve, and the same code runs in a browser tab or on a server.
 
 | Application | What it is |
 | --- | --- |
@@ -680,7 +680,7 @@ A fragment announces a change when it has written its data. Every view that show
 | CellB on Node or Bun | A server of your own; CellB is our runtime for Durable Objects | Tested on every change, and used for the kitchen sink on a server |
 | workerd | A server of your own, on Cloudflare’s open-source engine | Tested on every change |
 | Cloudflare | The cloud | Tested with Cloudflare’s local tool, wrangler; no production deployment yet |
-| A mesh of peers | Machines that reach each other directly, without a public server | Used by file sync and PeerShare |
+| A mesh of peers | Machines that share with each other without putting the application on a public server; browsers need a small relay server to find each other, and some traffic passes through it | Used by file sync and PeerShare |
 
 ### Security model
 
@@ -699,7 +699,7 @@ Every call is checked against who makes it, in the runtime, whatever the page or
 - **Signed tokens that only shrink.** A token says who you are. Its holder can narrow it, for an agent or for a link, without asking anyone, and nobody can widen it.
 - **Three roles.** A viewer reads, an editor changes, an owner also decides who has access. Rules on folders can hide them or make them read-only, for one person, a role or agents alone.
 - **An agent never has more rights than its person.** Each of its calls is allowed, kept for review, asked about or blocked. By default it reads freely, asks before it writes, and can’t administer.
-- **Deletions ask a person first**, even for agents connected from outside. Most come back with Undo or from the trash.
+- **Deletions ask a person first**, by default also for agents connected from outside. An owner who lets agents write freely lets them move files to the trash too; deleting for good always asks. Most deletions come back with Undo or from the trash.
 - **Secrets in a vault.** Keys of models and storages are sealed with the owner’s password or passkey. The server stores them closed, and a page of the owner opens them when they are needed. They are never shown again, nor given to a model.
 - **Outside services in pieces.** A connection to an outside tool server can be limited to one repository, some tools and answers without private fields. Each conversation starts with no connection, and its person gives it some.
 
@@ -709,7 +709,7 @@ Every call is checked against who makes it, in the runtime, whatever the page or
 | --- | --- | --- |
 | A fragment’s server part | An object of its own | Its own storage; files and other data only through the runtime, with the caller’s rights |
 | The server part of a fragment installed later | A part of that object loaded on its own, with separate storage | No secret or setting of the server |
-| A script of a project | A Worker of its own for each script | The project’s files and data; more only as the owner grants |
+| A script of a project | A Worker of its own for each script | The project’s files to read, its own data and the public internet; writing files, commands and the language model only as the owner grants |
 | The preview of a project, a shared service | A web address of its own | Nothing of the application’s page, its storage or its session |
 | A script nobody has reviewed | A frame on a random address | Nothing by default; one folder, some commands or sites when granted |
 
