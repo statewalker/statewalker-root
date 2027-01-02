@@ -1,4 +1,4 @@
-# Anonymous people start in their browser, and a server withholds only code
+# Anonymous people start in their browser, and a server withholds code until a keeper trusts them
 
 **Status**: accepted, 2027-01-02. The human chose "Everything but code on the server" for visitors, on
 [the design](https://claude.ai/artifact/GRxemqxWFCKEe9toFUmpnj)
@@ -24,7 +24,9 @@ share, and only for people the server knew.
    gets this one added to it.
 3. **A server lets anybody in only when its settings say so** (`AUTH_OPEN`). A visitor then may do
    everything except run code that people write or choose, until a keeper trusts them. Signing in with
-   a passkey does not change that, since anybody can make one.
+   a passkey does not change that, since anybody can make one. Nor do they invite people to the
+   server, own somebody else's application or make one under another's name: each of these would
+   give trust, or the rights of somebody trusted.
 4. **Visitors bring their own applications** where the settings allow arrivals (`AUTH_ARRIVALS`), within
    their limits: three applications and 200 MB, unless a keeper sets others.
 5. **Each application has an ID, a name and one owner.** The address holds the ID. Only the owner
